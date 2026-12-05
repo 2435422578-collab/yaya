@@ -151,8 +151,9 @@ function connectedRandom(template,seed=Date.now()){
  let state=seed>>>0;
  const random=()=>((state=(1664525*state+1013904223)>>>0)/4294967296);
  const pick=list=>list[Math.floor(random()*list.length)];
- const active=[];
+ const active=[],expectedAnswers=[],expectedTubeIds=[];
  for(let color=0;color<VIEW_COUNT;color++){
+  expectedAnswers[color]=[];expectedTubeIds[color]=[];
   const axes=basis(q.views[color].yaw,q.views[color].elev);
   const region=readout(q,color);
   for(const offset of region.offsets){
@@ -164,8 +165,10 @@ function connectedRandom(template,seed=Date.now()){
      if(key(ends)===signature)segments.set(name,rod.id);
     }
    }
-   const options=Object.values(GLYPH).filter(strokes=>[...strokes].every(s=>segments.has(s))&&(q.version!==8||offset!==region.offsets[0]||['b','c','g'].every(s=>strokes.includes(s))));
-   for(const stroke of pick(options)) active.push({id:segments.get(stroke),color});
+   const options=Object.entries(GLYPH).filter(([,strokes])=>[...strokes].every(s=>segments.has(s))&&(q.version!==8||offset!==region.offsets[0]||['b','c','g'].every(s=>strokes.includes(s))));
+   if(!options.length)throw Error('该实体灯阵缺少可用于随机出题的完整笔画。');
+   const [digit,strokes]=pick(options);expectedAnswers[color].push(+digit);
+   for(const stroke of strokes){const id=segments.get(stroke);active.push({id,color});expectedTubeIds[color].push(id);}
   }
  }
  const deck=active.slice();
@@ -183,7 +186,10 @@ function connectedRandom(template,seed=Date.now()){
  }
  q.id='connected-random-'+seed;q.title='连体灯阵 · 随机题';
  addDistractors(q,random);
- if(!solve(q).valid)throw Error('随机题投影核验失败。');
+ const result=solve(q);
+ if(!result.valid||JSON.stringify(result.answers)!==JSON.stringify(expectedAnswers))throw Error('随机题目标数字与实际投影不一致，题目未加载。');
+ for(let color=0;color<VIEW_COUNT;color++)if(JSON.stringify([...cumulative(q,color)].sort((a,b)=>a-b))!==JSON.stringify([...new Set(expectedTubeIds[color])].sort((a,b)=>a-b)))throw Error('随机题实际亮管与目标笔画不一致，题目未加载。');
+ q.generationAudit={seed,expectedAnswers,expectedTubeIds:expectedTubeIds.map(ids=>[...new Set(ids)].sort((a,b)=>a-b))};
  return q;
 }
 function horizontal(q){
@@ -369,18 +375,18 @@ const api={TUBE_RADIUS,projectPoint,VIEW_COUNT,FRONT_CENTER,FRONT_HALF,frontView
     return projected;
   }
 
-  function acrylic({id,rim,glint,joint},colors,selected) {
-    if(joint)return [111,151,173,.98];
+  function acrylic({id,rim,glint,joint},colors,selected,dimContext=false) {
+    if(joint)return [111,151,173,dimContext?.12:.98];
     const lit=colors.has(id),highlight=id===selected;
     const base=highlight?[255,255,255]:lit?palette[colors.get(id)]:[165,204,220];
     const alpha=lit||highlight?Math.min(.95,.67+.21*rim+.15*glint):
                                window.TubeRenderer?.inspection?.96:Math.min(.88,.35+.30*rim+.35*glint);
     const white=.54*glint+(lit?.1:.23)*rim;
     return [base[0]+(255-base[0])*white,base[1]+(255-base[1])*white,
-            base[2]+(255-base[2])*white,alpha];
+            base[2]+(255-base[2])*white,dimContext&&!lit&&!highlight?alpha*.12:alpha];
   }
 
-  function render(ctx,question,yaw,elev,scale,colors,selected=null) {
+  function render(ctx,question,yaw,elev,scale,colors,selected=null,dimContext=false) {
     const canvas=ctx.canvas,width=canvas.width,height=canvas.height;
     if(!width||!height)return [];
     let s=surfaces.get(canvas);
@@ -393,7 +399,7 @@ const api={TUBE_RADIUS,projectPoint,VIEW_COUNT,FRONT_CENTER,FRONT_HALF,frontView
       s.projected=geometry(s,question,yaw,elev,scale,dpr);s.camera=camera;
       s.image.data.fill(0);
     }
-    const paints=s.materials.map(face=>acrylic(face,colors,selected));
+    const paints=s.materials.map(face=>acrylic(face,colors,selected,dimContext));
     const pixels=s.image.data;
     for(let i=0;i<s.activeCount;i++){
       const pixel=s.activePixels[i];let red=0,green=0,blue=0,transmission=1;
@@ -457,10 +463,11 @@ root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
   if(v.target){C.advanceView(v,.18);v.dirty=true;}
   if(!v.dirty||!v.w||!v.h)continue;v.dirty=false;const scale=Math.min(v.w/(q.displaySpan?.[0]||8.2),v.h/(q.displaySpan?.[1]||5.4))*v.zoom;
   const colors=new Map([...v.ids].map(id=>[id,v.color]));
-  TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors);
+  TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors,null,true);
  }}
  function resetCompetition(){full=false;$('cumulative-scope').value='current';views.forEach(v=>reset(v,true));update();}
- update();return{update,draw,setScope,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,zoom:v.zoom}))})};
+ function showAnswerViews(){full=true;$('cumulative-scope').value='all';const q=getQuestion(),result=C.solve(q);for(const v of views){v.followMain=false;v.target=null;if(v.color<C.VIEW_COUNT&&result.hits[v.color].length===2){const i=result.hits[v.color][0].view;v.yaw=q.views[i].yaw;v.elev=q.views[i].elev;v.buttons.forEach((b,j)=>b.classList.toggle('active',j===i));}v.dirty=true;}update();}
+ update();return{update,draw,setScope,showAnswerViews,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,zoom:v.zoom}))})};
 }};
 })(window);
 </script><script>'use strict';
@@ -481,13 +488,13 @@ function resetCompetition(){
  $('result').textContent='比赛已重置。当前题目已保留，点击“开始观察”重新开始。';
  last=performance.now();hud();toast('已重置比赛，题目保持不变。');
 }
-function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[0].elev;s.zoom=1;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();memory();hud();saveSession();}
+function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[0].elev;s.zoom=1;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
 function saveSession(){document.querySelectorAll('#view-buttons [data-view]').forEach(b=>{const v=s.q.views[+b.dataset.view],height=v.eyeHeightM??s.q.eyeHeightM;b.title='观察点'+String.fromCharCode(65+ +b.dataset.view)+(Number.isFinite(height)?' · 离地'+height+'米':'')+' · 俯仰'+(v.elev*180/Math.PI).toFixed(2)+'°';});try{localStorage.setItem('angle-four-question',JSON.stringify(s.q));}catch{}}
 function frameCells(){$('frame-cells').replaceChildren();s.q.frames.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.frame=i;b.onclick=()=>setFrame(i);$('frame-cells').append(b);});}
 function dirty(){s.dirty=true;s.q.title='自定义题 · 高低视点';s.hinted=true;audit();memory();hud();resetAnswers();saveSession();}
 function colorRod(color){if(s.selected===null){toast('先在灯阵中轻点一根灯管。');return;}pause();const f=s.q.frames[s.frame].filter(e=>e.id!==s.selected);if(color>=0)f.push({id:s.selected,color});s.q.frames[s.frame]=f;s.memory=false;$('memory-panel').hidden=true;dirty();}
 function chooseView(i){const v=s.q.views[i];s.target={yaw:v.yaw,elev:v.elev};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===i));}
-function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
+function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);board.showAnswerViews();memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
 function start(){if(s.playing){pause();return;}s.memory=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();hud();}
 function download(){const blob=new Blob([JSON.stringify(s.q,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='幻光迷阵-'+(s.q.seed||'自定义')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function initialize(){
@@ -515,7 +522,7 @@ function initialize(){
  $('copy-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,clone(s.q.frames[s.frame]));frameCells();setFrame(s.frame+1);dirty();};
  $('delete-frame').onclick=()=>{if(s.q.frames.length===1)return toast('至少保留一组。');s.q.frames.splice(s.frame,1);frameCells();setFrame(Math.min(s.frame,s.q.frames.length-1));dirty();};
  $('memory-btn').onclick=()=>{pause();s.memory=!s.memory;if(s.memory)s.hinted=true;$('memory-panel').hidden=!s.memory;memory();hud();};$('full-memory').onchange=e=>{s.fullMemory=e.target.checked;memory();hud();};
- $('reveal-btn').onclick=()=>{pause();s.hinted=true;$('reveal-panel').hidden=!$('reveal-panel').hidden;if(!$('reveal-panel').hidden)revealRows();};
+ $('reveal-btn').onclick=()=>{pause();s.hinted=true;$('reveal-panel').hidden=!$('reveal-panel').hidden;if(!$('reveal-panel').hidden){revealRows();board.showAnswerViews();}};
  $('submit-btn').onclick=()=>{if(!s.solution.valid){$('result').textContent='当前题面尚未形成四色各两个数字，请先在出题模式补齐。';return;}let good=0,missing=0;for(let i=0;i<C.COLORS.length;i++){const result=C.grade($('answer-'+i).value,s.solution.answers[i]);$('judge-'+i).textContent=result===null?'·':result?'✓':'×';$('judge-'+i).style.color=result?'#4de397':'#ff8694';$('answer-'+i).style.borderColor=result===null?'#52677e':result?'#4de397':'#ff8694';if(result)good++;if(result===null)missing++;}if(good===4){pause();$('result').className='result good';$('result').textContent=(s.hinted?'辅助练习完成':'全部答对')+'！四种颜色均正确。播放观察用时'+(s.observed/1000).toFixed(1)+'秒。';}else{$('result').className='result';$('result').textContent='已答对'+good+'/4组。'+(missing?'还有'+missing+'种颜色需要填写两位数字。':'可继续观察后修改答案。');}};
  $('answer-form').onsubmit=e=>{e.preventDefault();$('submit-btn').click();};$('rules-btn').onclick=()=>$('rules-dialog').showModal();$('close-rules').onclick=()=>$('rules-dialog').close();
  $('reset-competition').onclick=resetCompetition;
