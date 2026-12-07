@@ -30,19 +30,23 @@ function orbitDrag(view, dx, dy) {
 function advanceView(view, fraction) {
  const yawDelta = wrapAngle(view.target.yaw - view.yaw);
  const pitchDelta = wrapAngle(view.target.elev - view.elev);
- if (Math.max(Math.abs(yawDelta), Math.abs(pitchDelta)) < .00001) {
+ const originDelta=view.target.originY===undefined?0:view.target.originY-(view.orbitOriginY||0);
+ if (Math.max(Math.abs(yawDelta), Math.abs(pitchDelta),Math.abs(originDelta)) < .00001) {
   view.yaw = view.target.yaw;
   view.elev = view.target.elev;
+  if(view.target.originY!==undefined)view.orbitOriginY=view.target.originY;
   view.target = null;
  } else {
   view.yaw = wrapAngle(view.yaw + fraction * yawDelta);
   view.elev = wrapAngle(view.elev + fraction * pitchDelta);
+  if(view.target.originY!==undefined)view.orbitOriginY=(view.orbitOriginY||0)+fraction*originDelta;
  }
 }
 const GLYPH={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abfgcd'},SEG={a:[[0,1],[1,1]],b:[[1,1],[1,0]],c:[[1,0],[1,-1]],d:[[0,-1],[1,-1]],e:[[0,0],[0,-1]],f:[[0,1],[0,0]],g:[[0,0],[1,0]]};
 const basis=(yaw,elev)=>({r:[Math.cos(yaw),0,-Math.sin(yaw)],u:[-Math.sin(elev)*Math.sin(yaw),Math.cos(elev),-Math.sin(elev)*Math.cos(yaw)],n:[Math.sin(yaw)*Math.cos(elev),Math.sin(elev),Math.cos(yaw)*Math.cos(elev)]});
-function cameraAxes(q,yaw,elev){
+function cameraAxes(q,yaw,elev,fixedOriginY){
  const axes=basis(yaw,elev),views=q.views;
+ if(Number.isFinite(fixedOriginY)){axes.origin=[0,fixedOriginY,0];return axes;}
  let angle=FRONT_CENTER+Math.atan2(Math.sin(yaw-FRONT_CENTER),Math.cos(yaw-FRONT_CENTER));
  let y=views[0].targetOffsetY||0;
  if(angle<views[0].yaw)angle+=2*Math.PI;
@@ -330,9 +334,9 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
     }
   }
 
-  function geometry(s,question,yaw,elev,scale,dpr) {
+  function geometry(s,question,yaw,elev,scale,dpr,orbitOriginY) {
     s.heads.fill(0);s.activeCount=0;s.count=0;s.materials=[];
-    const axes=C.cameraAxes(question,yaw,elev),distance=question.cameraDistance;
+    const axes=C.cameraAxes(question,yaw,elev,orbitOriginY),distance=question.cameraDistance;
     const eye=axes.n.map((n,i)=>n*distance+(axes.origin?.[i]||0));
     // Two broad studio reflections trace the polished acrylic surface.
     const key=unit(axes.n.map((n,i)=>n*.2+axes.u[i]*.8-axes.r[i]*.7));
@@ -396,7 +400,7 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
             base[2]+(255-base[2])*white,dimContext&&!lit&&!highlight?alpha*.12:alpha];
   }
 
-  function render(ctx,question,yaw,elev,scale,colors,selected=null,dimContext=false) {
+  function render(ctx,question,yaw,elev,scale,colors,selected=null,dimContext=false,orbitOriginY) {
     const canvas=ctx.canvas,width=canvas.width,height=canvas.height;
     if(!width||!height)return [];
     let s=surfaces.get(canvas);
@@ -404,9 +408,9 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
       s=makeSurface(ctx,width,height);surfaces.set(canvas,s);
     }
     const dpr=ctx.getTransform().a;
-    const camera=[question.rods,question.cameraDistance,yaw,elev,scale,dpr];
+    const camera=[question.rods,question.cameraDistance,yaw,elev,scale,dpr,orbitOriginY];
     if(!s.camera || camera.some((v,i)=>v!==s.camera[i])){
-      s.projected=geometry(s,question,yaw,elev,scale,dpr);s.camera=camera;
+      s.projected=geometry(s,question,yaw,elev,scale,dpr,orbitOriginY);s.camera=camera;
       s.image.data.fill(0);
     }
     const paints=s.materials.map(face=>acrylic(face,colors,selected,dimContext));
@@ -424,7 +428,7 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
     }
     ctx.putImageData(s.image,0,0);
     if(Number.isFinite(question.groundY)){
-      const axes=C.cameraAxes(question,yaw,elev),distance=question.cameraDistance;
+      const axes=C.cameraAxes(question,yaw,elev,orbitOriginY),distance=question.cameraDistance;
       const screen=p=>{const [x,y,z]=C.projectPoint(p,axes,distance);return [width/(2*dpr)+x*scale,height/(2*dpr)-y*scale,z];};
       ctx.save();ctx.globalCompositeOperation='destination-over';ctx.strokeStyle='rgba(76,126,157,.25)';ctx.lineWidth=.8;
       for(let k=-3;k<=3;k++)for(const line of [[[-3,question.groundY,k],[3,question.groundY,k]],[[k,question.groundY,-3],[k,question.groundY,3]]]){
@@ -449,7 +453,7 @@ const C=PuzzleCore,$=id=>document.getElementById(id);
 root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
  const views=[];let visible=true,full=false,lastQuestion=null;
  const board=$('cumulative-board'),toggle=$('cumulative-toggle');
- function reset(v,follow=false){v.followMain=follow;v.yaw=1.55;v.elev=getQuestion().views[1].elev;v.zoom=1;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));}
+ function reset(v,follow=false){v.followMain=follow;v.yaw=1.55;v.elev=getQuestion().views[1].elev;v.zoom=1;v.orbitOriginY=0;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));}
  function update(){const q=getQuestion(),last=full?q.frames.length-1:getFrame();if(q!==lastQuestion){views.forEach(v=>reset(v,true));lastQuestion=q;}
   for(const v of views){v.ids=C.cumulative(q,v.color,last);v.buttons.forEach((b,i)=>{const point=q.views[i];b.title='观察点'+String.fromCharCode(65+i)+(Number.isFinite(point.eyeHeightM)?' · 离地'+point.eyeHeightM+'米':'');});v.count.textContent='已累计 '+v.ids.size+' 根灯管';v.dirty=true;}
   $('cumulative-scope-note').textContent=(full?'讲解辅助：显示完整一轮累计。':'讲解辅助：累计至第'+(last+1)+' / '+q.frames.length+'组，随播放同步更新。')+' 累计图不是单组实际亮灯。';if(visible)onHint();
@@ -459,8 +463,8 @@ root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
   const card=document.createElement('article');card.className='cumulative-card';card.dataset.color=color;
   const head=document.createElement('div');head.className='mini-head';const title=document.createElement('strong');title.style.color=C.LIGHT_COLORS[color];title.textContent=C.LIGHT_NAMES[color]+'色累计';const count=document.createElement('span');count.className='mini-count';head.append(title,count);
   const canvas=document.createElement('canvas');canvas.className='cumulative-canvas';canvas.id='cumulative-canvas-'+color;canvas.setAttribute('aria-label',C.LIGHT_NAMES[color]+'色累计灯阵，可独立360°旋转观察');
-  const controls=document.createElement('div');controls.className='mini-controls';const v={color,followMain:true,canvas,ctx:canvas.getContext('2d',{willReadFrequently:true}),count,yaw:1.55,elev:0,zoom:1,ids:new Set(),w:0,h:0,dirty:true,target:null,buttons:[]};
-  for(let i=0;i<C.VIEW_COUNT;i++){const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+i);b.setAttribute('aria-label',C.LIGHT_NAMES[color]+'色累计切换到方向'+b.textContent);b.dataset.direction=i;b.onclick=()=>{const q=getQuestion();v.followMain=false;v.target={yaw:q.views[i].yaw,elev:q.views[i].elev};v.buttons.forEach((x,j)=>x.classList.toggle('active',j===i));v.dirty=true;};v.buttons.push(b);controls.append(b);}
+  const controls=document.createElement('div');controls.className='mini-controls';const v={color,orbitOriginY:0,followMain:true,canvas,ctx:canvas.getContext('2d',{willReadFrequently:true}),count,yaw:1.55,elev:0,zoom:1,ids:new Set(),w:0,h:0,dirty:true,target:null,buttons:[]};
+  for(let i=0;i<C.VIEW_COUNT;i++){const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+i);b.setAttribute('aria-label',C.LIGHT_NAMES[color]+'色累计切换到方向'+b.textContent);b.dataset.direction=i;b.onclick=()=>{const q=getQuestion();v.followMain=false;v.target={yaw:q.views[i].yaw,elev:q.views[i].elev,originY:q.views[i].targetOffsetY||0};v.buttons.forEach((x,j)=>x.classList.toggle('active',j===i));v.dirty=true;};v.buttons.push(b);controls.append(b);}
   const back=document.createElement('button');back.type='button';back.textContent='复位';back.className='mini-reset';back.onclick=()=>reset(v);controls.append(back);const tip=document.createElement('div');tip.className='mini-tip';tip.textContent='360°拖动 · 滚轮缩放';card.append(head,canvas,controls,tip);$('cumulative-grid').append(card);views.push(v);
   let down=null;canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY};v.target=null;v.buttons.forEach(b=>b.classList.remove('active'));});
   canvas.addEventListener('pointermove',e=>{if(!down)return;v.followMain=false;C.orbitDrag(v,e.clientX-down.x,e.clientY-down.y);down={x:e.clientX,y:e.clientY};v.dirty=true;});
@@ -476,22 +480,22 @@ root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
  $('cumulative-sync').onclick=()=>{views.forEach(v=>{v.followMain=true;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));});};
  $('cumulative-reset').onclick=()=>views.forEach(v=>reset(v));
  function draw(){if(!visible)return;const q=getQuestion(),main=getMainView();for(const v of views){
-  if(v.followMain && (v.yaw!==main.yaw || v.elev!==main.elev || v.zoom!==main.zoom)){
-   v.yaw=main.yaw;v.elev=main.elev;v.zoom=main.zoom;v.dirty=true;
+  if(v.followMain && (v.yaw!==main.yaw || v.elev!==main.elev || v.zoom!==main.zoom || v.orbitOriginY!==main.orbitOriginY)){
+   v.yaw=main.yaw;v.elev=main.elev;v.zoom=main.zoom;v.orbitOriginY=main.orbitOriginY;v.dirty=true;
   }
   if(v.target){C.advanceView(v,.18);v.dirty=true;}
   if(!v.dirty||!v.w||!v.h)continue;v.dirty=false;const scale=Math.min(v.w/(q.displaySpan?.[0]||8.2),v.h/(q.displaySpan?.[1]||5.4))*v.zoom;
   const colors=new Map([...v.ids].map(id=>[id,v.color]));
-  TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors,null,true);
+  TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors,null,true,v.orbitOriginY);
  }}
  function resetCompetition(){full=false;$('cumulative-scope').value='current';views.forEach(v=>reset(v,true));update();}
- function showAnswerViews(){full=true;$('cumulative-scope').value='all';const q=getQuestion(),result=C.solve(q);for(const v of views){v.followMain=false;v.target=null;if(v.color<C.VIEW_COUNT&&result.hits[v.color].length===2){const i=result.hits[v.color][0].view;v.yaw=q.views[i].yaw;v.elev=q.views[i].elev;v.buttons.forEach((b,j)=>b.classList.toggle('active',j===i));}v.dirty=true;}update();}
- update();return{update,draw,setScope,showAnswerViews,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,zoom:v.zoom}))})};
+ function showAnswerViews(){full=true;$('cumulative-scope').value='all';const q=getQuestion(),result=C.solve(q);for(const v of views){v.followMain=false;v.target=null;if(v.color<C.VIEW_COUNT&&result.hits[v.color].length===2){const i=result.hits[v.color][0].view;v.yaw=q.views[i].yaw;v.elev=q.views[i].elev;v.orbitOriginY=q.views[i].targetOffsetY||0;v.buttons.forEach((b,j)=>b.classList.toggle('active',j===i));}v.dirty=true;}update();}
+ update();return{update,draw,setScope,showAnswerViews,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,orbitOriginY:v.orbitOriginY,zoom:v.zoom}))})};
 }};
 })(window);
 </script><script>'use strict';
 const C=PuzzleCore,$=id=>document.getElementById(id),clone=v=>JSON.parse(JSON.stringify(v));
-const canvas=$('stage'),ctx=canvas.getContext('2d',{willReadFrequently:true}),s={q:C.fromDemo(DEMO_DATA),frame:0,playing:false,groupElapsed:0,observed:0,laps:0,editor:false,selected:null,memory:false,fullMemory:false,color:0,hinted:false,yaw:1.55,elev:DEMO_DATA.views[1].elev,zoom:1,structure:false,target:null,solution:null,memoryIds:new Set(),projected:[],toast:0,dirty:false};
+const canvas=$('stage'),ctx=canvas.getContext('2d',{willReadFrequently:true}),s={q:C.fromDemo(DEMO_DATA),frame:0,playing:false,groupElapsed:0,observed:0,laps:0,editor:false,selected:null,memory:false,fullMemory:false,color:0,hinted:false,yaw:1.55,elev:DEMO_DATA.views[1].elev,zoom:1,orbitOriginY:0,structure:false,target:null,solution:null,memoryIds:new Set(),projected:[],toast:0,dirty:false};
 let last=performance.now(),W=900,H=550,DPR=1,board;
 function toast(t){clearTimeout(s.toast);$('toast').textContent=t;$('toast').hidden=false;s.toast=setTimeout(()=>$('toast').hidden=true,3200);}
 function audit(){s.solution=C.solve(s.q);$('question-health').textContent=s.solution.valid?'三色数字投影核验通过。':'投影核验未通过，请检查三色数字与青紫绿干扰图案。';$('question-health').className=s.solution.valid?'good':'bad';$('edit-audit').textContent=s.solution.valid?'题面有效：三色各有两数，青紫绿干扰色未形成有效数字。':'待补齐：'+s.solution.hits.map((h,i)=>C.LIGHT_NAMES[i]+h.length+'个数字').join('，')+(s.solution.distractorHits.some(h=>h.length)?'；干扰色出现了完整数字':'');$('edit-audit').className='small '+(s.solution.valid?'good':'bad');if(!$('reveal-panel').hidden)revealRows();}
@@ -507,12 +511,12 @@ function resetCompetition(){
  $('result').textContent='比赛已重置。当前题目已保留，点击“开始观察”重新开始。';
  last=performance.now();hud();toast('已重置比赛，题目保持不变。');
 }
-function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[1].elev;s.zoom=1;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
+function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[1].elev;s.zoom=1;s.orbitOriginY=0;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
 function saveSession(){document.querySelectorAll('#view-buttons [data-view]').forEach(b=>{const v=s.q.views[+b.dataset.view],height=v.eyeHeightM??s.q.eyeHeightM;b.textContent=['A 左·仰视 0.75米','B 中·平视 1.65米','C 右·俯视 2米'][+b.dataset.view];b.title='观察点'+String.fromCharCode(65+ +b.dataset.view)+(Number.isFinite(height)?' · 离地'+height+'米':'')+' · 俯仰'+(v.elev*180/Math.PI).toFixed(2)+'°';});try{localStorage.setItem('angle-four-question',JSON.stringify(s.q));}catch{}}
 function frameCells(){$('frame-cells').replaceChildren();s.q.frames.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.frame=i;b.onclick=()=>setFrame(i);$('frame-cells').append(b);});}
 function dirty(){s.dirty=true;s.q.title='自定义题 · 高低视点';s.hinted=true;audit();memory();hud();resetAnswers();saveSession();}
 function colorRod(color){if(s.selected===null){toast('先在灯阵中轻点一根灯管。');return;}pause();const f=s.q.frames[s.frame].filter(e=>e.id!==s.selected);if(color>=0)f.push({id:s.selected,color});s.q.frames[s.frame]=f;s.memory=false;$('memory-panel').hidden=true;dirty();}
-function chooseView(i){const v=s.q.views[i];s.target={yaw:v.yaw,elev:v.elev};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===i));}
+function chooseView(i){const v=s.q.views[i];s.target={yaw:v.yaw,elev:v.elev,originY:v.targetOffsetY||0};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===i));}
 function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);board.showAnswerViews();memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
 function start(){if(s.playing){pause();return;}s.memory=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();hud();}
 function download(){const blob=new Blob([JSON.stringify(s.q,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='幻光迷阵-'+(s.q.seed||'自定义')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
@@ -533,8 +537,8 @@ function initialize(){
  $('play-btn').onclick=start;$('restart-btn').onclick=()=>{s.frame=0;s.groupElapsed=0;s.observed=0;s.laps=0;s.memory=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();memory();hud();};
  $('speed').onchange=()=>{s.groupElapsed=0;hud();};$('frame-range').oninput=e=>setFrame(+e.target.value);$('prev-btn').onclick=()=>setFrame(s.frame-1);$('next-btn').onclick=()=>setFrame(s.frame+1);
  $('structure-check').onclick=()=>{s.structure=!s.structure;TubeRenderer.inspection=s.structure;$('structure-check').classList.toggle('active',s.structure);board.update();};
- $('front-view').onclick=()=>{s.target={yaw:C.FRONT_CENTER,elev:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};
- $('reset-view').onclick=()=>{s.target={yaw:1.55,elev:s.q.views[1].elev};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};$('zoom-in').onclick=()=>s.zoom=Math.min(2,s.zoom*1.12);$('zoom-out').onclick=()=>s.zoom=Math.max(.5,s.zoom/1.12);
+ $('front-view').onclick=()=>{s.target={yaw:C.FRONT_CENTER,elev:0,originY:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};
+ $('reset-view').onclick=()=>{s.target={yaw:1.55,elev:s.q.views[1].elev,originY:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};$('zoom-in').onclick=()=>s.zoom=Math.min(2,s.zoom*1.12);$('zoom-out').onclick=()=>s.zoom=Math.max(.5,s.zoom/1.12);
  $('random-btn').onclick=()=>{try{loadQuestion(C.connectedRandom(DEMO_DATA));toast('已生成并核验新的随机题。');}catch(e){toast(e.message);}};$('demo-btn').onclick=()=>{loadQuestion(C.fromDemo(DEMO_DATA));toast('已恢复72根灯管的连体示例题。');};
  $('editor-btn').onclick=()=>{pause();s.editor=!s.editor;s.memory=false;$('memory-panel').hidden=true;$('editor').hidden=!s.editor;$('editor-btn').classList.toggle('active',s.editor);frameCells();hud();};
  $('add-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,[]);frameCells();setFrame(s.frame+1);dirty();};
@@ -546,7 +550,7 @@ function initialize(){
  $('answer-form').onsubmit=e=>{e.preventDefault();$('submit-btn').click();};$('rules-btn').onclick=()=>$('rules-dialog').showModal();$('close-rules').onclick=()=>$('rules-dialog').close();
  $('reset-competition').onclick=resetCompetition;
  $('export-btn').onclick=download;$('save-btn').onclick=()=>{try{localStorage.setItem('angle-steeper-right-v12-saved',JSON.stringify(s.q));toast('已保存到当前浏览器。下次打开会恢复。');}catch{toast('浏览器无法存储，请使用导出题目。');}};$('import-btn').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>3e6)throw Error('题目文件请小于3MB。');const q=JSON.parse(await f.text());C.validate(q);loadQuestion(q);toast('题目已导入并重新核验。');}catch(err){toast('导入失败：'+err.message);}finally{e.target.value='';}};
- board=CumulativeBoard.create({getQuestion:()=>s.q,getFrame:()=>s.frame,getMainView:()=>({yaw:s.yaw,elev:s.elev,zoom:s.zoom}),onHint:()=>s.hinted=true});
+ board=CumulativeBoard.create({getQuestion:()=>s.q,getFrame:()=>s.frame,getMainView:()=>({yaw:s.yaw,elev:s.elev,zoom:s.zoom,orbitOriginY:s.orbitOriginY}),onHint:()=>s.hinted=true});
  let saved;try{saved=JSON.parse(localStorage.getItem('angle-steeper-right-v12-saved'));if(saved)C.validate(saved);}catch{saved=null;}try{loadQuestion(saved||C.fromDemo(DEMO_DATA));}catch{loadQuestion(C.fromDemo(DEMO_DATA));toast('旧保存题无法保持原答案转换，已载入高低视点示例题。');}
 }
 function resize(){rendered=[];const box=canvas.getBoundingClientRect();W=box.width;H=box.height;DPR=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
@@ -554,12 +558,12 @@ let rendered = [];
 function draw() {
  if(!W || !H) return;
  const frame = s.q.frames[s.frame];
- const state = [s.q,frame,s.memory,s.memory && s.memoryIds,s.color,s.editor,s.selected,s.yaw,s.elev,s.zoom,s.structure,W,H,DPR];
+ const state = [s.q,frame,s.memory,s.memory && s.memoryIds,s.color,s.editor,s.selected,s.yaw,s.elev,s.orbitOriginY,s.zoom,s.structure,W,H,DPR];
  if(state.every((value,i)=>value===rendered[i])) return;
  rendered = state;
  const colors = s.memory ? new Map([...s.memoryIds].map(id=>[id,s.color])) : new Map(frame.map(e=>[e.id,e.color]));
  const scale = Math.min(W/(s.q.displaySpan?.[0]||8.2),H/(s.q.displaySpan?.[1]||5.4))*s.zoom;
- s.projected = TubeRenderer.render(ctx,s.q,s.yaw,s.elev,scale,colors,s.editor&&!s.memory?s.selected:null);
+ s.projected = TubeRenderer.render(ctx,s.q,s.yaw,s.elev,scale,colors,s.editor&&!s.memory?s.selected:null,false,s.orbitOriginY);
 }
 let down=null;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};s.target=null;});
@@ -570,5 +574,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&s.playing)
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)||$('rules-dialog').open)return;if(e.code==='Space'){e.preventDefault();start();}if(e.key==='ArrowRight')setFrame(s.frame+1);if(e.key==='ArrowLeft')setFrame(s.frame-1);});
 function tick(now){const dt=Math.min(500,Math.max(0,now-last));last=now;if(s.playing){s.observed+=dt;s.groupElapsed+=dt;const speed=+$('speed').value;while(s.groupElapsed>=speed&&s.playing){s.groupElapsed-=speed;if(s.frame<s.q.frames.length-1)s.frame++;else{s.laps++;if($('loop').checked)s.frame=0;else{s.playing=false;$('result').textContent='一轮观察结束。可左右滑动观察作答，或从头重播。';}}memory();hud();}}if(s.target)C.advanceView(s,.16);$('clock').textContent='观察用时 '+String(Math.floor(s.observed/60000)).padStart(2,'0')+':'+String(Math.floor(s.observed/1000)%60).padStart(2,'0');draw();if(board)board.draw();requestAnimationFrame(tick);}
 initialize();new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(tick);
-window.angleGame={get question(){return clone(s.q)},get state(){return{frame:s.frame,playing:s.playing,editor:s.editor,selected:s.selected,memory:s.memory,color:s.color,yaw:s.yaw,elev:s.elev,observed:s.observed,fullMemory:s.fullMemory,memoryIds:[...s.memoryIds]}},get cumulative(){return board.snapshot()},get solution(){return clone(s.solution)},get projected(){return clone(s.projected)},loadQuestion,setFrame,chooseView,colorRod,grade:C.grade};
+window.angleGame={get question(){return clone(s.q)},get state(){return{frame:s.frame,playing:s.playing,editor:s.editor,selected:s.selected,memory:s.memory,color:s.color,yaw:s.yaw,elev:s.elev,orbitOriginY:s.orbitOriginY,observed:s.observed,fullMemory:s.fullMemory,memoryIds:[...s.memoryIds]}},get cumulative(){return board.snapshot()},get solution(){return clone(s.solution)},get projected(){return clone(s.projected)},loadQuestion,setFrame,chooseView,colorRod,grade:C.grade};
 </script></body></html>
