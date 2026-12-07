@@ -11,7 +11,7 @@
 <main class="game"><section class="arena"><div class="hud"><div><div class="hud-title" id="question-title">连体方案预览 · 72根灯管</div><div class="small muted" id="group-status">第1 / 24组 · 尚未开始</div></div><span class="badge" id="clock">观察用时 00:00</span></div><div class="main-filter"><span>单色全显</span><div class="actions" id="main-color-filter" style="margin:0" aria-label="整轮单色累计显示"></div><span id="filter-status" class="small muted"></span></div><div class="canvas-wrap"><canvas id="stage" aria-label="可360°上下左右拖动的三维交错灯阵"></canvas><div class="hint-overlay" id="mode-hint"></div></div><div class="viewbar"><span>规定视点</span><div class="actions" id="view-buttons" style="margin:0"></div><button id="structure-check" title="提高未亮管的可见度，核对全部实体接头">结构核对</button><button id="front-view" title="从灯阵中心高度水平观察">正视角</button><button id="reset-view">回到初始视角</button><button id="zoom-out" aria-label="缩小灯阵">缩小</button><button id="zoom-in" aria-label="放大灯阵">放大</button><span id="drag-tip">360°自由旋转 · 滚轮缩放</span></div><div class="controls"><button class="primary" id="play-btn">开始观察</button><button id="restart-btn">从头重播</button><label>每组保持<select id="speed"><option value="250">0.25秒</option><option value="500" selected>0.5秒</option><option value="1000">1秒</option></select></label><label><input type="checkbox" id="loop">循环播放</label><span class="small muted" id="lap-status"></span><div class="timeline"><button id="prev-btn" aria-label="上一组">上一组</button><input type="range" id="frame-range" min="0" max="23" value="0" aria-label="选择灯光组"><button id="next-btn" aria-label="下一组">下一组</button></div></div>
 <div class="editor" id="editor" hidden><div class="editor-top"><h2>出题与比赛控制</h2><div class="actions"><button id="reset-competition" type="button" style="color:#ffb2ba;border-color:#8d4758">重置比赛</button><button id="add-frame">新增一组</button><button id="copy-frame">复制本组</button><button id="delete-frame">删除本组</button></div></div><p class="small muted">轻点灯管选色可修改当前题面。“重置比赛”清零计时、播放进度和作答结果，保留当前题目。</p><div id="selected-rod" class="notice">尚未选择灯管</div><div class="palette" id="palette"></div><div class="frame-cells" id="frame-cells"></div><div class="edit-info"><span class="small" id="edit-audit"></span><div class="actions"><button id="export-btn">导出题目</button><button id="import-btn">导入题目</button><button id="save-btn">保存到本机</button></div></div></div>
 </section><aside class="sidebar"><div><h2>提交三个视角的答案</h2><p class="small muted">A黄、B蓝、C红、D青，各填两个数字，组内顺序不限。</p></div><form id="answer-form"></form><button class="primary" id="submit-btn">提交答案</button><div class="result" id="result" role="status" aria-live="polite">观察混闪，上下左右调整角度，寻找完整数字。</div><div class="actions"><button id="memory-btn">累计回放</button><button id="reveal-btn">查看答案</button></div><div id="memory-panel" class="separate" hidden><p class="small muted">讲解辅助：只累计选中颜色。</p><div class="legend" id="memory-colors"></div><label class="small"><input type="checkbox" id="full-memory">显示完整一轮累计</label></div><div id="reveal-panel" class="separate" hidden></div><div class="separate small muted">A—C的成像视点高度不同，需要同时调整水平角度与俯仰角。同一根灯管可跨组变色，分别计入对应颜色的累计图；同色线条需要跨帧记忆。<div id="question-health" style="margin-top:9px"></div></div></aside></main>
-<section class="cumulative-board" id="cumulative-board" aria-label="六种颜色累计观察区"><div class="cumulative-shell"><div class="cumulative-head"><div><h2>六色累计观察</h2><p class="small muted">六色图默认跟随主灯阵。拖动任一张图可独立旋转，点“同步主视角”可恢复跟随。</p></div><div class="actions"><label>累计范围<select id="cumulative-scope"><option value="current">截至当前组</option><option value="all">完整一轮</option></select></label><button id="restore-six-colors" hidden>恢复六色显示</button><button id="cumulative-sync">同步主视角</button><button id="cumulative-reset">全部复位</button></div></div><div id="cumulative-scope-note" class="cumulative-scope-note">讲解辅助：累计记忆不是单组实际亮灯。</div><div class="cumulative-grid" id="cumulative-grid"></div></div></section>
+<section class="cumulative-board" id="cumulative-board" aria-label="六种颜色累计观察区"><div class="cumulative-shell"><div class="cumulative-head"><div><h2>六色累计观察</h2><p class="small muted">六色图默认跟随主灯阵。拖动任一张图可独立旋转，点“同步主视角”可恢复跟随。</p></div><div class="actions"><label>累计范围<select id="cumulative-scope"><option value="current">截至当前组</option><option value="all">完整一轮</option></select></label><button id="cumulative-sync">同步主视角</button><button id="cumulative-reset">全部复位</button></div></div><div id="cumulative-scope-note" class="cumulative-scope-note">讲解辅助：累计记忆不是单组实际亮灯。</div><div class="cumulative-grid" id="cumulative-grid"></div></div></section>
 <div class="footer">72根管组成连体灯阵。三个60°观察区覆盖正面180°，成像方向为左60°、中间0°、右60°；视高分别为0.75米（仰视约14°）、1.65米（平视）、2米（俯视约18°）。地面网格为真实水平面。共享结构：灯管1、2参与三组答案，在不同组中切换颜色。灯阵支持上下左右360°旋转。A—C成像视点分别离地1.4米、3.5米、2.0米、4.2米，水平方位相邻约26.67°。尺寸上限6×5.5×5.5米。自由出题支持修改每组亮灯；答案按四个预设观察方向的数字区域识别。实体舞台的视野与遮挡仍需现场标定。青、紫、绿为干扰色，按实际灯光组参与混闪。</div>
 <dialog id="rules-dialog"><h2>怎么玩</h2><ol><li>点击“开始观察”，多根灯管同时混色闪亮，默认每组0.5秒。</li><li>分别记住六种颜色亮过的位置。同一根实体灯管可在不同组中变换颜色，参与不同答案；同色跨帧累计，重复亮起只计一次。</li><li>拖动灯阵可上下左右旋转一整圈。按 A—C 可切换至不同高度的规定成像视点；也可上下左右自由拖动寻找数字。</li><li>按颜色填写两个数字，例如“27”与“72”等效。三种颜色全部正确即完成。</li><li>练习时可暂停、逐组检查。“累计回放”和“查看答案”属于提示，会标记为辅助练习。</li><li>主灯阵上方“单色全显”会一次显示所选颜色整轮亮过的全部灯管，可拖动观察；点“返回混闪”恢复当前组画面。此功能属于讲解辅助。</li><li>自由出题时轻点灯管选色，修改立即显示。改变题目后会重新核验，三色各有两个完整数字才可判分。</li><li>青、紫、绿为干扰色，与答案色按组混闪。四根独立支撑同样参与干扰灯光。</li></ol><div class="actions"><button id="close-rules" class="primary">开始试玩</button></div></dialog>
 <input id="import-file" type="file" accept="application/json,.json" hidden><div class="toaster" id="toast" hidden role="status"></div>
@@ -349,18 +349,18 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
     for(const rod of question.rods){
       const mesh=tubeMesh(rod,question),points=mesh.points.map(screen);
       const view=unit(eye.map((x,i)=>x-(rod.edge[0][i]+rod.edge[1][i])/2));
-      function addFace(n){
+      function addFace(n,colorLane=0){
         const facing=Math.max(0,C.dot(n,view));
         const rim=Math.pow(1-facing,3);
         const reflected=n.map((v,i)=>2*facing*v-view[i]);
         const glint=Math.min(1,Math.pow(Math.max(0,C.dot(reflected,key)),10)+
                                .65*Math.pow(Math.max(0,C.dot(reflected,fill)),14));
-        return s.materials.push({id:rod.id,rim,glint})-1;
+        return s.materials.push({id:rod.id,rim,glint,colorLane})-1;
       }
       for(let i=0;i<sides;i++){
         const next=(i+1)%sides,k=2*i,j=2*next;
         const normal=unit(mesh.normals[i].map((x,c)=>x+mesh.normals[next][c]));
-        const face=addFace(normal);
+        const face=addFace(normal,i);
         triangle(s,points[k],points[j],points[k+1],face);
         triangle(s,points[k+1],points[j],points[j+1],face);
       }
@@ -389,10 +389,11 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
     return projected;
   }
 
-  function acrylic({id,rim,glint,joint},colors,selected,dimContext=false) {
+  function acrylic({id,rim,glint,joint,colorLane=0},colors,selected,dimContext=false) {
     if(joint)return [111,151,173,dimContext?.12:.98];
     const lit=colors.has(id),highlight=id===selected;
-    const base=highlight?[255,255,255]:lit?palette[colors.get(id)]:[165,204,220];
+    const assigned=colors.get(id),color=Array.isArray(assigned)?assigned[colorLane%assigned.length]:assigned;
+    const base=highlight?[255,255,255]:lit?palette[color]:[165,204,220];
     const alpha=lit||highlight?Math.min(.95,.67+.21*rim+.15*glint):
                                window.TubeRenderer?.inspection?.96:Math.min(.88,.35+.30*rim+.35*glint);
     const white=.54*glint+(lit?.1:.23)*rim;
@@ -451,7 +452,7 @@ const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HAL
 'use strict';
 const C=PuzzleCore,$=id=>document.getElementById(id);
 root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
- const views=[];let visible=true,full=false,lastQuestion=null,answersOnly=false;
+ const views=[];let visible=true,full=false,lastQuestion=null;
  const board=$('cumulative-board'),toggle=$('cumulative-toggle');
  function reset(v,follow=false){v.followMain=follow;v.yaw=1.55;v.elev=getQuestion().views[1].elev;v.zoom=1;v.orbitOriginY=0;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));}
  function update(){const q=getQuestion(),last=full?q.frames.length-1:getFrame();if(q!==lastQuestion){views.forEach(v=>reset(v,true));lastQuestion=q;}
@@ -470,10 +471,8 @@ root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
   canvas.addEventListener('pointermove',e=>{if(!down)return;v.followMain=false;C.orbitDrag(v,e.clientX-down.x,e.clientY-down.y);down={x:e.clientX,y:e.clientY};v.dirty=true;});
   canvas.addEventListener('pointerup',()=>down=null);canvas.addEventListener('pointercancel',()=>down=null);canvas.addEventListener('wheel',e=>{e.preventDefault();v.followMain=false;v.zoom=Math.max(.5,Math.min(2.4,v.zoom*Math.exp(-e.deltaY*.001)));v.dirty=true;},{passive:false});new ResizeObserver(()=>resize(v)).observe(canvas);
  }
- function filterAnswers(only){answersOnly=only;document.querySelectorAll('.cumulative-card').forEach((card,i)=>card.style.display=only&&i>=C.COLORS.length?'none':'');$('all-answer-colors').classList.toggle('active',only);$('all-answer-colors').setAttribute('aria-pressed',String(only));$('restore-six-colors').hidden=!only;views.forEach(resize);}
- function showAnswersOnly(){visible=true;board.hidden=false;toggle.classList.add('active');toggle.setAttribute('aria-expanded','true');filterAnswers(true);showAnswerViews();views.forEach(resize);board.scrollIntoView({behavior:'smooth',block:'start'});}
- $('restore-six-colors').onclick=()=>{filterAnswers(false);update();};
- toggle.onclick=()=>{if(answersOnly){filterAnswers(false);visible=true;}else visible=!visible;board.hidden=!visible;toggle.classList.toggle('active',visible);toggle.setAttribute('aria-expanded',String(visible));if(visible){views.forEach(resize);update();board.scrollIntoView({behavior:'smooth',block:'start'});}};
+ function hide(){visible=false;board.hidden=true;toggle.classList.remove('active');toggle.setAttribute('aria-expanded','false');}
+ toggle.onclick=()=>{visible=!visible;board.hidden=!visible;toggle.classList.toggle('active',visible);toggle.setAttribute('aria-expanded',String(visible));if(visible){views.forEach(resize);update();board.scrollIntoView({behavior:'smooth',block:'start'});}};
  function setScope(scope){
   full=scope==='all';
   $('cumulative-scope').value=scope;
@@ -491,20 +490,20 @@ root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
   const colors=new Map([...v.ids].map(id=>[id,v.color]));
   TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors,null,true,v.orbitOriginY);
  }}
- function resetCompetition(){filterAnswers(false);full=false;$('cumulative-scope').value='current';views.forEach(v=>reset(v,true));update();}
+ function resetCompetition(){full=false;$('cumulative-scope').value='current';views.forEach(v=>reset(v,true));update();}
  function showAnswerViews(){full=true;$('cumulative-scope').value='all';const q=getQuestion(),result=C.solve(q);for(const v of views){v.followMain=false;v.target=null;if(v.color<C.VIEW_COUNT&&result.hits[v.color].length===2){const i=result.hits[v.color][0].view;v.yaw=q.views[i].yaw;v.elev=q.views[i].elev;v.orbitOriginY=q.views[i].targetOffsetY||0;v.buttons.forEach((b,j)=>b.classList.toggle('active',j===i));}v.dirty=true;}update();}
- update();return{update,draw,setScope,showAnswerViews,showAnswersOnly,resetCompetition,snapshot:()=>({visible,full,answersOnly,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,orbitOriginY:v.orbitOriginY,zoom:v.zoom}))})};
+ update();return{update,draw,setScope,showAnswerViews,hide,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,orbitOriginY:v.orbitOriginY,zoom:v.zoom}))})};
 }};
 })(window);
 </script><script>'use strict';
 const C=PuzzleCore,$=id=>document.getElementById(id),clone=v=>JSON.parse(JSON.stringify(v));
-const canvas=$('stage'),ctx=canvas.getContext('2d',{willReadFrequently:true}),s={q:C.fromDemo(DEMO_DATA),frame:0,playing:false,groupElapsed:0,observed:0,laps:0,editor:false,selected:null,memory:false,fullMemory:false,color:0,hinted:false,yaw:1.55,elev:DEMO_DATA.views[1].elev,zoom:1,orbitOriginY:0,structure:false,target:null,solution:null,memoryIds:new Set(),projected:[],toast:0,dirty:false};
+const canvas=$('stage'),ctx=canvas.getContext('2d',{willReadFrequently:true}),s={q:C.fromDemo(DEMO_DATA),frame:0,playing:false,groupElapsed:0,observed:0,laps:0,editor:false,selected:null,allAnswers:false,memory:false,fullMemory:false,color:0,hinted:false,yaw:1.55,elev:DEMO_DATA.views[1].elev,zoom:1,orbitOriginY:0,structure:false,target:null,solution:null,memoryIds:new Set(),projected:[],toast:0,dirty:false};
 let last=performance.now(),W=900,H=550,DPR=1,board;
 function toast(t){clearTimeout(s.toast);$('toast').textContent=t;$('toast').hidden=false;s.toast=setTimeout(()=>$('toast').hidden=true,3200);}
 function audit(){s.solution=C.solve(s.q);$('question-health').textContent=s.solution.valid?'三色数字投影核验通过。':'投影核验未通过，请检查三色数字与青紫绿干扰图案。';$('question-health').className=s.solution.valid?'good':'bad';$('edit-audit').textContent=s.solution.valid?'题面有效：三色各有两数，青紫绿干扰色未形成有效数字。':'待补齐：'+s.solution.hits.map((h,i)=>C.LIGHT_NAMES[i]+h.length+'个数字').join('，')+(s.solution.distractorHits.some(h=>h.length)?'；干扰色出现了完整数字':'');$('edit-audit').className='small '+(s.solution.valid?'good':'bad');if(!$('reveal-panel').hidden)revealRows();}
 function memory(){s.memoryIds=C.cumulative(s.q,s.color,s.fullMemory?s.q.frames.length-1:s.frame);if(board)board.update();}
-function hud(){const n=s.q.frames.length;$('question-title').textContent=s.q.title||'自定义题';$('group-status').textContent=`第${s.frame+1} / ${n}组 · ${s.q.frames[s.frame].length}根灯管亮起 · ${s.playing?'播放中':s.observed?'已暂停':'待观察'}`;$('frame-range').max=n-1;$('frame-range').value=s.frame;$('play-btn').textContent=s.playing?'暂停观察':s.observed?'继续观察':'开始观察';$('lap-status').textContent=s.laps?'已完成'+s.laps+'轮':'';$('selected-rod').textContent=s.selected===null?'尚未选择灯管':`灯管 ${s.selected+1} · 第${s.frame+1}组 · ${s.q.frames[s.frame].some(e=>e.id===s.selected)?C.LIGHT_NAMES[s.q.frames[s.frame].find(e=>e.id===s.selected).color]+'色亮起':'当前熄灭'}`;const mode=s.memory?`讲解辅助：${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'完整一轮':'截至第'+(s.frame+1)+'组'}的累计记忆（非单组画面）`:s.editor?'出题模式：轻点灯管，选择本组颜色':'';$('mode-hint').textContent=mode;document.querySelectorAll('[data-main-color]').forEach(b=>{const active=+b.dataset.mainColor<0?!s.memory:s.memory&&s.fullMemory&&+b.dataset.mainColor===s.color;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('filter-status').textContent=s.memory?`${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'整轮':'截至当前组'}累计 · ${s.memoryIds.size}根灯管`:'显示当前组混闪';document.querySelectorAll('[data-frame]').forEach(b=>b.classList.toggle('active',+b.dataset.frame===s.frame));document.querySelectorAll('[data-mcolor]').forEach(b=>b.classList.toggle('active',+b.dataset.mcolor===s.color));}
-function setFrame(i,pause=true){s.frame=Math.max(0,Math.min(s.q.frames.length-1,i));s.groupElapsed=0;if(pause)s.playing=false;memory();hud();}
+function hud(){const n=s.q.frames.length;$('question-title').textContent=s.q.title||'自定义题';$('group-status').textContent=`第${s.frame+1} / ${n}组 · ${s.q.frames[s.frame].length}根灯管亮起 · ${s.playing?'播放中':s.observed?'已暂停':'待观察'}`;$('frame-range').max=n-1;$('frame-range').value=s.frame;$('play-btn').textContent=s.playing?'暂停观察':s.observed?'继续观察':'开始观察';$('lap-status').textContent=s.laps?'已完成'+s.laps+'轮':'';$('selected-rod').textContent=s.selected===null?'尚未选择灯管':`灯管 ${s.selected+1} · 第${s.frame+1}组 · ${s.q.frames[s.frame].some(e=>e.id===s.selected)?C.LIGHT_NAMES[s.q.frames[s.frame].find(e=>e.id===s.selected).color]+'色亮起':'当前熄灭'}`;const mode=s.allAnswers?'三种答案色整轮累计 · 共用灯管以多色条纹标记（非实际同时亮灯）':s.memory?`讲解辅助：${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'完整一轮':'截至第'+(s.frame+1)+'组'}的累计记忆（非单组画面）`:s.editor?'出题模式：轻点灯管，选择本组颜色':'';$('mode-hint').textContent=mode;document.querySelectorAll('[data-main-color]').forEach(b=>{const active=+b.dataset.mainColor<0?!s.memory&&!s.allAnswers:s.memory&&s.fullMemory&&+b.dataset.mainColor===s.color;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('all-answer-colors').classList.toggle('active',s.allAnswers);$('all-answer-colors').setAttribute('aria-pressed',String(s.allAnswers));$('filter-status').textContent=s.allAnswers?'主图：三种答案色整轮累计':s.memory?`${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'整轮':'截至当前组'}累计 · ${s.memoryIds.size}根灯管`:'显示当前组混闪';document.querySelectorAll('[data-frame]').forEach(b=>b.classList.toggle('active',+b.dataset.frame===s.frame));document.querySelectorAll('[data-mcolor]').forEach(b=>b.classList.toggle('active',+b.dataset.mcolor===s.color));}
+function setFrame(i,pause=true){s.allAnswers=false;s.frame=Math.max(0,Math.min(s.q.frames.length-1,i));s.groupElapsed=0;if(pause)s.playing=false;memory();hud();}
 function pause(){s.playing=false;hud();}
 function resetAnswers(){document.querySelectorAll('#answer-form input').forEach(e=>{e.value='';e.style.borderColor='';});document.querySelectorAll('.judgement').forEach(e=>e.textContent='');$('result').className='result';$('result').textContent='观察混闪，上下左右调整角度，寻找完整数字。';}
 function resetCompetition(){
@@ -514,17 +513,17 @@ function resetCompetition(){
  $('result').textContent='比赛已重置。当前题目已保留，点击“开始观察”重新开始。';
  last=performance.now();hud();toast('已重置比赛，题目保持不变。');
 }
-function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[1].elev;s.zoom=1;s.orbitOriginY=0;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
+function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.allAnswers=false;s.fullMemory=false;s.yaw=1.55;s.elev=s.q.views[1].elev;s.zoom=1;s.orbitOriginY=0;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
 function saveSession(){document.querySelectorAll('#view-buttons [data-view]').forEach(b=>{const v=s.q.views[+b.dataset.view],height=v.eyeHeightM??s.q.eyeHeightM;b.textContent=['A 左·仰视 0.75米','B 中·平视 1.65米','C 右·俯视 2米'][+b.dataset.view];b.title='观察点'+String.fromCharCode(65+ +b.dataset.view)+(Number.isFinite(height)?' · 离地'+height+'米':'')+' · 俯仰'+(v.elev*180/Math.PI).toFixed(2)+'°';});try{localStorage.setItem('angle-four-question',JSON.stringify(s.q));}catch{}}
 function frameCells(){$('frame-cells').replaceChildren();s.q.frames.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.frame=i;b.onclick=()=>setFrame(i);$('frame-cells').append(b);});}
 function dirty(){s.dirty=true;s.q.title='自定义题 · 高低视点';s.hinted=true;audit();memory();hud();resetAnswers();saveSession();}
-function colorRod(color){if(s.selected===null){toast('先在灯阵中轻点一根灯管。');return;}pause();const f=s.q.frames[s.frame].filter(e=>e.id!==s.selected);if(color>=0)f.push({id:s.selected,color});s.q.frames[s.frame]=f;s.memory=false;$('memory-panel').hidden=true;dirty();}
+function colorRod(color){if(s.selected===null){toast('先在灯阵中轻点一根灯管。');return;}pause();const f=s.q.frames[s.frame].filter(e=>e.id!==s.selected);if(color>=0)f.push({id:s.selected,color});s.q.frames[s.frame]=f;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;dirty();}
 function chooseView(i){const v=s.q.views[i];s.target={yaw:v.yaw,elev:v.elev,originY:v.targetOffsetY||0};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===i));}
-function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);board.showAnswerViews();memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
-function start(){if(s.playing){pause();return;}s.memory=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();hud();}
+function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.allAnswers=false;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);board.showAnswerViews();memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
+function start(){if(s.playing){pause();return;}s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();hud();}
 function download(){const blob=new Blob([JSON.stringify(s.q,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='幻光迷阵-'+(s.q.seed||'自定义')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function initialize(){
- for(let color=-1;color<C.LIGHT_COLORS.length;color++){const b=document.createElement('button');b.type='button';b.dataset.mainColor=color;b.textContent=color<0?'返回混闪':C.LIGHT_NAMES[color]+'色';if(color>=0)b.style.color=C.LIGHT_COLORS[color];b.onclick=()=>{pause();s.memory=color>=0;s.fullMemory=color>=0;if(color>=0){s.color=color;s.hinted=true;board.setScope('all');}$('full-memory').checked=s.fullMemory;$('memory-panel').hidden=!s.memory;memory();hud();};$('main-color-filter').append(b);}
+ for(let color=-1;color<C.LIGHT_COLORS.length;color++){const b=document.createElement('button');b.type='button';b.dataset.mainColor=color;b.textContent=color<0?'返回混闪':C.LIGHT_NAMES[color]+'色';if(color>=0)b.style.color=C.LIGHT_COLORS[color];b.onclick=()=>{pause();s.allAnswers=false;s.memory=color>=0;s.fullMemory=color>=0;if(color>=0){s.color=color;s.hinted=true;board.setScope('all');}$('full-memory').checked=s.fullMemory;$('memory-panel').hidden=!s.memory;memory();hud();};$('main-color-filter').append(b);}
 
  for(let i=0;i<C.COLORS.length;i++){
   const row=document.createElement('label');row.className='answer-row';const chip=document.createElement('span');chip.className='color-chip';chip.style.background=C.COLORS[i];chip.textContent="ABCD"[i]+" "+C.LIGHT_NAMES[i];const input=document.createElement('input');input.inputMode='numeric';input.autocomplete='off';input.placeholder='两位数字';input.setAttribute('aria-label',C.LIGHT_NAMES[i]+'色两个数字');input.id='answer-'+i;input.maxLength=8;const result=document.createElement('span');result.className='judgement';result.id='judge-'+i;row.append(chip,input,result);$('answer-form').append(row);
@@ -537,18 +536,18 @@ function initialize(){
   const memoryButton=document.createElement('button');memoryButton.type='button';memoryButton.textContent=C.LIGHT_NAMES[color];memoryButton.style.color=C.LIGHT_COLORS[color];memoryButton.dataset.mcolor=color;memoryButton.onclick=()=>{s.color=color;memory();hud();};$('memory-colors').append(memoryButton);
  }
  const off=document.createElement('button');off.type='button';off.className='off';off.textContent='本组熄灭';off.onclick=()=>colorRod(-1);$('palette').append(off);
- $('play-btn').onclick=start;$('restart-btn').onclick=()=>{s.frame=0;s.groupElapsed=0;s.observed=0;s.laps=0;s.memory=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();memory();hud();};
+ $('play-btn').onclick=start;$('restart-btn').onclick=()=>{s.frame=0;s.groupElapsed=0;s.observed=0;s.laps=0;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();memory();hud();};
  $('speed').onchange=()=>{s.groupElapsed=0;hud();};$('frame-range').oninput=e=>setFrame(+e.target.value);$('prev-btn').onclick=()=>setFrame(s.frame-1);$('next-btn').onclick=()=>setFrame(s.frame+1);
  $('structure-check').onclick=()=>{s.structure=!s.structure;TubeRenderer.inspection=s.structure;$('structure-check').classList.toggle('active',s.structure);board.update();};
  $('front-view').onclick=()=>{s.target={yaw:C.FRONT_CENTER,elev:0,originY:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};
  $('reset-view').onclick=()=>{s.target={yaw:1.55,elev:s.q.views[1].elev,originY:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};$('zoom-in').onclick=()=>s.zoom=Math.min(2,s.zoom*1.12);$('zoom-out').onclick=()=>s.zoom=Math.max(.5,s.zoom/1.12);
- $('all-answer-colors').onclick=()=>{if(!s.solution.valid){toast('当前题面未形成三组有效数字，请先检查题目。');return;}pause();s.hinted=true;board.showAnswersOnly();};
+ $('all-answer-colors').onclick=()=>{if(!s.solution.valid){toast('当前题面未形成三组有效数字，请先检查题目。');return;}pause();s.hinted=true;s.allAnswers=true;s.memory=false;$('memory-panel').hidden=true;board.hide();hud();};
  $('random-btn').onclick=()=>{try{loadQuestion(C.connectedRandom(DEMO_DATA));toast('已生成并核验新的随机题。');}catch(e){toast(e.message);}};$('demo-btn').onclick=()=>{loadQuestion(C.fromDemo(DEMO_DATA));toast('已恢复72根灯管的连体示例题。');};
- $('editor-btn').onclick=()=>{pause();s.editor=!s.editor;s.memory=false;$('memory-panel').hidden=true;$('editor').hidden=!s.editor;$('editor-btn').classList.toggle('active',s.editor);frameCells();hud();};
+ $('editor-btn').onclick=()=>{pause();s.editor=!s.editor;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;$('editor').hidden=!s.editor;$('editor-btn').classList.toggle('active',s.editor);frameCells();hud();};
  $('add-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,[]);frameCells();setFrame(s.frame+1);dirty();};
  $('copy-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,clone(s.q.frames[s.frame]));frameCells();setFrame(s.frame+1);dirty();};
  $('delete-frame').onclick=()=>{if(s.q.frames.length===1)return toast('至少保留一组。');s.q.frames.splice(s.frame,1);frameCells();setFrame(Math.min(s.frame,s.q.frames.length-1));dirty();};
- $('memory-btn').onclick=()=>{pause();s.memory=!s.memory;if(s.memory)s.hinted=true;$('memory-panel').hidden=!s.memory;memory();hud();};$('full-memory').onchange=e=>{s.fullMemory=e.target.checked;memory();hud();};
+ $('memory-btn').onclick=()=>{pause();s.allAnswers=false;s.memory=!s.memory;if(s.memory)s.hinted=true;$('memory-panel').hidden=!s.memory;memory();hud();};$('full-memory').onchange=e=>{s.fullMemory=e.target.checked;memory();hud();};
  $('reveal-btn').onclick=()=>{pause();s.hinted=true;$('reveal-panel').hidden=!$('reveal-panel').hidden;if(!$('reveal-panel').hidden){revealRows();board.showAnswerViews();}};
  $('submit-btn').onclick=()=>{if(!s.solution.valid){$('result').textContent='当前题面尚未形成三色各两个数字，请先在出题模式补齐。';return;}let good=0,missing=0;for(let i=0;i<C.COLORS.length;i++){const result=C.grade($('answer-'+i).value,s.solution.answers[i]);$('judge-'+i).textContent=result===null?'·':result?'✓':'×';$('judge-'+i).style.color=result?'#4de397':'#ff8694';$('answer-'+i).style.borderColor=result===null?'#52677e':result?'#4de397':'#ff8694';if(result)good++;if(result===null)missing++;}if(good===C.COLORS.length){pause();$('result').className='result good';$('result').textContent=(s.hinted?'辅助练习完成':'全部答对')+'！三种颜色均正确。播放观察用时'+(s.observed/1000).toFixed(1)+'秒。';}else{$('result').className='result';$('result').textContent='已答对'+good+'/'+C.COLORS.length+'组。'+(missing?'还有'+missing+'种颜色需要填写两位数字。':'可继续观察后修改答案。');}};
  $('answer-form').onsubmit=e=>{e.preventDefault();$('submit-btn').click();};$('rules-btn').onclick=()=>$('rules-dialog').showModal();$('close-rules').onclick=()=>$('rules-dialog').close();
@@ -558,16 +557,20 @@ function initialize(){
  let saved;try{saved=JSON.parse(localStorage.getItem('angle-steeper-right-v12-saved'));if(saved)C.validate(saved);}catch{saved=null;}try{loadQuestion(saved||C.fromDemo(DEMO_DATA));}catch{loadQuestion(C.fromDemo(DEMO_DATA));toast('旧保存题无法保持原答案转换，已载入高低视点示例题。');}
 }
 function resize(){rendered=[];const box=canvas.getBoundingClientRect();W=box.width;H=box.height;DPR=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+function mainColors(){
+ if(s.allAnswers){const colors=new Map();for(let color=0;color<C.COLORS.length;color++)for(const id of C.cumulative(s.q,color)){if(!colors.has(id))colors.set(id,[]);colors.get(id).push(color);}return colors;}
+ return s.memory?new Map([...s.memoryIds].map(id=>[id,s.color])):new Map(s.q.frames[s.frame].map(e=>[e.id,e.color]));
+}
 let rendered = [];
 function draw() {
  if(!W || !H) return;
  const frame = s.q.frames[s.frame];
- const state = [s.q,frame,s.memory,s.memory && s.memoryIds,s.color,s.editor,s.selected,s.yaw,s.elev,s.orbitOriginY,s.zoom,s.structure,W,H,DPR];
+ const state = [s.q,frame,s.allAnswers,s.memory,s.memory && s.memoryIds,s.color,s.editor,s.selected,s.yaw,s.elev,s.orbitOriginY,s.zoom,s.structure,W,H,DPR];
  if(state.every((value,i)=>value===rendered[i])) return;
  rendered = state;
- const colors = s.memory ? new Map([...s.memoryIds].map(id=>[id,s.color])) : new Map(frame.map(e=>[e.id,e.color]));
+ const colors = mainColors();
  const scale = Math.min(W/(s.q.displaySpan?.[0]||8.2),H/(s.q.displaySpan?.[1]||5.4))*s.zoom;
- s.projected = TubeRenderer.render(ctx,s.q,s.yaw,s.elev,scale,colors,s.editor&&!s.memory?s.selected:null,false,s.orbitOriginY);
+ s.projected = TubeRenderer.render(ctx,s.q,s.yaw,s.elev,scale,colors,s.editor&&!s.memory?s.selected:null,s.allAnswers,s.orbitOriginY);
 }
 let down=null;
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};s.target=null;});
@@ -578,5 +581,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&s.playing)
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)||$('rules-dialog').open)return;if(e.code==='Space'){e.preventDefault();start();}if(e.key==='ArrowRight')setFrame(s.frame+1);if(e.key==='ArrowLeft')setFrame(s.frame-1);});
 function tick(now){const dt=Math.min(500,Math.max(0,now-last));last=now;if(s.playing){s.observed+=dt;s.groupElapsed+=dt;const speed=+$('speed').value;while(s.groupElapsed>=speed&&s.playing){s.groupElapsed-=speed;if(s.frame<s.q.frames.length-1)s.frame++;else{s.laps++;if($('loop').checked)s.frame=0;else{s.playing=false;$('result').textContent='一轮观察结束。可左右滑动观察作答，或从头重播。';}}memory();hud();}}if(s.target)C.advanceView(s,.16);$('clock').textContent='观察用时 '+String(Math.floor(s.observed/60000)).padStart(2,'0')+':'+String(Math.floor(s.observed/1000)%60).padStart(2,'0');draw();if(board)board.draw();requestAnimationFrame(tick);}
 initialize();new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(tick);
-window.angleGame={get question(){return clone(s.q)},get state(){return{frame:s.frame,playing:s.playing,editor:s.editor,selected:s.selected,memory:s.memory,color:s.color,yaw:s.yaw,elev:s.elev,orbitOriginY:s.orbitOriginY,observed:s.observed,fullMemory:s.fullMemory,memoryIds:[...s.memoryIds]}},get cumulative(){return board.snapshot()},get solution(){return clone(s.solution)},get projected(){return clone(s.projected)},loadQuestion,setFrame,chooseView,colorRod,grade:C.grade};
+window.angleGame={get question(){return clone(s.q)},get mainColors(){return [...mainColors()];},get state(){return{allAnswers:s.allAnswers,frame:s.frame,playing:s.playing,editor:s.editor,selected:s.selected,memory:s.memory,color:s.color,yaw:s.yaw,elev:s.elev,orbitOriginY:s.orbitOriginY,observed:s.observed,fullMemory:s.fullMemory,memoryIds:[...s.memoryIds]}},get cumulative(){return board.snapshot()},get solution(){return clone(s.solution)},get projected(){return clone(s.projected)},loadQuestion,setFrame,chooseView,colorRod,grade:C.grade};
 </script></body></html>
