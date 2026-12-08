@@ -316,6 +316,16 @@
     .wall-lens { margin-top: 12px; }
     .wall-lens canvas { max-height: 220px; height: auto; object-fit: contain; background: #101e28; border-radius: 7px; }
     .wall-lens p { margin-top: 6px; }
+    .wall-zoom-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+    .wall-zoom-toolbar .action { min-height:36px; padding:5px 10px; }
+    .wall-zoom-toolbar .primary { flex:0 0 auto; }
+    #wall-focus-dialog { width:min(1050px, calc(100% - 24px)); }
+    #wall-focus-stage { aspect-ratio:2/1; min-height:0; }
+    #wall-focus-canvas { width:100%; height:100%; background:#101e28; }
+    @media(max-width:600px){
+      #wall-focus-stage { aspect-ratio:1.12; }
+      .wall-zoom-toolbar .action { min-height:42px; }
+    }
   </style>
 </head>
 <body>
@@ -362,10 +372,13 @@
       <p>滚轮放大，按住 Shift 拖动移画面，直接拖动转板寻找反光。</p>
     </header>
     <div class="simulator wall-simulator">
+      <div>
+      <div class="wall-zoom-toolbar" id="wall-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button><button type="button" class="action primary" id="wall-focus">放大所选区域</button></div>
       <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板">
         <span class="stage-tag">光源固定</span>
         <span class="wall-zoom-layer" id="wall-zoom-layer"><canvas class="board" id="wall-canvas" width="3200" height="2400" role="img" aria-label="整块亚克力板上的划痕"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span>
       </button>
+      </div>
       <section class="controls wall-controls">
         <div class="control-heading"><h2>百字大板</h2></div>
         <div class="axes">
@@ -381,10 +394,20 @@
     </div>
     <footer class="glyph-credit">甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。<a href="https://github.com/aylqs2025/oracle-bone-jgw-1203/tree/v0.3">字形数据来源</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
   </main>
+  <dialog class="inspection" id="wall-focus-dialog" aria-labelledby="wall-focus-title">
+    <header class="inspection-header"><h2 id="wall-focus-title">划痕放大</h2><button class="action" id="wall-focus-close" type="button" autofocus>关闭</button></header>
+    <button class="stage" id="wall-focus-stage" type="button" aria-label="拖动改变整板角度">
+      <span class="stage-tag">光源固定 · 拖动转板</span>
+      <canvas id="wall-focus-canvas" width="2000" height="1132" role="img" aria-label="放大的划痕区域"></canvas>
+    </button>
+    <div class="actions"><button class="action" id="wall-focus-reveal" type="button">看显影</button><button class="action" id="wall-focus-reset" type="button">复位角度</button></div>
+  </dialog>
+
   <dialog class="inspection with-optics" id="wall-dialog" aria-labelledby="wall-dialog-title">
     <header class="inspection-header"><h2 id="wall-dialog-title">百字大板 · 整板光路</h2><button class="action" id="wall-dialog-close" type="button" autofocus>关闭</button></header>
     <div class="inspection-layout">
       <div>
+        <div class="wall-zoom-toolbar" id="wall-detail-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button></div>
         <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><span class="wall-zoom-layer" id="wall-detail-zoom-layer"><canvas class="board" id="wall-detail" width="3200" height="2400"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
         <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
         <p class="input-note" id="wall-detail-status"></p>
@@ -1412,6 +1435,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const detailStage=document.getElementById("wall-detail-stage"),detailStatus=document.getElementById("wall-detail-status");
       const regionSelect=document.getElementById("wall-region");
       const opticsCanvas=document.getElementById("wall-optical-scene");
+      const focusDialog=document.getElementById("wall-focus-dialog");
+      const focusStage=document.getElementById("wall-focus-stage");
+      const focusCanvas=document.getElementById("wall-focus-canvas");
       const field={x:60,y:60,w:1880,h:1380};
       const wallStartPose={yaw:-33,pitch:30};
       let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
@@ -1557,13 +1583,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             return {
               x:hitX-radius*Math.cos(polish),y:hitY-radius*Math.sin(polish),
               start:polish-.35-.48*random(),end:polish+.35+.48*random(),
-              polish,width:.44+.25*random(),ink:.07+.035*random()
+              polish,width:.52+.25*random(),ink:.09+.045*random()
             };
           });
           const rough=Array.from({length:120},()=>({
             x:10+random()*310,y:100+random()*230,
             start:-2.9+random()*.45,end:-.9+random()*.35,
-            width:.45+.38*random(),ink:.13+.14*random()
+            width:.54+.40*random(),ink:.17+.16*random()
           }));
           tile.arcs=[...rough,...grooves];
           tile.glyphSize=grooves.length;
@@ -1574,6 +1600,23 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         selectedIndex=Math.min(selectedIndex,count-1);
         regionSelect.replaceChildren(...tiles.map(t=>new Option(String(t.i+1).padStart(3,"0"),String(t.i))));
         selectRegion(selectedIndex);
+      }
+
+      function drawFocused(tile,points){
+        const surface=focusCanvas.getContext("2d");
+        const bounds=focusCanvas.getBoundingClientRect();
+        if(!bounds.width||!bounds.height)return;
+        const width=focusCanvas.width,height=focusCanvas.height;
+        const ratio=Math.min(bounds.width/boardWidth,bounds.height/boardHeight)*.92;
+        const scaleX=ratio*width/bounds.width,scaleY=ratio*height/bounds.height;
+        surface.setTransform(1,0,0,1,0,0);
+        surface.fillStyle="#101e28";
+        surface.fillRect(0,0,width,height);
+        surface.setTransform(scaleX,0,0,scaleY,(width-boardWidth*scaleX)/2,(height-boardHeight*scaleY)/2);
+        surface.save();
+        paintGrooves(surface,tile);
+        paintGlints(surface,points,1);
+        surface.restore();
       }
 
       function draw(){
@@ -1606,6 +1649,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             paintGlints(surface,points,1);
             surface.restore();
             previewLabel.textContent=clear?"所选区域已显影":"所选区域还未形成清楚字形";
+            if(focusDialog.open)drawFocused(tile,points);
           }
         }
         status.textContent=visible===0?"当前没有清晰字形 · 光源固定":visible+" / "+tiles.length+" 处清晰显影 · 光源固定";
@@ -1615,7 +1659,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           updateOptics(true);
         }
       }
-      function attachZoom(viewport,layer){
+      function attachZoom(viewport,layer,toolbar){
         let zoom=1,panX=0,panY=0,drag=null,panned=false;
         const apply=()=>{
           const limitX=viewport.clientWidth*Math.max(0,(zoom*.84-1)/2);
@@ -1628,7 +1672,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const resize=(next,clientX,clientY)=>{
           const bounds=viewport.getBoundingClientRect();
           const x=clientX-bounds.left-bounds.width/2,y=clientY-bounds.top-bounds.height/2;
-          next=Math.max(1,Math.min(6,next));
+          next=Math.max(1,Math.min(10,next));
           const ratio=next/zoom;
           panX=x+(panX-x)*ratio;
           panY=y+(panY-y)*ratio;
@@ -1673,7 +1717,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           panned=false;
           event.stopImmediatePropagation();
         },true);
-        return ()=>{zoom=1;panX=0;panY=0;apply();};
+        const reset=()=>{zoom=1;panX=0;panY=0;apply();};
+        toolbar.addEventListener("click",event=>{
+          const button=event.target.closest("[data-zoom]");
+          if(!button)return;
+          if(button.dataset.zoom==="reset"){
+            reset();
+          } else {
+            const bounds=viewport.getBoundingClientRect();
+            resize(zoom*(button.dataset.zoom==="in"?1.55:1/1.55),
+              bounds.left+bounds.width/2,bounds.top+bounds.height/2);
+          }
+        });
+        return reset;
       }
 
       function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
@@ -1724,10 +1780,22 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const tile=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
         if(tile)selectRegion(tile.i);
       });
-      const resetMainZoom=attachZoom(stage,document.getElementById("wall-zoom-layer"));
-      const resetDetailZoom=attachZoom(detailStage,document.getElementById("wall-detail-zoom-layer"));
+      const resetMainZoom=attachZoom(stage,document.getElementById("wall-zoom-layer"),document.getElementById("wall-zoom-toolbar"));
+      const resetDetailZoom=attachZoom(detailStage,document.getElementById("wall-detail-zoom-layer"),document.getElementById("wall-detail-zoom-toolbar"));
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
+      connectRotation(focusStage,()=>pose,setPose,.3);
+      const openFocus=()=>{
+        if(focusDialog.open)return;
+        document.getElementById("wall-focus-title").textContent=String(selectedIndex+1).padStart(3,"0")+" 号划痕 · 放大观察";
+        focusDialog.showModal();
+        schedule();
+      };
+      document.getElementById("wall-focus").onclick=openFocus;
+      stage.addEventListener("dblclick",openFocus);
+      document.getElementById("wall-focus-close").onclick=()=>focusDialog.close();
+      document.getElementById("wall-focus-reveal").onclick=()=>setPose(selected.targetPose);
+      document.getElementById("wall-focus-reset").onclick=()=>setPose(wallStartPose);
       yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
       pitch.addEventListener("input",()=>setPose({yaw:pose.yaw,pitch:+pitch.value}));
       countInput.addEventListener("input",()=>{countValue.value=countInput.value});
