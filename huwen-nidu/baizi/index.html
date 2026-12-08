@@ -302,42 +302,19 @@
       input[type="range"], .action, .question-step, .question-picker select { min-height: 44px; }
       .input-note { display: none; }
     }
-  
-    #wall-view[hidden] { display:none!important }
-    #wall-view { max-width:1450px;margin:0 auto;padding:22px;color:#e4f6ff }
-    .wall-head { display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap }
-    .wall-head h1 { margin:0;font-size:clamp(28px,4vw,44px) }
-    .wall-head p { color:#a7c6d2;line-height:1.55 }
-    .wall-nav a { color:#baf4fa;margin-left:15px }
-    .wall-nav a[aria-current="page"] { color:#ffd47e;font-weight:700 }
-    .wall-lens { margin:12px auto;max-width:620px;border:1px solid #527a8b;border-radius:9px;background:#07131d;padding:10px }
-    .wall-lens canvas { display:block;width:100%;height:auto;background:#0c1922 }
-    .wall-lens p { color:#b7d4df;margin:7px 0 0;font-size:14px }
-    .wall-frame { margin:20px auto 10px;max-width:1280px;padding:12px;background:linear-gradient(135deg,#607f93,#142737 20%,#7e9aa4 50%,#0f2532 80%,#688a9d);box-shadow:0 20px 55px #0009;border-radius:8px;perspective:900px }
-    #wall-stage { display:block;width:100%;padding:0;border:0;background:#09131a;cursor:grab;touch-action:none }
-    #wall-stage:active { cursor:grabbing }
-    #wall-canvas { display:block;width:100%;height:auto;aspect-ratio:20/15;background:#08141b;transform-style:preserve-3d }
-    #wall-dialog { width:min(1180px,96vw);max-height:96vh;overflow:auto;border:1px solid #6c9caf;border-radius:12px;background:#0b1c29;color:#e9f8ff;padding:18px }
-    #wall-dialog::backdrop { background:#000b }
-    .wall-dialog-head,.wall-dialog-actions { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap }
-    .wall-dialog-head h2 { margin:0 0 12px }
-    .wall-dialog-actions { justify-content:flex-start;margin:12px 0 }
-    .wall-dialog-actions button { cursor:pointer;background:#1c4459;border:1px solid #6fc8d9;color:#edfbff;border-radius:7px;padding:10px 15px }
-    .wall-dialog-layout { display:grid;grid-template-columns:1fr 1fr;gap:12px }
-    .wall-detail-stage { border:0;background:#111f29;padding:12px;width:100%;perspective:700px;cursor:grab;touch-action:none }
-    #wall-detail { width:100%;height:auto;display:block;aspect-ratio:4/3;transform-style:preserve-3d }
-    #wall-optics[hidden] { display:none!important }
-    #wall-optics canvas { width:100%;height:auto;display:block;background:#111a25 }
-    @media(max-width:800px){.wall-dialog-layout{grid-template-columns:1fr}}
-    .wall-controls { display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:18px auto;max-width:1280px }
-    .wall-controls label { color:#b5d7e3 }
-    .wall-controls input { width:min(200px,30vw) }
-    .wall-controls button { cursor:pointer;border:1px solid #65c5d5;background:#183a4c;color:#e7faff;border-radius:7px;padding:10px 15px }
-    .wall-controls button:hover { background:#275d74 }
-    #wall-status { color:#e9d392 }
-    .wall-note { color:#91afbb;font-size:13px;max-width:1280px;margin:15px auto }
-    @media(max-width:700px){.wall-frame{padding:5px}.wall-controls input{width:110px}}
-</style>
+  </style>
+  <style>
+    .wall-simulator { align-items: start; }
+    .wall-simulator .controls { align-self: start; }
+    #wall-stage { aspect-ratio: 4 / 3; min-height: 0; }
+    #wall-canvas, #wall-detail { width: 84%; height: auto; aspect-ratio: 4 / 3; }
+    .wall-controls .actions { flex-wrap: wrap; }
+    .wall-region-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+    #wall-region { padding: 6px; font: inherit; }
+    .wall-lens { margin-top: 12px; }
+    .wall-lens canvas { max-height: 220px; height: auto; object-fit: contain; background: #101e28; border-radius: 7px; }
+    .wall-lens p { margin-top: 6px; }
+  </style>
 </head>
 <body>
   <main class="overview" id="overview">
@@ -347,7 +324,7 @@
         <nav class="deck-picker" aria-label="题库">
           <a href="?deck=marine" id="deck-marine">海洋图案</a>
           <a href="?deck=oracle" id="deck-oracle">甲骨文</a>
-          <a href="?deck=oracle&view=wall" id="deck-wall">百字大板</a>
+          <a href="?deck=oracle&amp;view=wall" id="deck-wall">百字大板</a>
         </nav>
       </div>
       <p>拖动划痕板显影，双击放大。单击可对照编号。</p>
@@ -367,27 +344,58 @@
       <div class="overview-grid" id="target-gallery"></div>
     </section>
     <footer class="glyph-credit" id="glyph-credit" hidden>
-      甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。本题库选取 100 个字形，以来源折线骨架生成划痕。
+      甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。本题库选取 50 个字形，以来源折线骨架生成划痕。
       <a href="https://github.com/aylqs2025/oracle-bone-jgw-1203/tree/v0.3">字形数据来源</a> ·
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
     </footer>
   </main>
 
-
-  <main id="wall-view" hidden>
-    <header class="wall-head"><div><h1>百字大板</h1><p>一整块亚克力板 · 30～100处甲骨字划痕 · 拖动板面寻找显影角度</p></div><nav class="wall-nav"><a href="?deck=marine">海洋图案</a><a href="?deck=oracle">甲骨文</a><a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a></nav></header>
-    <div class="wall-frame"><button id="wall-stage" type="button" aria-label="拖动百字亚克力板改变观察角度，单击选择区域"><canvas id="wall-canvas" width="2000" height="1500"></canvas></button></div>
-    <div class="wall-controls"><label>划痕数量 <output id="wall-count-value">100</output><input id="wall-count" type="range" min="30" max="100" step="1" value="100"></label><label>左右角度 <output id="wall-yaw-value">-33°</output><input id="wall-yaw" type="range" min="-46" max="46" value="-33"></label><label>前后角度 <output id="wall-pitch-value">30°</output><input id="wall-pitch" type="range" min="-34" max="34" value="30"></label><button id="wall-optics-toggle" type="button">光路视角</button><button id="wall-reveal" type="button">看显影</button><button id="wall-reset" type="button">复位</button><span id="wall-status" role="status">当前角度仅见划痕 · 光源固定</span></div>
-    <div class="wall-lens"><canvas id="wall-selected-preview" width="660" height="566" aria-label="当前选中区域的放大显影"></canvas><p id="wall-selected-label">已选 001 号区域 · 在大板上单击其他区域可切换。放大图与整板使用同一固定灯光和板面角度。</p></div>
-    <p class="wall-note">100处区域刻在同一块板面上，没有拼接缝。字形沿用原程序的甲骨文数据源；画面为几何光学模拟，不代表实物打样效果。</p>
-  </main>
-  <dialog id="wall-dialog" aria-label="百字大板局部放大">
-    <div class="wall-dialog-head"><h2 id="wall-dialog-title">划痕区域</h2><button id="wall-dialog-close" type="button">关闭</button></div>
-    <div class="wall-dialog-layout">
-      <button class="wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动完整百字亚克力板"><canvas id="wall-detail" width="2000" height="1500"></canvas></button>
-      <section id="wall-optics" hidden><h3>整块亚克力板的光路视角</h3><canvas id="wall-optical-scene" width="840" height="550"></canvas><p id="wall-optical-status">正在加载整板光路场景…</p><label>绕转查看光路 <input id="wall-scene-azimuth" type="range" min="-180" max="180" value="31"></label><label>俯仰查看光路 <input id="wall-scene-elevation" type="range" min="-40" max="80" value="18"></label></section>
+  <main class="overview" id="wall-view" hidden>
+    <header class="overview-header">
+      <div class="overview-identity"><h1>划痕全息</h1><nav class="deck-picker" aria-label="题库">
+          <a href="?deck=marine">海洋图案</a>
+          <a href="?deck=oracle">甲骨文</a>
+          <a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a>
+        </nav></div>
+      <p>拖动大板寻找反光，点击区域或按编号选择。</p>
+    </header>
+    <div class="simulator wall-simulator">
+      <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板">
+        <span class="stage-tag">光源固定</span>
+        <canvas class="board" id="wall-canvas" width="2000" height="1500" role="img" aria-label="整块亚克力板上的划痕"></canvas>
+      </button>
+      <section class="controls wall-controls">
+        <div class="control-heading"><h2>百字大板</h2></div>
+        <div class="axes">
+          <div class="axis"><label for="wall-count">划痕数量</label><output id="wall-count-value" for="wall-count">100</output><input type="range" id="wall-count" min="30" max="100" value="100"></div>
+          <div class="axis"><label for="wall-yaw">左右转动</label><output id="wall-yaw-value" for="wall-yaw">-33°</output><input type="range" id="wall-yaw" min="-46" max="46" value="-33"></div>
+          <div class="axis"><label for="wall-pitch">前后倾斜</label><output id="wall-pitch-value" for="wall-pitch">30°</output><input type="range" id="wall-pitch" min="-34" max="34" value="30"></div>
+          <label class="wall-region-label" for="wall-region">观察区域 <select id="wall-region"></select></label>
+        </div>
+        <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">看显影</button><button class="action" id="wall-reset" type="button">复位</button></div>
+        <p class="input-note" id="wall-status" role="status">当前角度仅见划痕</p>
+        <div class="wall-lens"><canvas id="wall-selected-preview" width="660" height="566" role="img" aria-label="所选区域的放大画面"></canvas><p class="input-note" id="wall-selected-label"></p></div>
+      </section>
     </div>
-    <div class="wall-dialog-actions"><button id="wall-detail-optics" type="button">光路视角</button><button id="wall-detail-reveal" type="button">看显影</button><button id="wall-detail-reset" type="button">复位</button><span id="wall-detail-status"></span></div>
+    <footer class="glyph-credit">甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。<a href="https://github.com/aylqs2025/oracle-bone-jgw-1203/tree/v0.3">字形数据来源</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+  </main>
+  <dialog class="inspection with-optics" id="wall-dialog" aria-labelledby="wall-dialog-title">
+    <header class="inspection-header"><h2 id="wall-dialog-title">百字大板 · 整板光路</h2><button class="action" id="wall-dialog-close" type="button" autofocus>关闭</button></header>
+    <div class="inspection-layout">
+      <div>
+        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas class="board" id="wall-detail" width="2000" height="1500"></canvas></button>
+        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
+        <p class="input-note" id="wall-detail-status"></p>
+      </div>
+      <section>
+        <h3 class="optics-heading">整板光路</h3>
+        <div class="studio-frame"><canvas class="optics-scene" id="wall-optical-scene" width="840" height="550"></canvas><p class="studio-status" id="wall-optical-status">正在加载整板光路…</p></div>
+        <div class="vision-controls">
+          <div class="axis"><label for="wall-scene-azimuth">绕转视角</label><output id="wall-scene-azimuth-value" for="wall-scene-azimuth">31°</output><input type="range" id="wall-scene-azimuth" min="-180" max="180" value="31"></div>
+          <div class="axis"><label for="wall-scene-elevation">俯仰视角</label><output id="wall-scene-elevation-value" for="wall-scene-elevation">18°</output><input type="range" id="wall-scene-elevation" min="-40" max="80" value="18"></div>
+        </div>
+      </section>
+    </div>
   </dialog>
 
   <dialog class="inspection" id="inspection" aria-labelledby="inspection-title">
@@ -541,608 +549,59 @@
   </script>
   <script type="application/json" id="oracle-bank">
 [
-  {
-    "name": "日",
-    "outline": "M 7 5 L 16 5 M 7 4 L 4 9 L 6 15 L 16 15 L 17 11 L 16 5 M 9 10 L 13 10",
-    "features": "字形编号 JGW-0495",
-    "sourceId": 495
-  },
-  {
-    "name": "月",
-    "outline": "M 7 6 L 7 30 M 5 4 L 14 14 L 14 22 L 4 33",
-    "features": "字形编号 JGW-0515",
-    "sourceId": 515
-  },
-  {
-    "name": "山",
-    "outline": "M 4 18 L 25 18 L 24 4 L 18 17 L 13 5 L 10 17 L 6 9 L 5 17",
-    "features": "字形编号 JGW-0678",
-    "sourceId": 678
-  },
-  {
-    "name": "川",
-    "outline": "M 11 7 L 13 15 L 14 20 L 11 26 L 12 36 M 8 4 L 9 12 M 8 28 L 9 34 M 16 8 L 17 16 M 15 23 L 15 29 M 4 4 L 8 18 L 5 27 L 6 37 M 17 4 L 21 16 L 18 29 L 22 39",
-    "features": "字形编号 JGW-0819",
-    "sourceId": 819
-  },
-  {
-    "name": "水",
-    "outline": "M 6 7 L 5 15 M 12 4 L 9 12 L 13 21 L 9 29 M 7 20 L 4 27 M 15 8 L 15 15 M 16 22 L 15 29",
-    "features": "字形编号 JGW-0772",
-    "sourceId": 772
-  },
-  {
-    "name": "火",
-    "outline": "M 11 4 L 11 13 L 8 16 L 8 16 M 5 10 L 8 14 M 5 10 L 4 21 L 7 24 L 18 23 L 21 17 L 17 9 L 16 17 L 11 13 L 11 13",
-    "features": "字形编号 JGW-0732",
-    "sourceId": 732
-  },
-  {
-    "name": "木",
-    "outline": "M 10 4 L 10 31 M 4 5 L 10 14 L 16 4 M 5 27 L 10 20 L 15 27",
-    "features": "字形编号 JGW-0428",
-    "sourceId": 428
-  },
-  {
-    "name": "林",
-    "outline": "M 9 7 L 9 25 M 5 10 L 9 16 M 14 7 L 9 14 M 9 16 L 4 24 M 9 16 L 14 23 M 17 4 L 17 30 L 17 31 M 13 6 L 17 13 M 23 5 L 17 13 M 17 20 L 13 27 M 17 20 L 22 23",
-    "features": "字形编号 JGW-0458",
-    "sourceId": 458
-  },
-  {
-    "name": "田",
-    "outline": "M 4 4 L 4 26 M 4 4 L 17 5 M 17 5 L 17 26 M 4 26 L 17 26 M 4 11 L 17 11 M 4 18 L 17 19 M 7 5 L 7 26 M 12 5 L 12 26",
-    "features": "字形编号 JGW-0979",
-    "sourceId": 979
-  },
-  {
-    "name": "井",
-    "outline": "M 5 7 L 8 14 L 7 23 L 4 29 M 18 4 L 16 12 L 16 23 L 18 32 M 4 15 L 20 13 M 5 22 L 20 22",
-    "features": "字形编号 JGW-0384",
-    "sourceId": 384
-  },
-  {
-    "name": "雨",
-    "outline": "M 7 4 L 14 4 M 5 15 L 7 6 L 14 6 L 16 14 M 11 6 L 11 18 M 8 14 L 4 25 M 13 13 L 16 24 M 11 22 L 11 29",
-    "features": "字形编号 JGW-0829",
-    "sourceId": 829
-  },
-  {
-    "name": "云",
-    "outline": "M 9 4 L 17 11 M 5 6 L 13 14 M 8 10 L 5 16 L 4 24 L 6 27 L 10 29 L 14 30 L 16 26 L 15 22 L 13 18 L 11 17 L 9 20 L 9 23 L 10 25",
-    "features": "字形编号 JGW-0839（源标签「雲」）",
-    "sourceId": 839
-  },
-  {
-    "name": "石",
-    "outline": "M 5 4 L 22 5 L 22 31 M 11 4 L 21 19 M 21 18 L 14 20 L 21 26 M 4 13 L 4 23 L 12 23 L 12 13 M 4 16 L 13 16",
-    "features": "字形编号 JGW-0684",
-    "sourceId": 684
-  },
-  {
-    "name": "土",
-    "outline": "M 9 6 L 6 15 L 11 23 L 16 14 L 10 5 M 4 24 L 17 23 M 6 4 L 7 7 M 4 10 L 4 14 M 15 5 L 18 10",
-    "features": "字形编号 JGW-0970",
-    "sourceId": 970
-  },
-  {
-    "name": "禾",
-    "outline": "M 8 5 L 12 8 L 11 32 M 8 5 L 6 11 M 6 11 L 4 15 L 6 18 L 7 15 L 6 11 M 12 10 L 18 4 M 8 15 L 11 19 M 11 19 L 19 12 M 11 24 L 6 29 M 11 24 L 16 28",
-    "features": "字形编号 JGW-0536",
-    "sourceId": 536
-  },
-  {
-    "name": "竹",
-    "outline": "M 6 19 L 13 4 L 20 26 M 4 16 L 10 12 L 11 20 M 13 23 L 17 18 L 24 20",
-    "features": "字形编号 JGW-0336",
-    "sourceId": 336
-  },
-  {
-    "name": "米",
-    "outline": "M 4 18 L 19 13 M 5 8 L 6 13 M 11 6 L 11 12 M 16 4 L 16 10 M 6 21 L 7 27 M 12 19 L 12 25 M 19 15 L 20 24",
-    "features": "字形编号 JGW-0545",
-    "sourceId": 545
-  },
-  {
-    "name": "高",
-    "outline": "M -2 -17 L -2 -13 L -6 -10 M -2 -17 L 1 -12 L 5 -11 M -3 -12 L -3 -3 M 1 -12 L 1 -3 M -3 -8 L 1 -8 M -3 -5 L 1 -5 M -6 -3 L -6 5 M -7 -3 L 6 -3 L 6 6 M 0 7 L 0 11 L 3 11 L 3 6 M 0 8 L 3 8",
-    "features": "字形编号 JGW-0405",
-    "sourceId": 405
-  },
-  {
-    "name": "舟",
-    "outline": "M 4 6 L 6 21 L 12 28 M 11 4 L 12 18 L 20 23 M 5 10 L 11 7 M 5 13 L 12 10 M 7 23 L 13 19 M 9 25 L 15 20",
-    "features": "字形编号 JGW-0636",
-    "sourceId": 636
-  },
-  {
-    "name": "门",
-    "outline": "M 4 23 L 4 23 M 5 4 L 5 28 M 5 28 L 5 28 M 10 8 L 10 22 M 14 8 L 14 22 M 19 4 L 19 28 M 5 8 L 10 8 M 5 15 L 10 15 M 5 22 L 10 22 M 14 8 L 19 8 M 14 15 L 19 15 M 14 22 L 19 22",
-    "features": "字形编号 JGW-0849（源标签「門」）",
-    "sourceId": 849
-  },
-  {
-    "name": "人",
-    "outline": "M 4 4 L 11 15 L 8 23 L 7 33 M 6 9 L 4 20",
-    "features": "字形编号 JGW-0585",
-    "sourceId": 585
-  },
-  {
-    "name": "子",
-    "outline": "M 4 17 L 12 13 L 17 18 M 4 17 L 4 26 M 17 18 L 16 25 M 5 17 L 16 25 M 14 16 L 5 26 M 5 26 L 15 25 M 8 26 L 8 31 L 5 33 M 14 26 L 15 34 L 20 29 M 6 7 L 4 11 L 4 16 M 12 4 L 10 9 L 10 14 M 16 7 L 13 14",
-    "features": "字形编号 JGW-1037",
-    "sourceId": 1037
-  },
-  {
-    "name": "女",
-    "outline": "M 12 4 L 12 13 L 13 21 L 4 22 L 5 24 L 11 26 L 15 26 L 11 32 M 7 10 L 16 8 M 16 8 L 17 10 L 12 14 L 4 16 M 7 10 L 8 14 L 8 18 L 5 20",
-    "features": "字形编号 JGW-0867",
-    "sourceId": 867
-  },
-  {
-    "name": "母",
-    "outline": "M 9 4 L 12 19 L 6 23 L 7 27 L 13 23 L 11 30 M 5 12 L 14 5 L 14 5 M 14 5 L 15 10 L 10 15 L 4 18 M 5 12 L 6 19 M 8 12 L 8 14 M 12 8 L 13 10",
-    "features": "字形编号 JGW-0875",
-    "sourceId": 875
-  },
-  {
-    "name": "父",
-    "outline": "M 8 4 L 15 13 L 5 26 M 5 9 L 13 18 L 15 33 M 4 4 L 5 16",
-    "features": "字形编号 JGW-0198",
-    "sourceId": 198
-  },
-  {
-    "name": "目",
-    "outline": "M 23 4 L 5 5 L 4 14 M 11 4 L 10 14 L 15 16 M 14 5 L 17 8 L 15 15 M 22 4 L 17 8 M 10 9 L 4 12 M 13 8 L 13 9",
-    "features": "字形编号 JGW-0259",
-    "sourceId": 259
-  },
-  {
-    "name": "耳",
-    "outline": "M 13 7 L 8 10 L 5 15 L 4 19 L 5 24 L 7 28 L 11 30 L 16 31 L 17 30 M 12 8 L 10 13 L 11 18 L 12 21 L 14 23 L 17 22 M 13 4 L 15 12 M 15 18 L 15 26 M 12 21 L 11 25 L 12 27 L 15 30 L 17 30",
-    "features": "字形编号 JGW-0850",
-    "sourceId": 850
-  },
-  {
-    "name": "天",
-    "outline": "M 6 4 L 21 4 M 5 9 L 24 8 M 14 4 L 14 19 L 10 21 L 6 32 M 14 19 L 17 22 L 17 33 M 14 11 L 4 19 M 14 11 L 24 18",
-    "features": "字形编号 JGW-0003",
-    "sourceId": 3
-  },
-  {
-    "name": "足",
-    "outline": "M 4 4 L 4 15 M 18 4 L 18 15 M 4 4 L 18 4 M 4 15 L 18 15 M 11 16 L 8 33 M 4 20 L 8 33 M 5 24 L 15 21 L 16 17",
-    "features": "字形编号 JGW-0137",
-    "sourceId": 137
-  },
-  {
-    "name": "口",
-    "outline": "M 4 4 L 5 23 L 10 25 L 16 23 M 16 4 L 16 23 M 5 14 L 16 14",
-    "features": "字形编号 JGW-0075",
-    "sourceId": 75
-  },
-  {
-    "name": "牛",
-    "outline": "M 11 11 L 11 35 M 4 4 L 4 17 L 11 20 M 17 4 L 17 17 L 11 21 M 4 24 L 11 29 M 19 23 L 11 29",
-    "features": "字形编号 JGW-0067",
-    "sourceId": 67
-  },
-  {
-    "name": "羊",
-    "outline": "M 8 5 L 11 12 L 14 5 M 8 5 L 4 14 M 15 4 L 19 13 M 11 13 L 11 27 M 7 15 L 12 21 L 16 15",
-    "features": "字形编号 JGW-0287",
-    "sourceId": 287
-  },
-  {
-    "name": "马",
-    "outline": "M 4 6 L 11 5 L 14 6 L 18 5 L 19 4 L 19 8 L 12 10 L 8 10 L 4 6 M 11 4 L 11 10 L 12 14 L 11 19 L 14 27 M 14 6 L 14 10 L 15 13 L 15 19 L 18 27 L 12 35 M 11 33 L 15 31 M 15 31 L 15 35 M 5 25 L 5 30 M 5 28 L 17 27 M 5 12 L 5 16 M 5 15 L 19 14 M 15 11 L 17 11 M 16 13 L 18 13 M 16 17 L 19 16",
-    "features": "字形编号 JGW-0702（源标签「馬」）",
-    "sourceId": 702
-  },
-  {
-    "name": "犬",
-    "outline": "M 8 6 L 19 10 M 12 4 L 12 10 L 16 17 L 17 27 L 12 33 L 13 36 L 17 32 M 4 12 L 14 13 M 11 13 L 11 26 M 11 19 L 16 19 M 11 22 L 16 22 M 13 13 L 14 26 M 4 25 L 17 27",
-    "features": "字形编号 JGW-0720",
-    "sourceId": 720
-  },
-  {
-    "name": "鸟",
-    "outline": "M 10 5 L 10 8 L 12 9 L 13 7 L 13 5 L 10 5 M 10 4 L 6 5 L 5 8 M 6 5 L 10 8 M 13 7 L 13 14 L 18 20 L 18 25 M 11 8 L 7 18 L 11 23 L 11 28 M 10 13 L 11 15 L 10 17 M 14 17 L 11 22 M 13 19 L 14 26 M 7 18 L 6 21 L 9 26 M 7 23 L 4 27 L 5 32 M 6 26 L 7 28",
-    "features": "字形编号 JGW-0296（源标签「鳥」）",
-    "sourceId": 296
-  },
-  {
-    "name": "鱼",
-    "outline": "M 12 4 L 7 10 L 8 15 L 8 22 L 5 27 M 12 4 L 19 10 M 19 10 L 18 15 L 16 20 L 18 24 L 20 27 M 8 21 L 17 21 M 8 10 L 18 10 M 8 15 L 17 16 M 13 10 L 12 22 L 9 24 L 6 25 M 12 22 L 14 24 L 19 27 M 8 13 L 5 15 L 4 20 L 8 16 M 18 13 L 21 14 L 20 21 M 17 16 L 20 18",
-    "features": "字形编号 JGW-0840（源标签「魚」）",
-    "sourceId": 840
-  },
-  {
-    "name": "鹿",
-    "outline": "M 7 7 L 6 11 M 6 11 L 6 11 L 12 15 L 12 15 M 4 7 L 6 8 M 8 7 L 7 9 M 11 4 L 13 8 M 13 8 L 11 12 M 10 9 L 11 9 M 15 6 L 13 7 M 6 14 L 17 11 M 6 14 L 6 19 M 7 19 L 12 17 M 11 12 L 9 17 M 16 12 L 13 16 M 12 17 L 12 23 M 8 36 L 9 25 L 22 19 L 25 22 M 22 21 L 21 35 M 9 29 L 22 26",
-    "features": "字形编号 JGW-0710",
-    "sourceId": 710
-  },
-  {
-    "name": "虎",
-    "outline": "M 15 7 L 12 9 L 7 10 M 15 4 L 15 7 M 15 4 L 12 6 L 9 5 M 9 4 L 9 7 M 12 6 L 12 9 M 7 8 L 7 11 M 11 9 L 11 12 L 9 16 L 9 21 L 11 25 M 12 9 L 14 13 L 15 14 L 12 18 L 13 21 L 16 25 L 13 29 L 14 31 L 18 30 M 11 10 L 8 13 L 5 15 L 5 15 M 4 13 L 5 17 M 13 11 L 10 15 M 11 12 L 13 16 M 13 16 L 9 20 M 9 16 L 12 20 L 11 24 M 11 21 L 15 24 M 15 25 L 7 27 M 6 26 L 7 29 L 8 29",
-    "features": "字形编号 JGW-0368",
-    "sourceId": 368
-  },
-  {
-    "name": "龟",
-    "outline": "M 10 4 L 8 8 M 8 8 L 11 10 M 10 4 L 12 9 L 11 10 M 11 10 L 7 15 L 8 21 L 11 23 L 15 21 L 14 14 L 11 10 M 8 14 L 14 21 M 13 14 L 9 20 M 4 10 L 7 15 M 4 26 L 8 21 M 19 25 L 15 21 M 17 10 L 14 14 M 15 10 L 16 13 L 19 12 M 6 11 L 4 14 M 5 21 L 7 25 M 11 23 L 12 28",
-    "features": "字形编号 JGW-0962（源标签「龜」）",
-    "sourceId": 962
-  },
-  {
-    "name": "豕",
-    "outline": "M 14 4 L 9 9 L 6 16 L 6 28 M 5 8 L 15 8 M 4 10 L 8 10 M 4 13 L 7 13 M 4 15 L 7 15 M 10 9 L 17 17 M 17 15 L 17 19 M 10 10 L 8 22 M 7 23 L 14 28 M 14 25 L 14 28",
-    "features": "字形编号 JGW-0691",
-    "sourceId": 691
-  },
-  {
-    "name": "兔",
-    "outline": "M 11 4 L 19 9 M 7 7 L 11 13 L 19 10 M 10 9 L 13 5 M 12 13 L 8 18 L 7 23 L 8 30 L 14 32 L 22 27 M 17 11 L 14 15 L 13 20 L 17 29 M 18 10 L 21 16 L 20 19 L 18 18 L 14 14 M 5 16 L 7 17 M 4 30 L 7 29",
-    "features": "字形编号 JGW-0718",
-    "sourceId": 718
-  },
-  {
-    "name": "象",
-    "outline": "M 19 7 L 22 7 L 22 4 L 14 4 L 5 6 L 4 10 L 7 12 L 11 10 L 15 10 L 17 7 L 17 7 M 9 5 L 7 8 L 10 11 L 9 16 L 6 21 L 9 29 L 15 33 M 11 6 L 12 8 L 10 11 L 12 14 L 19 16 M 12 15 L 15 18 L 14 23 L 10 28 M 10 28 L 20 29 L 19 29 M 15 31 L 13 32 L 13 36",
-    "features": "字形编号 JGW-0701",
-    "sourceId": 701
-  },
-  {
-    "name": "龙",
-    "outline": "M 5 4 L 12 4 M 6 4 L 8 8 M 11 4 L 8 8 M 4 9 L 12 8 L 12 8 M 8 8 L 8 12 M 8 12 L 5 14 L 5 18 L 4 19 L 4 19 M 8 12 L 10 14 L 9 17 L 8 19 L 10 19 L 11 17 M 5 15 L 10 15 M 9 9 L 13 11 L 14 14 L 14 18 L 12 21 L 7 23 L 7 26 L 9 29 L 12 29 L 13 26 L 12 23",
-    "features": "字形编号 JGW-0843（源标签「龍」）",
-    "sourceId": 843
-  },
-  {
-    "name": "凤",
-    "outline": "M 7 9 L 12 9 L 11 12 L 7 14 L 5 18 L 7 23 L 5 27 M 8 9 L 10 14 L 16 16 M 8 15 L 13 20 M 11 16 L 8 18 M 5 18 L 4 23 M 5 17 L 10 20 M 10 20 L 10 25 L 8 27 L 10 28 L 12 26 L 10 25 M 9 6 L 10 9 M 8 4 L 9 6 L 11 4 L 11 4 M 7 4 L 11 4 M 14 19 L 12 22 L 14 26 L 17 21 L 14 19 M 8 7 L 11 7 M 9 27 L 9 31 M 11 28 L 11 32 M 12 26 L 14 29 L 13 32 M 15 24 L 17 27 L 17 30 M 16 22 L 19 25 L 19 29 M 14 19 L 19 20 M 15 8 L 14 13 M 14 9 L 18 9 M 14 12 L 18 12 M 18 5 L 19 16",
-    "features": "字形编号 JGW-0297（源标签「鳳」）",
-    "sourceId": 297
-  },
-  {
-    "name": "王",
-    "outline": "M 7 10 L 22 10 M 15 4 L 9 26 M 14 10 L 19 26 M 4 27 L 24 27",
-    "features": "字形编号 JGW-0031",
-    "sourceId": 31
-  },
-  {
-    "name": "贝",
-    "outline": "M 8 4 L 8 11 M 8 4 L 4 13 L 4 20 L 7 23 L 9 18 M 4 16 L 9 13 M 11 11 L 12 4 M 12 4 L 17 15 L 17 21 L 12 24 L 10 18 M 12 16 L 16 21",
-    "features": "字形编号 JGW-0481（源标签「貝」）",
-    "sourceId": 481
-  },
-  {
-    "name": "册",
-    "outline": "M 6 18 L 27 18 M 4 24 L 27 24 M 6 14 L 6 24 M 27 18 L 27 24 M 10 4 L 10 31 M 17 4 L 17 26 M 23 4 L 23 29 M 13 18 L 13 24 M 20 18 L 20 24",
-    "features": "字形编号 JGW-0142",
-    "sourceId": 142
-  },
-  {
-    "name": "弓",
-    "outline": "M 10 4 L 11 30 M 9 5 L 5 13 L 7 18 L 4 23 L 10 30 M 6 4 L 10 4",
-    "features": "字形编号 JGW-0934",
-    "sourceId": 934
-  },
-  {
-    "name": "矢",
-    "outline": "M 9 4 L 9 24 M 9 4 L 4 13 M 9 4 L 13 12 M 9 23 L 7 27 L 11 33 M 9 23 L 11 27 L 5 33",
-    "features": "字形编号 JGW-0402",
-    "sourceId": 402
-  },
-  {
-    "name": "刀",
-    "outline": "M 13 4 L 9 9 L 10 15 L 13 23 L 12 27 L 6 31 M 10 16 L 4 27",
-    "features": "字形编号 JGW-0320",
-    "sourceId": 320
-  },
-  {
-    "name": "元",
-    "outline": "M 7.0 4.0 L 16.0 4.0 M 4.0 8.0 L 21.0 8.0 M 12.0 8.0 L 14.0 19.0 L 10.0 23.0 L 10.0 34.0 M 13.0 11.0 L 5.0 20.0 M 13.0 17.0 L 13.0 17.0 L 13.0 17.0",
-    "features": "字形编号 JGW-0002",
-    "sourceId": 2
-  },
-  {
-    "name": "吏",
-    "outline": "M 6.6 4.0 L 9.3 10.2 L 11.1 4.9 M 4.9 11.1 L 13.7 11.1 M 4.0 5.8 L 4.9 15.5 L 8.4 16.4 L 12.8 15.5 L 14.6 6.6 M 9.3 10.2 L 7.5 28.7 M 11.9 18.1 L 13.7 23.4 L 7.5 30.5 M 9.3 19.9 L 13.7 27.8 L 13.7 34.0 M 10.2 19.0 L 10.2 19.0 L 10.2 19.0",
-    "features": "字形编号 JGW-0004",
-    "sourceId": 4
-  },
-  {
-    "name": "上",
-    "outline": "M 10.3 4.0 L 27.8 4.0 M 4.0 10.3 L 14.0 15.3 L 25.3 15.3 L 34.0 9.0 M 20.3 10.3 L 20.3 10.3 L 20.3 10.3",
-    "features": "字形编号 JGW-0005",
-    "sourceId": 5
-  },
-  {
-    "name": "帝",
-    "outline": "M 5.9 4.0 L 20.9 4.0 M 12.4 4.0 L 11.5 34.0 M 6.8 4.0 L 12.4 12.4 L 18.1 4.0 M 4.9 9.6 L 4.9 17.1 M 4.9 13.4 L 19.9 13.4 L 19.9 13.4 M 19.9 9.6 L 19.9 19.0 M 12.4 17.1 L 4.0 27.4 M 12.4 17.1 L 19.9 28.4 M 13.4 17.1 L 13.4 17.1 L 13.4 17.1",
-    "features": "字形编号 JGW-0006",
-    "sourceId": 6
-  },
-  {
-    "name": "旁",
-    "outline": "M 5.8 4.9 L 20.4 4.9 M 4.0 9.5 L 20.4 8.5 M 4.0 4.9 L 4.0 18.5 M 18.5 4.0 L 19.5 18.5 M 10.4 11.3 L 11.3 34.0 M 5.8 14.9 L 5.8 21.3 M 5.8 17.6 L 15.8 16.7 M 15.8 14.0 L 15.8 20.4 M 11.3 21.3 L 17.6 28.5 M 12.2 17.6 L 12.2 17.6 L 12.2 17.6",
-    "features": "字形编号 JGW-0007",
-    "sourceId": 7
-  },
-  {
-    "name": "下",
-    "outline": "M 4.0 9.2 L 14.4 4.0 L 24.9 4.0 L 34.0 9.2 M 9.2 14.4 L 26.2 14.4 M 21.0 10.5 L 21.0 10.5 L 21.0 10.5",
-    "features": "字形编号 JGW-0008",
-    "sourceId": 8
-  },
-  {
-    "name": "示",
-    "outline": "M 7.1 5.0 L 20.6 4.0 M 4.0 9.2 L 23.7 8.1 M 13.3 9.2 L 13.3 34.0 M 14.3 17.4 L 14.3 17.4 L 14.3 17.4",
-    "features": "字形编号 JGW-0009",
-    "sourceId": 9
-  },
-  {
-    "name": "祜",
-    "outline": "M 5.3 4.0 L 14.0 4.0 M 4.0 9.0 L 15.3 9.0 M 10.3 9.0 L 10.3 21.5 M 5.3 11.5 L 5.3 16.5 M 14.0 11.5 L 14.0 15.3 M 14.0 19.0 L 26.5 19.0 M 19.0 12.8 L 20.3 15.3 L 20.3 22.8 M 14.0 21.5 L 15.3 31.5 L 20.3 34.0 L 25.3 31.5 L 26.5 21.5 M 14.0 26.5 L 25.3 26.5 M 16.5 19.0 L 16.5 19.0 L 16.5 19.0",
-    "features": "字形编号 JGW-0010",
-    "sourceId": 10
-  },
-  {
-    "name": "禮",
-    "outline": "M 10.2 4.0 L 11.2 21.6 M 6.1 6.1 L 8.1 6.1 M 6.1 8.1 L 9.2 8.1 M 6.1 10.2 L 9.2 10.2 M 7.1 4.0 L 7.1 11.2 M 12.3 6.1 L 14.3 6.1 M 12.3 8.1 L 15.4 8.1 M 13.3 4.0 L 13.3 10.2 M 16.4 4.0 L 16.4 9.2 M 4.0 5.0 L 5.0 12.3 L 10.2 15.4 L 21.6 6.1 M 6.1 18.5 L 15.4 18.5 M 11.2 21.6 L 6.1 23.7 L 7.1 27.8 L 10.2 29.9 L 13.3 27.8 L 15.4 24.7 L 11.2 21.6 M 8.1 24.7 L 12.3 24.7 M 8.1 28.8 L 6.1 34.0 L 15.4 34.0 L 12.3 28.8 L 12.3 28.8 M 12.3 19.5 L 12.3 19.5 L 12.3 19.5",
-    "features": "字形编号 JGW-0011",
-    "sourceId": 11
-  },
-  {
-    "name": "禄",
-    "outline": "M 10.9 4.0 L 23.6 4.0 M 16.7 4.0 L 16.7 17.8 M 10.9 6.3 L 10.9 13.2 M 10.9 9.8 L 22.5 9.8 M 22.5 6.3 L 22.5 13.2 M 16.7 17.8 L 8.6 24.8 L 16.7 34.0 M 16.7 17.8 L 22.5 24.8 L 16.7 34.0 M 16.7 21.3 L 16.7 27.1 M 4.0 19.0 L 4.0 29.4 M 27.1 17.8 L 27.1 30.5 M 16.7 19.0 L 16.7 19.0 L 16.7 19.0",
-    "features": "字形编号 JGW-0012",
-    "sourceId": 12
-  },
-  {
-    "name": "祥",
-    "outline": "M 10.5 6.6 L 18.3 14.4 L 24.9 4.0 M 10.5 6.6 L 5.3 9.2 L 6.6 13.1 L 9.2 11.8 L 9.2 11.8 M 24.9 4.0 L 30.1 7.9 L 26.2 11.8 M 18.3 14.4 L 18.3 22.3 M 4.0 15.7 L 18.3 22.3 L 34.0 10.5 M 11.8 19.7 L 11.8 32.7 L 21.0 32.7 M 23.6 19.7 L 22.3 32.7 M 4.0 15.7 L 11.8 32.7 M 34.0 10.5 L 22.3 32.7 M 19.7 17.0 L 19.7 17.0 L 19.7 17.0",
-    "features": "字形编号 JGW-0013",
-    "sourceId": 13
-  },
-  {
-    "name": "祉",
-    "outline": "M 6.3 4.0 L 19.0 4.0 M 4.0 8.6 L 21.3 8.6 M 12.1 8.6 L 12.1 34.0 M 15.5 12.1 L 21.3 29.4 M 21.3 29.4 L 21.3 29.4 L 21.3 29.4 M 22.5 9.8 L 21.3 29.4 M 17.8 17.8 L 29.4 12.1 M 19.0 16.7 L 19.0 16.7 L 19.0 16.7",
-    "features": "字形编号 JGW-0014",
-    "sourceId": 14
-  },
-  {
-    "name": "福",
-    "outline": "M 4.9 7.8 L 8.7 7.8 M 4.0 9.6 L 8.7 9.6 M 6.8 9.6 L 6.8 21.8 M 8.7 4.9 L 14.3 6.8 L 19.9 6.8 L 22.8 4.0 M 8.7 11.5 L 15.3 10.6 L 19.9 10.6 L 26.5 11.5 M 14.3 6.8 L 15.3 16.2 M 19.9 6.8 L 19.9 16.2 M 11.5 18.1 L 14.3 26.5 L 16.2 28.4 M 11.5 18.1 L 22.8 17.1 L 20.9 25.6 L 16.2 28.4 M 12.4 20.9 L 21.8 19.9 M 13.4 23.7 L 20.9 23.7 M 17.1 18.1 L 16.2 27.4 M 9.6 23.7 L 10.6 28.4 L 13.4 30.3 M 13.4 24.6 L 9.6 34.0 M 23.7 23.7 L 24.6 27.4 L 21.8 30.3 M 20.9 24.6 L 23.7 34.0 M 16.2 18.1 L 16.2 18.1 L 16.2 18.1",
-    "features": "字形编号 JGW-0015",
-    "sourceId": 15
-  },
-  {
-    "name": "祐",
-    "outline": "M 7.5 6.3 L 17.8 6.3 M 7.5 10.9 L 17.8 10.9 M 12.1 10.9 L 12.1 34.0 M 19.0 4.0 L 24.8 14.4 L 17.8 23.6 M 17.8 13.2 L 23.6 31.7 M 4.0 7.5 L 4.0 14.4 M 6.3 20.2 L 8.6 27.1 M 15.5 21.3 L 15.5 25.9 M 17.8 7.5 L 19.0 9.8 M 15.5 19.0 L 15.5 19.0 L 15.5 19.0",
-    "features": "字形编号 JGW-0016",
-    "sourceId": 16
-  },
-  {
-    "name": "祭",
-    "outline": "M 10.6 4.9 L 4.0 13.4 L 8.7 17.1 L 8.7 17.1 M 15.3 8.7 L 8.7 17.1 M 6.8 9.6 L 12.4 12.4 M 16.2 4.9 L 21.8 13.4 L 14.3 20.9 M 15.3 10.6 L 19.9 30.3 L 20.9 34.0 M 12.4 4.0 L 12.4 7.8 M 4.9 21.8 L 4.9 26.5 M 9.6 19.0 L 9.6 22.8 M 13.4 23.7 L 13.4 28.4 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0",
-    "features": "字形编号 JGW-0017",
-    "sourceId": 17
-  },
-  {
-    "name": "祀",
-    "outline": "M 7.3 5.1 L 17.3 4.0 M 4.0 10.7 L 18.4 8.4 M 11.8 9.6 L 11.8 34.0 M 21.8 6.2 L 19.6 10.7 L 20.7 12.9 L 24.0 14.0 M 21.8 6.2 L 27.3 6.2 L 28.4 10.7 L 24.0 14.0 M 20.7 12.9 L 22.9 16.2 L 18.4 30.7 L 22.9 31.8 L 27.3 25.1 M 7.3 14.0 L 6.2 29.6 L 6.2 29.6 M 16.2 12.9 L 17.3 22.9 M 18.4 18.4 L 18.4 18.4 L 18.4 18.4",
-    "features": "字形编号 JGW-0018",
-    "sourceId": 18
-  },
-  {
-    "name": "祖",
-    "outline": "M 4.0 9.4 L 11.5 9.4 M 8.3 9.4 L 8.3 27.6 M 16.9 4.0 L 12.6 13.6 L 15.8 23.3 L 11.5 32.9 M 16.9 4.0 L 23.3 14.7 L 20.1 24.4 L 21.1 31.9 M 13.6 15.8 L 22.2 14.7 M 13.6 19.0 L 22.2 19.0 M 7.2 34.0 L 27.6 34.0 M 16.9 19.0 L 16.9 19.0 L 16.9 19.0",
-    "features": "字形编号 JGW-0019",
-    "sourceId": 19
-  },
-  {
-    "name": "祏",
-    "outline": "M 6.1 12.3 L 15.4 12.3 M 4.0 15.4 L 17.4 15.4 M 11.2 15.4 L 11.2 34.0 M 9.2 4.0 L 24.7 4.0 M 24.7 4.0 L 24.7 29.9 M 11.2 4.0 L 24.7 16.4 M 16.4 17.4 L 16.4 17.4 L 16.4 17.4",
-    "features": "字形编号 JGW-0020",
-    "sourceId": 20
-  },
-  {
-    "name": "祠",
-    "outline": "M 7.6 4.0 L 22.0 5.2 L 18.4 17.2 L 25.6 32.8 M 10.0 10.0 L 19.6 12.4 M 4.0 22.0 L 4.0 31.6 L 8.8 34.0 L 12.4 31.6 M 13.6 18.4 L 12.4 31.6 M 4.0 26.8 L 12.4 26.8 M 14.8 20.8 L 14.8 20.8 L 14.8 20.8",
-    "features": "字形编号 JGW-0021",
-    "sourceId": 21
-  },
-  {
-    "name": "禘",
-    "outline": "M 4.0 4.9 L 20.4 4.0 M 12.2 4.0 L 11.3 34.0 M 4.9 13.1 L 4.9 18.5 M 4.9 13.1 L 19.5 13.1 M 19.5 13.1 L 19.5 18.5 M 4.9 18.5 L 19.5 18.5 M 4.9 4.9 L 12.2 11.3 L 12.2 11.3 M 18.5 4.0 L 12.2 11.3 M 10.4 18.5 L 4.0 29.5 M 14.0 18.5 L 19.5 30.4 M 13.1 17.6 L 13.1 17.6 L 13.1 17.6",
-    "features": "字形编号 JGW-0022",
-    "sourceId": 22
-  },
-  {
-    "name": "祝",
-    "outline": "M 4.0 15.8 L 13.1 15.8 M 8.5 15.8 L 8.5 24.9 M 6.7 17.6 L 5.8 24.9 M 10.4 18.5 L 12.2 24.0 M 7.6 8.5 L 8.5 13.1 M 12.2 4.0 L 14.0 10.4 L 16.7 11.3 M 18.5 4.0 L 18.5 9.5 L 16.7 11.3 M 13.1 6.7 L 18.5 5.8 M 16.7 11.3 L 14.0 18.5 L 15.8 24.9 M 16.7 11.3 L 18.5 22.2 L 14.0 26.7 L 14.0 30.4 L 19.5 25.8 L 18.5 31.3 L 17.6 34.0 M 13.1 18.5 L 13.1 18.5 L 13.1 18.5",
-    "features": "字形编号 JGW-0023",
-    "sourceId": 23
-  },
-  {
-    "name": "祓",
-    "outline": "M 9.3 8.4 L 9.3 19.0 M 6.6 9.3 L 9.3 12.8 M 11.9 8.4 L 9.3 12.8 M 9.3 12.8 L 4.9 18.1 M 9.3 12.8 L 12.8 18.1 M 6.6 21.6 L 11.9 21.6 M 4.9 24.3 L 13.7 24.3 M 9.3 24.3 L 9.3 34.0 M 5.8 5.8 L 4.0 9.3 L 5.8 12.8 M 4.0 4.0 L 4.9 8.4 L 5.8 9.3 M 14.6 4.0 L 15.5 7.5 L 12.8 11.1 M 12.8 6.6 L 15.5 11.1 M 10.2 18.1 L 10.2 18.1 L 10.2 18.1",
-    "features": "字形编号 JGW-0024",
-    "sourceId": 24
-  },
-  {
-    "name": "祈",
-    "outline": "M 7.5 7.5 L 15.5 4.9 L 10.2 15.5 M 9.3 4.0 L 11.1 6.6 L 10.2 10.2 M 5.8 11.1 L 4.0 13.7 L 6.6 14.6 M 5.8 11.1 L 8.4 12.8 L 6.6 14.6 M 17.2 8.4 L 13.7 12.8 L 14.6 15.5 M 17.2 8.4 L 18.1 12.8 L 14.6 15.5 M 6.6 14.6 L 11.9 18.1 L 14.6 15.5 M 5.8 18.1 L 18.1 18.1 M 11.9 18.1 L 11.9 34.0 M 5.8 18.1 L 6.6 22.5 L 6.6 22.5 M 5.8 22.5 L 17.2 22.5 M 18.1 18.1 L 17.2 22.5 M 12.8 18.1 L 12.8 18.1 L 12.8 18.1",
-    "features": "字形编号 JGW-0025",
-    "sourceId": 25
-  },
-  {
-    "name": "禦",
-    "outline": "M 5.8 4.0 L 12.2 4.0 M 4.0 6.7 L 13.1 6.7 M 8.5 6.7 L 8.5 16.7 M 4.9 10.4 L 4.9 14.9 M 11.3 9.5 L 11.3 13.1 M 12.2 12.2 L 14.9 12.2 M 11.3 15.8 L 15.8 15.8 M 13.1 7.6 L 13.1 16.7 M 15.8 4.0 L 20.4 19.5 L 14.9 24.0 M 14.9 24.0 L 15.8 27.6 L 20.4 24.0 L 19.5 29.5 L 14.9 34.0 M 17.6 12.2 L 16.7 16.7 L 16.7 21.3 M 14.0 17.6 L 14.0 17.6 L 14.0 17.6",
-    "features": "字形编号 JGW-0026",
-    "sourceId": 26
-  },
-  {
-    "name": "禍",
-    "outline": "M 6.0 6.0 L 9.0 12.0 L 4.0 33.0 M 18.0 4.0 L 15.0 12.0 L 20.0 34.0 M 9.0 12.0 L 15.0 12.0 M 9.0 15.0 L 16.0 17.0 M 12.0 18.0 L 12.0 30.0 M 7.0 20.0 L 12.0 24.0 M 4.0 33.0 L 20.0 34.0 M 13.0 19.0 L 13.0 19.0 L 13.0 19.0",
-    "features": "字形编号 JGW-0027",
-    "sourceId": 27
-  },
-  {
-    "name": "祟",
-    "outline": "M 13.7 4.0 L 4.9 13.7 M 8.4 4.0 L 12.8 10.2 L 11.1 34.0 M 12.8 10.2 L 19.0 16.4 M 12.8 15.5 L 19.0 20.8 M 11.9 23.4 L 18.1 29.6 M 11.9 23.4 L 4.9 29.6 M 12.8 15.5 L 4.0 22.5 M 11.9 18.1 L 11.9 18.1 L 11.9 18.1",
-    "features": "字形编号 JGW-0028",
-    "sourceId": 28
-  },
-  {
-    "name": "禫",
-    "outline": "M 6.1 4.0 L 14.7 4.0 M 4.0 8.3 L 15.8 8.3 M 10.4 8.3 L 9.4 22.2 M 17.9 8.3 L 19.0 14.7 M 12.6 10.4 L 16.9 14.7 L 22.2 14.7 M 22.2 14.7 L 25.4 9.4 M 11.5 20.1 L 25.4 20.1 M 16.9 14.7 L 15.8 20.1 M 22.2 14.7 L 22.2 20.1 M 11.5 20.1 L 19.0 34.0 M 25.4 20.1 L 19.0 34.0 M 22.2 20.1 L 15.8 27.6 M 15.8 19.0 L 21.1 28.6 M 16.9 17.9 L 16.9 17.9 L 16.9 17.9",
-    "features": "字形编号 JGW-0029",
-    "sourceId": 29
-  },
-  {
-    "name": "三",
-    "outline": "M 5.5 4.0 L 34.0 4.0 M 5.5 14.5 L 34.0 14.5 M 4.0 26.5 L 34.0 26.5 M 22.0 20.5 L 22.0 20.5 L 22.0 20.5",
-    "features": "字形编号 JGW-0030",
-    "sourceId": 30
-  },
-  {
-    "name": "玉",
-    "outline": "M 10.4 4.0 L 10.4 34.0 M 5.8 5.8 L 10.4 9.5 L 16.7 4.9 M 6.7 13.1 L 14.9 13.1 M 4.9 17.6 L 14.9 17.6 M 5.8 24.9 L 14.9 24.9 M 4.0 29.5 L 15.8 29.5 M 11.3 18.5 L 11.3 18.5 L 11.3 18.5",
-    "features": "字形编号 JGW-0032",
-    "sourceId": 32
-  },
-  {
-    "name": "玨",
-    "outline": "M 4.9 4.0 L 8.7 10.6 L 11.5 4.0 M 8.7 10.6 L 8.7 29.3 M 4.9 12.4 L 11.5 12.4 M 4.0 18.1 L 11.5 18.1 M 4.0 23.7 L 10.6 23.7 M 13.4 4.0 L 16.2 8.7 M 19.0 4.0 L 16.2 8.7 M 16.2 8.7 L 16.2 34.0 M 12.4 12.4 L 20.9 12.4 M 13.4 18.1 L 20.9 18.1 M 11.5 24.6 L 20.9 24.6 M 13.4 18.1 L 13.4 18.1 L 13.4 18.1",
-    "features": "字形编号 JGW-0033",
-    "sourceId": 33
-  },
-  {
-    "name": "氣",
-    "outline": "M 5.3 4.0 L 32.7 4.0 M 9.2 13.1 L 27.5 13.1 M 4.0 24.9 L 34.0 24.9 M 19.7 17.0 L 19.7 17.0 L 19.7 17.0",
-    "features": "字形编号 JGW-0034",
-    "sourceId": 34
-  },
-  {
-    "name": "中",
-    "outline": "M 14.9 4.0 L 14.9 34.0 M 11.3 14.9 L 11.3 20.4 M 11.3 14.9 L 20.4 14.9 M 20.4 14.9 L 20.4 20.4 M 11.3 20.4 L 20.4 20.4 M 5.8 6.7 L 9.5 6.7 L 14.9 5.8 M 5.8 11.3 L 8.5 11.3 L 11.3 9.5 L 14.9 9.5 M 4.9 24.9 L 8.5 24.9 L 10.4 23.1 L 14.9 23.1 M 4.0 28.5 L 7.6 28.5 L 11.3 26.7 L 14.0 27.6 M 14.9 18.5 L 14.9 18.5 L 14.9 18.5",
-    "features": "字形编号 JGW-0035",
-    "sourceId": 35
-  },
-  {
-    "name": "屮",
-    "outline": "M 11.3 4.0 L 11.3 34.0 M 4.0 14.0 L 11.3 21.3 M 19.5 14.0 L 11.3 21.3 M 12.2 17.6 L 12.2 17.6 L 12.2 17.6",
-    "features": "字形编号 JGW-0036",
-    "sourceId": 36
-  },
-  {
-    "name": "屯",
-    "outline": "M 14.9 4.0 L 14.9 10.4 M 14.9 10.4 L 11.3 14.0 L 14.0 19.5 M 14.9 10.4 L 17.6 14.9 L 14.0 19.5 M 14.0 19.5 L 13.1 28.5 L 4.0 34.0 M 8.5 24.0 L 15.8 32.2 M 14.0 18.5 L 14.0 18.5 L 14.0 18.5",
-    "features": "字形编号 JGW-0037",
-    "sourceId": 37
-  },
-  {
-    "name": "每",
-    "outline": "M 10.4 4.0 L 11.3 24.0 L 11.3 24.0 L 6.7 27.6 L 7.6 29.5 M 7.6 29.5 L 13.1 26.7 L 11.3 31.3 L 7.6 34.0 M 5.8 8.5 L 14.0 5.8 M 5.8 14.0 L 15.8 9.5 L 17.6 15.8 M 5.8 14.0 L 6.7 22.2 M 4.0 23.1 L 4.9 19.5 L 17.6 15.8 M 8.5 14.9 L 8.5 16.7 M 13.1 12.2 L 14.0 14.9 M 11.3 18.5 L 11.3 18.5 L 11.3 18.5",
-    "features": "字形编号 JGW-0038",
-    "sourceId": 38
-  },
-  {
-    "name": "萑",
-    "outline": "M 17.9 6.1 L 11.5 13.6 M 15.8 8.3 L 19.0 12.6 L 11.5 20.1 L 12.6 26.5 L 21.1 31.9 M 13.6 11.5 L 22.2 20.1 M 12.6 19.0 L 20.1 25.4 M 15.8 28.6 L 13.6 34.0 M 7.2 7.2 L 7.2 24.4 M 4.0 10.4 L 7.2 13.6 M 11.5 9.4 L 7.2 13.6 M 7.2 17.9 L 4.0 22.2 M 7.2 17.9 L 10.4 21.1 M 24.4 4.0 L 24.4 26.5 M 19.0 5.1 L 24.4 9.4 L 24.4 9.4 M 29.7 4.0 L 24.4 9.4 M 24.4 9.4 L 21.1 15.8 M 24.4 9.4 L 27.6 15.8 M 17.9 17.9 L 17.9 17.9 L 17.9 17.9",
-    "features": "字形编号 JGW-0039",
-    "sourceId": 39
-  },
-  {
-    "name": "萌",
-    "outline": "M 8.7 4.0 L 7.8 16.2 M 4.9 7.8 L 7.8 11.5 M 11.5 5.9 L 7.8 11.5 M 4.0 17.1 L 10.6 17.1 L 10.6 19.9 L 8.7 22.8 M 4.0 17.1 L 4.0 21.8 L 8.7 22.8 M 7.8 22.8 L 6.8 32.1 M 4.0 24.6 L 6.8 27.4 M 10.6 23.7 L 6.8 27.4 M 11.5 10.6 L 14.3 20.9 L 11.5 28.4 M 16.2 6.8 L 16.2 18.1 M 13.4 9.6 L 16.2 13.4 M 19.0 9.6 L 16.2 13.4 M 16.2 23.7 L 16.2 34.0 M 13.4 26.5 L 16.2 29.3 M 19.9 23.7 L 16.2 29.3 M 12.4 19.0 L 12.4 19.0 L 12.4 19.0",
-    "features": "字形编号 JGW-0040",
-    "sourceId": 40
-  },
-  {
-    "name": "兹",
-    "outline": "M 7.1 4.0 L 7.1 10.2 M 7.1 10.2 L 4.0 14.3 L 11.2 24.7 L 8.1 28.8 M 7.1 10.2 L 10.2 14.3 L 4.0 24.7 L 8.1 28.8 M 18.5 4.0 L 13.3 14.3 L 19.5 24.7 L 17.4 30.9 M 18.5 4.0 L 20.6 13.3 L 13.3 24.7 L 19.5 34.0 M 13.3 18.5 L 13.3 18.5 L 13.3 18.5",
-    "features": "字形编号 JGW-0041",
-    "sourceId": 41
-  },
-  {
-    "name": "蔡",
-    "outline": "M 12.7 4.0 L 12.7 21.4 L 6.9 34.0 M 12.7 7.9 L 5.9 15.6 M 12.7 7.9 L 21.4 13.7 M 12.7 21.4 L 19.5 25.3 M 12.7 21.4 L 5.9 25.3 M 12.7 21.4 L 13.7 27.2 M 9.8 27.2 L 4.0 30.1 M 9.8 27.2 L 11.7 32.1 M 12.7 17.5 L 12.7 17.5 L 12.7 17.5",
-    "features": "字形编号 JGW-0042",
-    "sourceId": 42
-  },
-  {
-    "name": "茀",
-    "outline": "M 8.7 4.9 L 8.7 31.2 M 5.9 6.8 L 8.7 11.5 M 13.4 5.9 L 8.7 11.5 M 8.7 21.8 L 4.9 26.5 M 8.7 21.8 L 11.5 24.6 M 15.3 4.0 L 15.3 34.0 M 12.4 8.7 L 15.3 11.5 M 15.3 11.5 L 19.0 5.9 M 15.3 26.5 L 11.5 32.1 M 15.3 26.5 L 19.9 32.1 M 23.7 4.0 L 19.0 7.8 L 22.8 12.4 M 23.7 4.0 L 22.8 12.4 M 19.9 9.6 L 6.8 15.3 M 6.8 15.3 L 20.9 20.9 L 4.0 30.3 M 13.4 18.1 L 13.4 18.1 L 13.4 18.1",
-    "features": "字形编号 JGW-0043",
-    "sourceId": 43
-  },
-  {
-    "name": "若",
-    "outline": "M 11.9 4.0 L 10.2 10.2 L 11.9 13.7 L 7.5 25.2 L 12.8 26.9 L 11.1 29.6 L 4.9 26.9 L 7.5 34.0 M 8.4 4.0 L 7.5 11.1 L 11.1 16.4 M 12.8 6.6 L 14.6 13.7 L 11.1 16.4 M 7.5 9.3 L 4.9 15.5 L 8.4 20.8 M 4.0 5.8 L 7.5 17.2 M 15.5 8.4 L 17.2 14.6 L 12.8 19.0 M 15.5 13.7 L 16.4 19.9 L 9.3 23.4 M 11.1 18.1 L 11.1 18.1 L 11.1 18.1",
-    "features": "字形编号 JGW-0044",
-    "sourceId": 44
-  },
-  {
-    "name": "苴",
-    "outline": "M 12.6 6.1 L 12.6 9.4 L 21.1 14.7 M 11.5 12.6 L 11.5 14.7 L 21.1 14.7 M 19.0 6.1 L 13.6 14.7 M 8.3 9.4 L 6.1 13.6 L 9.4 16.9 M 10.4 11.5 L 5.1 21.1 M 15.8 14.7 L 11.5 31.9 M 15.8 14.7 L 19.0 31.9 M 13.6 22.2 L 16.9 22.2 M 12.6 26.5 L 17.9 26.5 M 8.3 31.9 L 22.2 31.9 M 9.4 4.0 L 9.4 9.4 M 7.2 5.1 L 9.4 7.2 M 12.6 4.0 L 9.4 7.2 M 6.1 21.1 L 6.1 34.0 M 4.0 23.3 L 6.1 26.5 M 10.4 22.2 L 6.1 26.5 M 22.2 4.0 L 22.2 16.9 M 19.0 9.4 L 22.2 12.6 M 26.5 7.2 L 22.2 12.6 M 23.3 22.2 L 23.3 34.0 M 20.1 26.5 L 23.3 29.7 M 27.6 23.3 L 23.3 29.7 M 15.8 20.1 L 15.8 20.1 L 15.8 20.1",
-    "features": "字形编号 JGW-0045",
-    "sourceId": 45
-  },
-  {
-    "name": "芻",
-    "outline": "M 10.6 4.9 L 16.2 12.4 L 15.3 20.9 L 7.8 28.4 M 8.7 13.4 L 15.3 21.8 L 17.1 34.0 M 7.8 4.0 L 7.8 11.5 M 4.9 6.8 L 7.8 11.5 M 11.5 6.8 L 7.8 11.5 M 6.8 15.3 L 7.8 25.6 M 4.0 18.1 L 7.8 21.8 M 9.6 17.1 L 7.8 21.8 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0",
-    "features": "字形编号 JGW-0046",
-    "sourceId": 46
-  },
-  {
-    "name": "薶",
-    "outline": "M 14.0 6.2 L 14.0 29.6 M 8.4 4.0 L 8.4 14.0 L 14.0 17.3 M 18.4 4.0 L 18.4 12.9 L 14.0 17.3 M 7.3 19.6 L 14.0 26.2 M 19.6 19.6 L 14.0 26.2 M 4.0 19.6 L 5.1 30.7 L 15.1 34.0 M 21.8 17.3 L 21.8 29.6 L 15.1 34.0 M 6.2 12.9 L 6.2 17.3 M 9.6 24.0 L 9.6 29.6 M 19.6 16.2 L 19.6 18.4 M 24.0 17.3 L 25.1 18.4 M 17.3 24.0 L 18.4 29.6 M 15.1 19.6 L 15.1 19.6 L 15.1 19.6",
-    "features": "字形编号 JGW-0047",
-    "sourceId": 47
-  },
-  {
-    "name": "折",
-    "outline": "M 10.6 4.0 L 10.6 15.3 M 7.8 5.9 L 10.6 10.6 L 10.6 10.6 M 15.3 4.9 L 10.6 10.6 M 12.4 16.2 L 4.0 21.8 L 5.9 27.4 L 4.9 34.0 M 4.9 18.1 L 9.6 18.1 M 9.6 18.1 L 7.8 23.7 M 10.6 21.8 L 10.6 33.1 M 10.6 26.5 L 6.8 30.3 M 10.6 26.5 L 16.2 30.3 M 10.6 19.0 L 10.6 19.0 L 10.6 19.0",
-    "features": "字形编号 JGW-0048",
-    "sourceId": 48
-  },
-  {
-    "name": "艿",
-    "outline": "M 12.4 4.9 L 9.6 14.3 M 11.5 8.7 L 15.3 13.4 L 13.4 19.0 L 13.4 34.0 M 5.9 9.6 L 5.9 18.1 M 4.0 12.4 L 5.9 15.3 L 5.9 15.3 M 8.7 11.5 L 5.9 15.3 M 7.8 21.8 L 7.8 32.1 M 4.9 24.6 L 7.8 27.4 M 10.6 23.7 L 7.8 27.4 M 19.0 4.0 L 19.0 14.3 M 15.3 6.8 L 19.0 10.6 M 22.8 5.9 L 19.0 10.6 M 18.1 20.9 L 18.1 33.1 M 15.3 23.7 L 18.1 27.4 M 22.8 22.8 L 18.1 27.4 M 14.3 19.0 L 14.3 19.0 L 14.3 19.0",
-    "features": "字形编号 JGW-0049",
-    "sourceId": 49
-  },
-  {
-    "name": "蒿",
-    "outline": "M 14.6 5.0 L 14.6 8.8 L 8.8 12.7 M 14.6 8.8 L 20.5 10.8 M 11.7 10.8 L 9.8 21.4 M 16.6 9.8 L 19.5 19.5 M 11.7 13.7 L 16.6 12.7 M 10.8 17.5 L 18.5 16.6 M 5.9 21.4 L 22.4 19.5 M 9.8 21.4 L 4.0 32.1 M 19.5 19.5 L 26.3 28.2 M 11.7 23.4 L 12.7 28.2 L 17.5 28.2 M 17.5 22.4 L 17.5 28.2 M 12.7 25.3 L 17.5 24.3 M 4.0 6.9 L 9.8 6.9 M 7.9 4.0 L 7.9 11.7 M 17.5 6.9 L 23.4 5.9 M 20.5 4.0 L 20.5 9.8 M 17.5 30.1 L 23.4 29.2 M 20.5 26.3 L 20.5 34.0 M 8.8 26.3 L 8.8 32.1 M 6.9 29.2 L 10.8 29.2 M 15.6 19.5 L 15.6 19.5 L 15.6 19.5",
-    "features": "字形编号 JGW-0050",
-    "sourceId": 50
-  },
-  {
-    "name": "春",
-    "outline": "M 7.5 5.8 L 7.5 17.2 M 4.0 7.5 L 7.5 11.1 L 7.5 11.1 M 11.9 6.6 L 7.5 11.1 M 7.5 11.1 L 4.0 15.5 M 7.5 11.1 L 10.2 13.7 M 4.0 19.0 L 4.0 23.4 M 4.0 19.0 L 11.1 19.0 L 11.1 23.4 M 4.0 23.4 L 11.1 23.4 M 4.0 21.6 L 8.4 21.6 M 13.7 9.3 L 11.1 13.7 M 11.1 13.7 L 13.7 17.2 M 11.1 23.4 L 13.7 29.6 M 19.0 5.8 L 19.0 19.0 M 16.4 9.3 L 19.0 11.9 M 22.5 7.5 L 19.0 11.9 M 19.0 13.7 L 16.4 17.2 M 19.0 13.7 L 22.5 17.2 M 17.2 20.8 L 17.2 34.0 M 14.6 24.3 L 17.2 26.1 M 20.8 20.8 L 17.2 25.2 M 17.2 27.8 L 14.6 30.5 M 18.1 27.8 L 21.6 30.5 M 14.6 4.0 L 14.6 14.6 L 13.7 19.0 L 11.9 26.9 L 8.4 31.4 M 13.7 19.0 L 13.7 19.0 L 13.7 19.0",
-    "features": "字形编号 JGW-0051",
-    "sourceId": 51
-  },
-  {
-    "name": "蓐",
-    "outline": "M 11.1 4.9 L 11.1 11.1 M 9.3 6.6 L 11.1 9.3 M 13.7 6.6 L 11.1 9.3 M 16.4 4.0 L 16.4 10.2 M 14.6 6.6 L 16.4 8.4 M 19.0 6.6 L 16.4 8.4 M 5.8 11.9 L 22.5 11.1 M 6.6 16.4 L 17.2 13.7 M 6.6 16.4 L 7.5 25.2 L 4.0 29.6 M 7.5 20.8 L 11.9 22.5 L 19.0 19.0 M 7.5 18.1 L 11.9 19.9 L 19.0 19.0 M 11.9 15.5 L 11.9 22.5 M 9.3 16.4 L 11.9 18.1 M 16.4 17.2 L 18.1 23.4 L 11.1 29.6 M 13.7 24.3 L 16.4 26.9 L 17.2 31.4 L 19.9 34.0 M 13.7 19.0 L 13.7 19.0 L 13.7 19.0",
-    "features": "字形编号 JGW-0052",
-    "sourceId": 52
-  },
-  {
-    "name": "莫",
-    "outline": "M 4.0 4.9 L 7.8 8.7 M 12.4 4.0 L 7.8 8.7 M 16.2 6.8 L 16.2 15.3 M 13.4 9.6 L 16.2 12.4 M 19.9 9.6 L 16.2 12.4 M 7.8 4.0 L 7.8 13.4 M 8.7 19.9 L 19.0 19.9 L 19.0 23.7 M 8.7 19.9 L 8.7 24.6 L 19.0 23.7 M 9.6 21.8 L 14.3 21.8 M 6.8 26.5 L 6.8 34.0 M 4.0 27.4 L 6.8 30.3 L 6.8 30.3 M 10.6 27.4 L 6.8 30.3 M 16.2 26.5 L 17.1 34.0 M 12.4 28.4 L 16.2 30.3 M 20.9 25.6 L 16.2 30.3 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0",
-    "features": "字形编号 JGW-0053",
-    "sourceId": 53
-  }
+  {"name":"日","outline":"M 7 5 L 16 5 M 7 4 L 4 9 L 6 15 L 16 15 L 17 11 L 16 5 M 9 10 L 13 10","features":"字形编号 JGW-0495","sourceId":495},
+  {"name":"月","outline":"M 7 6 L 7 30 M 5 4 L 14 14 L 14 22 L 4 33","features":"字形编号 JGW-0515","sourceId":515},
+  {"name":"山","outline":"M 4 18 L 25 18 L 24 4 L 18 17 L 13 5 L 10 17 L 6 9 L 5 17","features":"字形编号 JGW-0678","sourceId":678},
+  {"name":"川","outline":"M 11 7 L 13 15 L 14 20 L 11 26 L 12 36 M 8 4 L 9 12 M 8 28 L 9 34 M 16 8 L 17 16 M 15 23 L 15 29 M 4 4 L 8 18 L 5 27 L 6 37 M 17 4 L 21 16 L 18 29 L 22 39","features":"字形编号 JGW-0819","sourceId":819},
+  {"name":"水","outline":"M 6 7 L 5 15 M 12 4 L 9 12 L 13 21 L 9 29 M 7 20 L 4 27 M 15 8 L 15 15 M 16 22 L 15 29","features":"字形编号 JGW-0772","sourceId":772},
+  {"name":"火","outline":"M 11 4 L 11 13 L 8 16 L 8 16 M 5 10 L 8 14 M 5 10 L 4 21 L 7 24 L 18 23 L 21 17 L 17 9 L 16 17 L 11 13 L 11 13","features":"字形编号 JGW-0732","sourceId":732},
+  {"name":"木","outline":"M 10 4 L 10 31 M 4 5 L 10 14 L 16 4 M 5 27 L 10 20 L 15 27","features":"字形编号 JGW-0428","sourceId":428},
+  {"name":"林","outline":"M 9 7 L 9 25 M 5 10 L 9 16 M 14 7 L 9 14 M 9 16 L 4 24 M 9 16 L 14 23 M 17 4 L 17 30 L 17 31 M 13 6 L 17 13 M 23 5 L 17 13 M 17 20 L 13 27 M 17 20 L 22 23","features":"字形编号 JGW-0458","sourceId":458},
+  {"name":"田","outline":"M 4 4 L 4 26 M 4 4 L 17 5 M 17 5 L 17 26 M 4 26 L 17 26 M 4 11 L 17 11 M 4 18 L 17 19 M 7 5 L 7 26 M 12 5 L 12 26","features":"字形编号 JGW-0979","sourceId":979},
+  {"name":"井","outline":"M 5 7 L 8 14 L 7 23 L 4 29 M 18 4 L 16 12 L 16 23 L 18 32 M 4 15 L 20 13 M 5 22 L 20 22","features":"字形编号 JGW-0384","sourceId":384},
+  {"name":"雨","outline":"M 7 4 L 14 4 M 5 15 L 7 6 L 14 6 L 16 14 M 11 6 L 11 18 M 8 14 L 4 25 M 13 13 L 16 24 M 11 22 L 11 29","features":"字形编号 JGW-0829","sourceId":829},
+  {"name":"云","outline":"M 9 4 L 17 11 M 5 6 L 13 14 M 8 10 L 5 16 L 4 24 L 6 27 L 10 29 L 14 30 L 16 26 L 15 22 L 13 18 L 11 17 L 9 20 L 9 23 L 10 25","features":"字形编号 JGW-0839（源标签「雲」）","sourceId":839},
+  {"name":"石","outline":"M 5 4 L 22 5 L 22 31 M 11 4 L 21 19 M 21 18 L 14 20 L 21 26 M 4 13 L 4 23 L 12 23 L 12 13 M 4 16 L 13 16","features":"字形编号 JGW-0684","sourceId":684},
+  {"name":"土","outline":"M 9 6 L 6 15 L 11 23 L 16 14 L 10 5 M 4 24 L 17 23 M 6 4 L 7 7 M 4 10 L 4 14 M 15 5 L 18 10","features":"字形编号 JGW-0970","sourceId":970},
+  {"name":"禾","outline":"M 8 5 L 12 8 L 11 32 M 8 5 L 6 11 M 6 11 L 4 15 L 6 18 L 7 15 L 6 11 M 12 10 L 18 4 M 8 15 L 11 19 M 11 19 L 19 12 M 11 24 L 6 29 M 11 24 L 16 28","features":"字形编号 JGW-0536","sourceId":536},
+  {"name":"竹","outline":"M 6 19 L 13 4 L 20 26 M 4 16 L 10 12 L 11 20 M 13 23 L 17 18 L 24 20","features":"字形编号 JGW-0336","sourceId":336},
+  {"name":"米","outline":"M 4 18 L 19 13 M 5 8 L 6 13 M 11 6 L 11 12 M 16 4 L 16 10 M 6 21 L 7 27 M 12 19 L 12 25 M 19 15 L 20 24","features":"字形编号 JGW-0545","sourceId":545},
+  {"name":"高","outline":"M -2 -17 L -2 -13 L -6 -10 M -2 -17 L 1 -12 L 5 -11 M -3 -12 L -3 -3 M 1 -12 L 1 -3 M -3 -8 L 1 -8 M -3 -5 L 1 -5 M -6 -3 L -6 5 M -7 -3 L 6 -3 L 6 6 M 0 7 L 0 11 L 3 11 L 3 6 M 0 8 L 3 8","features":"字形编号 JGW-0405","sourceId":405},
+  {"name":"舟","outline":"M 4 6 L 6 21 L 12 28 M 11 4 L 12 18 L 20 23 M 5 10 L 11 7 M 5 13 L 12 10 M 7 23 L 13 19 M 9 25 L 15 20","features":"字形编号 JGW-0636","sourceId":636},
+  {"name":"门","outline":"M 4 23 L 4 23 M 5 4 L 5 28 M 5 28 L 5 28 M 10 8 L 10 22 M 14 8 L 14 22 M 19 4 L 19 28 M 5 8 L 10 8 M 5 15 L 10 15 M 5 22 L 10 22 M 14 8 L 19 8 M 14 15 L 19 15 M 14 22 L 19 22","features":"字形编号 JGW-0849（源标签「門」）","sourceId":849},
+  {"name":"人","outline":"M 4 4 L 11 15 L 8 23 L 7 33 M 6 9 L 4 20","features":"字形编号 JGW-0585","sourceId":585},
+  {"name":"子","outline":"M 4 17 L 12 13 L 17 18 M 4 17 L 4 26 M 17 18 L 16 25 M 5 17 L 16 25 M 14 16 L 5 26 M 5 26 L 15 25 M 8 26 L 8 31 L 5 33 M 14 26 L 15 34 L 20 29 M 6 7 L 4 11 L 4 16 M 12 4 L 10 9 L 10 14 M 16 7 L 13 14","features":"字形编号 JGW-1037","sourceId":1037},
+  {"name":"女","outline":"M 12 4 L 12 13 L 13 21 L 4 22 L 5 24 L 11 26 L 15 26 L 11 32 M 7 10 L 16 8 M 16 8 L 17 10 L 12 14 L 4 16 M 7 10 L 8 14 L 8 18 L 5 20","features":"字形编号 JGW-0867","sourceId":867},
+  {"name":"母","outline":"M 9 4 L 12 19 L 6 23 L 7 27 L 13 23 L 11 30 M 5 12 L 14 5 L 14 5 M 14 5 L 15 10 L 10 15 L 4 18 M 5 12 L 6 19 M 8 12 L 8 14 M 12 8 L 13 10","features":"字形编号 JGW-0875","sourceId":875},
+  {"name":"父","outline":"M 8 4 L 15 13 L 5 26 M 5 9 L 13 18 L 15 33 M 4 4 L 5 16","features":"字形编号 JGW-0198","sourceId":198},
+  {"name":"目","outline":"M 23 4 L 5 5 L 4 14 M 11 4 L 10 14 L 15 16 M 14 5 L 17 8 L 15 15 M 22 4 L 17 8 M 10 9 L 4 12 M 13 8 L 13 9","features":"字形编号 JGW-0259","sourceId":259},
+  {"name":"耳","outline":"M 13 7 L 8 10 L 5 15 L 4 19 L 5 24 L 7 28 L 11 30 L 16 31 L 17 30 M 12 8 L 10 13 L 11 18 L 12 21 L 14 23 L 17 22 M 13 4 L 15 12 M 15 18 L 15 26 M 12 21 L 11 25 L 12 27 L 15 30 L 17 30","features":"字形编号 JGW-0850","sourceId":850},
+  {"name":"天","outline":"M 6 4 L 21 4 M 5 9 L 24 8 M 14 4 L 14 19 L 10 21 L 6 32 M 14 19 L 17 22 L 17 33 M 14 11 L 4 19 M 14 11 L 24 18","features":"字形编号 JGW-0003","sourceId":3},
+  {"name":"足","outline":"M 4 4 L 4 15 M 18 4 L 18 15 M 4 4 L 18 4 M 4 15 L 18 15 M 11 16 L 8 33 M 4 20 L 8 33 M 5 24 L 15 21 L 16 17","features":"字形编号 JGW-0137","sourceId":137},
+  {"name":"口","outline":"M 4 4 L 5 23 L 10 25 L 16 23 M 16 4 L 16 23 M 5 14 L 16 14","features":"字形编号 JGW-0075","sourceId":75},
+  {"name":"牛","outline":"M 11 11 L 11 35 M 4 4 L 4 17 L 11 20 M 17 4 L 17 17 L 11 21 M 4 24 L 11 29 M 19 23 L 11 29","features":"字形编号 JGW-0067","sourceId":67},
+  {"name":"羊","outline":"M 8 5 L 11 12 L 14 5 M 8 5 L 4 14 M 15 4 L 19 13 M 11 13 L 11 27 M 7 15 L 12 21 L 16 15","features":"字形编号 JGW-0287","sourceId":287},
+  {"name":"马","outline":"M 4 6 L 11 5 L 14 6 L 18 5 L 19 4 L 19 8 L 12 10 L 8 10 L 4 6 M 11 4 L 11 10 L 12 14 L 11 19 L 14 27 M 14 6 L 14 10 L 15 13 L 15 19 L 18 27 L 12 35 M 11 33 L 15 31 M 15 31 L 15 35 M 5 25 L 5 30 M 5 28 L 17 27 M 5 12 L 5 16 M 5 15 L 19 14 M 15 11 L 17 11 M 16 13 L 18 13 M 16 17 L 19 16","features":"字形编号 JGW-0702（源标签「馬」）","sourceId":702},
+  {"name":"犬","outline":"M 8 6 L 19 10 M 12 4 L 12 10 L 16 17 L 17 27 L 12 33 L 13 36 L 17 32 M 4 12 L 14 13 M 11 13 L 11 26 M 11 19 L 16 19 M 11 22 L 16 22 M 13 13 L 14 26 M 4 25 L 17 27","features":"字形编号 JGW-0720","sourceId":720},
+  {"name":"鸟","outline":"M 10 5 L 10 8 L 12 9 L 13 7 L 13 5 L 10 5 M 10 4 L 6 5 L 5 8 M 6 5 L 10 8 M 13 7 L 13 14 L 18 20 L 18 25 M 11 8 L 7 18 L 11 23 L 11 28 M 10 13 L 11 15 L 10 17 M 14 17 L 11 22 M 13 19 L 14 26 M 7 18 L 6 21 L 9 26 M 7 23 L 4 27 L 5 32 M 6 26 L 7 28","features":"字形编号 JGW-0296（源标签「鳥」）","sourceId":296},
+  {"name":"鱼","outline":"M 12 4 L 7 10 L 8 15 L 8 22 L 5 27 M 12 4 L 19 10 M 19 10 L 18 15 L 16 20 L 18 24 L 20 27 M 8 21 L 17 21 M 8 10 L 18 10 M 8 15 L 17 16 M 13 10 L 12 22 L 9 24 L 6 25 M 12 22 L 14 24 L 19 27 M 8 13 L 5 15 L 4 20 L 8 16 M 18 13 L 21 14 L 20 21 M 17 16 L 20 18","features":"字形编号 JGW-0840（源标签「魚」）","sourceId":840},
+  {"name":"鹿","outline":"M 7 7 L 6 11 M 6 11 L 6 11 L 12 15 L 12 15 M 4 7 L 6 8 M 8 7 L 7 9 M 11 4 L 13 8 M 13 8 L 11 12 M 10 9 L 11 9 M 15 6 L 13 7 M 6 14 L 17 11 M 6 14 L 6 19 M 7 19 L 12 17 M 11 12 L 9 17 M 16 12 L 13 16 M 12 17 L 12 23 M 8 36 L 9 25 L 22 19 L 25 22 M 22 21 L 21 35 M 9 29 L 22 26","features":"字形编号 JGW-0710","sourceId":710},
+  {"name":"虎","outline":"M 15 7 L 12 9 L 7 10 M 15 4 L 15 7 M 15 4 L 12 6 L 9 5 M 9 4 L 9 7 M 12 6 L 12 9 M 7 8 L 7 11 M 11 9 L 11 12 L 9 16 L 9 21 L 11 25 M 12 9 L 14 13 L 15 14 L 12 18 L 13 21 L 16 25 L 13 29 L 14 31 L 18 30 M 11 10 L 8 13 L 5 15 L 5 15 M 4 13 L 5 17 M 13 11 L 10 15 M 11 12 L 13 16 M 13 16 L 9 20 M 9 16 L 12 20 L 11 24 M 11 21 L 15 24 M 15 25 L 7 27 M 6 26 L 7 29 L 8 29","features":"字形编号 JGW-0368","sourceId":368},
+  {"name":"龟","outline":"M 10 4 L 8 8 M 8 8 L 11 10 M 10 4 L 12 9 L 11 10 M 11 10 L 7 15 L 8 21 L 11 23 L 15 21 L 14 14 L 11 10 M 8 14 L 14 21 M 13 14 L 9 20 M 4 10 L 7 15 M 4 26 L 8 21 M 19 25 L 15 21 M 17 10 L 14 14 M 15 10 L 16 13 L 19 12 M 6 11 L 4 14 M 5 21 L 7 25 M 11 23 L 12 28","features":"字形编号 JGW-0962（源标签「龜」）","sourceId":962},
+  {"name":"豕","outline":"M 14 4 L 9 9 L 6 16 L 6 28 M 5 8 L 15 8 M 4 10 L 8 10 M 4 13 L 7 13 M 4 15 L 7 15 M 10 9 L 17 17 M 17 15 L 17 19 M 10 10 L 8 22 M 7 23 L 14 28 M 14 25 L 14 28","features":"字形编号 JGW-0691","sourceId":691},
+  {"name":"兔","outline":"M 11 4 L 19 9 M 7 7 L 11 13 L 19 10 M 10 9 L 13 5 M 12 13 L 8 18 L 7 23 L 8 30 L 14 32 L 22 27 M 17 11 L 14 15 L 13 20 L 17 29 M 18 10 L 21 16 L 20 19 L 18 18 L 14 14 M 5 16 L 7 17 M 4 30 L 7 29","features":"字形编号 JGW-0718","sourceId":718},
+  {"name":"象","outline":"M 19 7 L 22 7 L 22 4 L 14 4 L 5 6 L 4 10 L 7 12 L 11 10 L 15 10 L 17 7 L 17 7 M 9 5 L 7 8 L 10 11 L 9 16 L 6 21 L 9 29 L 15 33 M 11 6 L 12 8 L 10 11 L 12 14 L 19 16 M 12 15 L 15 18 L 14 23 L 10 28 M 10 28 L 20 29 L 19 29 M 15 31 L 13 32 L 13 36","features":"字形编号 JGW-0701","sourceId":701},
+  {"name":"龙","outline":"M 5 4 L 12 4 M 6 4 L 8 8 M 11 4 L 8 8 M 4 9 L 12 8 L 12 8 M 8 8 L 8 12 M 8 12 L 5 14 L 5 18 L 4 19 L 4 19 M 8 12 L 10 14 L 9 17 L 8 19 L 10 19 L 11 17 M 5 15 L 10 15 M 9 9 L 13 11 L 14 14 L 14 18 L 12 21 L 7 23 L 7 26 L 9 29 L 12 29 L 13 26 L 12 23","features":"字形编号 JGW-0843（源标签「龍」）","sourceId":843},
+  {"name":"凤","outline":"M 7 9 L 12 9 L 11 12 L 7 14 L 5 18 L 7 23 L 5 27 M 8 9 L 10 14 L 16 16 M 8 15 L 13 20 M 11 16 L 8 18 M 5 18 L 4 23 M 5 17 L 10 20 M 10 20 L 10 25 L 8 27 L 10 28 L 12 26 L 10 25 M 9 6 L 10 9 M 8 4 L 9 6 L 11 4 L 11 4 M 7 4 L 11 4 M 14 19 L 12 22 L 14 26 L 17 21 L 14 19 M 8 7 L 11 7 M 9 27 L 9 31 M 11 28 L 11 32 M 12 26 L 14 29 L 13 32 M 15 24 L 17 27 L 17 30 M 16 22 L 19 25 L 19 29 M 14 19 L 19 20 M 15 8 L 14 13 M 14 9 L 18 9 M 14 12 L 18 12 M 18 5 L 19 16","features":"字形编号 JGW-0297（源标签「鳳」）","sourceId":297},
+  {"name":"王","outline":"M 7 10 L 22 10 M 15 4 L 9 26 M 14 10 L 19 26 M 4 27 L 24 27","features":"字形编号 JGW-0031","sourceId":31},
+  {"name":"贝","outline":"M 8 4 L 8 11 M 8 4 L 4 13 L 4 20 L 7 23 L 9 18 M 4 16 L 9 13 M 11 11 L 12 4 M 12 4 L 17 15 L 17 21 L 12 24 L 10 18 M 12 16 L 16 21","features":"字形编号 JGW-0481（源标签「貝」）","sourceId":481},
+  {"name":"册","outline":"M 6 18 L 27 18 M 4 24 L 27 24 M 6 14 L 6 24 M 27 18 L 27 24 M 10 4 L 10 31 M 17 4 L 17 26 M 23 4 L 23 29 M 13 18 L 13 24 M 20 18 L 20 24","features":"字形编号 JGW-0142","sourceId":142},
+  {"name":"弓","outline":"M 10 4 L 11 30 M 9 5 L 5 13 L 7 18 L 4 23 L 10 30 M 6 4 L 10 4","features":"字形编号 JGW-0934","sourceId":934},
+  {"name":"矢","outline":"M 9 4 L 9 24 M 9 4 L 4 13 M 9 4 L 13 12 M 9 23 L 7 27 L 11 33 M 9 23 L 11 27 L 5 33","features":"字形编号 JGW-0402","sourceId":402},
+  {"name":"刀","outline":"M 13 4 L 9 9 L 10 15 L 13 23 L 12 27 L 6 31 M 10 16 L 4 27","features":"字形编号 JGW-0320","sourceId":320}
 ]
-</script>
+  </script>
+  <script type="application/json" id="wall-oracle-bank">[{"name":"日","outline":"M 7 5 L 16 5 M 7 4 L 4 9 L 6 15 L 16 15 L 17 11 L 16 5 M 9 10 L 13 10","features":"字形编号 JGW-0495","sourceId":495},{"name":"月","outline":"M 7 6 L 7 30 M 5 4 L 14 14 L 14 22 L 4 33","features":"字形编号 JGW-0515","sourceId":515},{"name":"山","outline":"M 4 18 L 25 18 L 24 4 L 18 17 L 13 5 L 10 17 L 6 9 L 5 17","features":"字形编号 JGW-0678","sourceId":678},{"name":"川","outline":"M 11 7 L 13 15 L 14 20 L 11 26 L 12 36 M 8 4 L 9 12 M 8 28 L 9 34 M 16 8 L 17 16 M 15 23 L 15 29 M 4 4 L 8 18 L 5 27 L 6 37 M 17 4 L 21 16 L 18 29 L 22 39","features":"字形编号 JGW-0819","sourceId":819},{"name":"水","outline":"M 6 7 L 5 15 M 12 4 L 9 12 L 13 21 L 9 29 M 7 20 L 4 27 M 15 8 L 15 15 M 16 22 L 15 29","features":"字形编号 JGW-0772","sourceId":772},{"name":"火","outline":"M 11 4 L 11 13 L 8 16 L 8 16 M 5 10 L 8 14 M 5 10 L 4 21 L 7 24 L 18 23 L 21 17 L 17 9 L 16 17 L 11 13 L 11 13","features":"字形编号 JGW-0732","sourceId":732},{"name":"木","outline":"M 10 4 L 10 31 M 4 5 L 10 14 L 16 4 M 5 27 L 10 20 L 15 27","features":"字形编号 JGW-0428","sourceId":428},{"name":"林","outline":"M 9 7 L 9 25 M 5 10 L 9 16 M 14 7 L 9 14 M 9 16 L 4 24 M 9 16 L 14 23 M 17 4 L 17 30 L 17 31 M 13 6 L 17 13 M 23 5 L 17 13 M 17 20 L 13 27 M 17 20 L 22 23","features":"字形编号 JGW-0458","sourceId":458},{"name":"田","outline":"M 4 4 L 4 26 M 4 4 L 17 5 M 17 5 L 17 26 M 4 26 L 17 26 M 4 11 L 17 11 M 4 18 L 17 19 M 7 5 L 7 26 M 12 5 L 12 26","features":"字形编号 JGW-0979","sourceId":979},{"name":"井","outline":"M 5 7 L 8 14 L 7 23 L 4 29 M 18 4 L 16 12 L 16 23 L 18 32 M 4 15 L 20 13 M 5 22 L 20 22","features":"字形编号 JGW-0384","sourceId":384},{"name":"雨","outline":"M 7 4 L 14 4 M 5 15 L 7 6 L 14 6 L 16 14 M 11 6 L 11 18 M 8 14 L 4 25 M 13 13 L 16 24 M 11 22 L 11 29","features":"字形编号 JGW-0829","sourceId":829},{"name":"云","outline":"M 9 4 L 17 11 M 5 6 L 13 14 M 8 10 L 5 16 L 4 24 L 6 27 L 10 29 L 14 30 L 16 26 L 15 22 L 13 18 L 11 17 L 9 20 L 9 23 L 10 25","features":"字形编号 JGW-0839（源标签「雲」）","sourceId":839},{"name":"石","outline":"M 5 4 L 22 5 L 22 31 M 11 4 L 21 19 M 21 18 L 14 20 L 21 26 M 4 13 L 4 23 L 12 23 L 12 13 M 4 16 L 13 16","features":"字形编号 JGW-0684","sourceId":684},{"name":"土","outline":"M 9 6 L 6 15 L 11 23 L 16 14 L 10 5 M 4 24 L 17 23 M 6 4 L 7 7 M 4 10 L 4 14 M 15 5 L 18 10","features":"字形编号 JGW-0970","sourceId":970},{"name":"禾","outline":"M 8 5 L 12 8 L 11 32 M 8 5 L 6 11 M 6 11 L 4 15 L 6 18 L 7 15 L 6 11 M 12 10 L 18 4 M 8 15 L 11 19 M 11 19 L 19 12 M 11 24 L 6 29 M 11 24 L 16 28","features":"字形编号 JGW-0536","sourceId":536},{"name":"竹","outline":"M 6 19 L 13 4 L 20 26 M 4 16 L 10 12 L 11 20 M 13 23 L 17 18 L 24 20","features":"字形编号 JGW-0336","sourceId":336},{"name":"米","outline":"M 4 18 L 19 13 M 5 8 L 6 13 M 11 6 L 11 12 M 16 4 L 16 10 M 6 21 L 7 27 M 12 19 L 12 25 M 19 15 L 20 24","features":"字形编号 JGW-0545","sourceId":545},{"name":"高","outline":"M -2 -17 L -2 -13 L -6 -10 M -2 -17 L 1 -12 L 5 -11 M -3 -12 L -3 -3 M 1 -12 L 1 -3 M -3 -8 L 1 -8 M -3 -5 L 1 -5 M -6 -3 L -6 5 M -7 -3 L 6 -3 L 6 6 M 0 7 L 0 11 L 3 11 L 3 6 M 0 8 L 3 8","features":"字形编号 JGW-0405","sourceId":405},{"name":"舟","outline":"M 4 6 L 6 21 L 12 28 M 11 4 L 12 18 L 20 23 M 5 10 L 11 7 M 5 13 L 12 10 M 7 23 L 13 19 M 9 25 L 15 20","features":"字形编号 JGW-0636","sourceId":636},{"name":"门","outline":"M 4 23 L 4 23 M 5 4 L 5 28 M 5 28 L 5 28 M 10 8 L 10 22 M 14 8 L 14 22 M 19 4 L 19 28 M 5 8 L 10 8 M 5 15 L 10 15 M 5 22 L 10 22 M 14 8 L 19 8 M 14 15 L 19 15 M 14 22 L 19 22","features":"字形编号 JGW-0849（源标签「門」）","sourceId":849},{"name":"人","outline":"M 4 4 L 11 15 L 8 23 L 7 33 M 6 9 L 4 20","features":"字形编号 JGW-0585","sourceId":585},{"name":"子","outline":"M 4 17 L 12 13 L 17 18 M 4 17 L 4 26 M 17 18 L 16 25 M 5 17 L 16 25 M 14 16 L 5 26 M 5 26 L 15 25 M 8 26 L 8 31 L 5 33 M 14 26 L 15 34 L 20 29 M 6 7 L 4 11 L 4 16 M 12 4 L 10 9 L 10 14 M 16 7 L 13 14","features":"字形编号 JGW-1037","sourceId":1037},{"name":"女","outline":"M 12 4 L 12 13 L 13 21 L 4 22 L 5 24 L 11 26 L 15 26 L 11 32 M 7 10 L 16 8 M 16 8 L 17 10 L 12 14 L 4 16 M 7 10 L 8 14 L 8 18 L 5 20","features":"字形编号 JGW-0867","sourceId":867},{"name":"母","outline":"M 9 4 L 12 19 L 6 23 L 7 27 L 13 23 L 11 30 M 5 12 L 14 5 L 14 5 M 14 5 L 15 10 L 10 15 L 4 18 M 5 12 L 6 19 M 8 12 L 8 14 M 12 8 L 13 10","features":"字形编号 JGW-0875","sourceId":875},{"name":"父","outline":"M 8 4 L 15 13 L 5 26 M 5 9 L 13 18 L 15 33 M 4 4 L 5 16","features":"字形编号 JGW-0198","sourceId":198},{"name":"目","outline":"M 23 4 L 5 5 L 4 14 M 11 4 L 10 14 L 15 16 M 14 5 L 17 8 L 15 15 M 22 4 L 17 8 M 10 9 L 4 12 M 13 8 L 13 9","features":"字形编号 JGW-0259","sourceId":259},{"name":"耳","outline":"M 13 7 L 8 10 L 5 15 L 4 19 L 5 24 L 7 28 L 11 30 L 16 31 L 17 30 M 12 8 L 10 13 L 11 18 L 12 21 L 14 23 L 17 22 M 13 4 L 15 12 M 15 18 L 15 26 M 12 21 L 11 25 L 12 27 L 15 30 L 17 30","features":"字形编号 JGW-0850","sourceId":850},{"name":"天","outline":"M 6 4 L 21 4 M 5 9 L 24 8 M 14 4 L 14 19 L 10 21 L 6 32 M 14 19 L 17 22 L 17 33 M 14 11 L 4 19 M 14 11 L 24 18","features":"字形编号 JGW-0003","sourceId":3},{"name":"足","outline":"M 4 4 L 4 15 M 18 4 L 18 15 M 4 4 L 18 4 M 4 15 L 18 15 M 11 16 L 8 33 M 4 20 L 8 33 M 5 24 L 15 21 L 16 17","features":"字形编号 JGW-0137","sourceId":137},{"name":"口","outline":"M 4 4 L 5 23 L 10 25 L 16 23 M 16 4 L 16 23 M 5 14 L 16 14","features":"字形编号 JGW-0075","sourceId":75},{"name":"牛","outline":"M 11 11 L 11 35 M 4 4 L 4 17 L 11 20 M 17 4 L 17 17 L 11 21 M 4 24 L 11 29 M 19 23 L 11 29","features":"字形编号 JGW-0067","sourceId":67},{"name":"羊","outline":"M 8 5 L 11 12 L 14 5 M 8 5 L 4 14 M 15 4 L 19 13 M 11 13 L 11 27 M 7 15 L 12 21 L 16 15","features":"字形编号 JGW-0287","sourceId":287},{"name":"马","outline":"M 4 6 L 11 5 L 14 6 L 18 5 L 19 4 L 19 8 L 12 10 L 8 10 L 4 6 M 11 4 L 11 10 L 12 14 L 11 19 L 14 27 M 14 6 L 14 10 L 15 13 L 15 19 L 18 27 L 12 35 M 11 33 L 15 31 M 15 31 L 15 35 M 5 25 L 5 30 M 5 28 L 17 27 M 5 12 L 5 16 M 5 15 L 19 14 M 15 11 L 17 11 M 16 13 L 18 13 M 16 17 L 19 16","features":"字形编号 JGW-0702（源标签「馬」）","sourceId":702},{"name":"犬","outline":"M 8 6 L 19 10 M 12 4 L 12 10 L 16 17 L 17 27 L 12 33 L 13 36 L 17 32 M 4 12 L 14 13 M 11 13 L 11 26 M 11 19 L 16 19 M 11 22 L 16 22 M 13 13 L 14 26 M 4 25 L 17 27","features":"字形编号 JGW-0720","sourceId":720},{"name":"鸟","outline":"M 10 5 L 10 8 L 12 9 L 13 7 L 13 5 L 10 5 M 10 4 L 6 5 L 5 8 M 6 5 L 10 8 M 13 7 L 13 14 L 18 20 L 18 25 M 11 8 L 7 18 L 11 23 L 11 28 M 10 13 L 11 15 L 10 17 M 14 17 L 11 22 M 13 19 L 14 26 M 7 18 L 6 21 L 9 26 M 7 23 L 4 27 L 5 32 M 6 26 L 7 28","features":"字形编号 JGW-0296（源标签「鳥」）","sourceId":296},{"name":"鱼","outline":"M 12 4 L 7 10 L 8 15 L 8 22 L 5 27 M 12 4 L 19 10 M 19 10 L 18 15 L 16 20 L 18 24 L 20 27 M 8 21 L 17 21 M 8 10 L 18 10 M 8 15 L 17 16 M 13 10 L 12 22 L 9 24 L 6 25 M 12 22 L 14 24 L 19 27 M 8 13 L 5 15 L 4 20 L 8 16 M 18 13 L 21 14 L 20 21 M 17 16 L 20 18","features":"字形编号 JGW-0840（源标签「魚」）","sourceId":840},{"name":"鹿","outline":"M 7 7 L 6 11 M 6 11 L 6 11 L 12 15 L 12 15 M 4 7 L 6 8 M 8 7 L 7 9 M 11 4 L 13 8 M 13 8 L 11 12 M 10 9 L 11 9 M 15 6 L 13 7 M 6 14 L 17 11 M 6 14 L 6 19 M 7 19 L 12 17 M 11 12 L 9 17 M 16 12 L 13 16 M 12 17 L 12 23 M 8 36 L 9 25 L 22 19 L 25 22 M 22 21 L 21 35 M 9 29 L 22 26","features":"字形编号 JGW-0710","sourceId":710},{"name":"虎","outline":"M 15 7 L 12 9 L 7 10 M 15 4 L 15 7 M 15 4 L 12 6 L 9 5 M 9 4 L 9 7 M 12 6 L 12 9 M 7 8 L 7 11 M 11 9 L 11 12 L 9 16 L 9 21 L 11 25 M 12 9 L 14 13 L 15 14 L 12 18 L 13 21 L 16 25 L 13 29 L 14 31 L 18 30 M 11 10 L 8 13 L 5 15 L 5 15 M 4 13 L 5 17 M 13 11 L 10 15 M 11 12 L 13 16 M 13 16 L 9 20 M 9 16 L 12 20 L 11 24 M 11 21 L 15 24 M 15 25 L 7 27 M 6 26 L 7 29 L 8 29","features":"字形编号 JGW-0368","sourceId":368},{"name":"龟","outline":"M 10 4 L 8 8 M 8 8 L 11 10 M 10 4 L 12 9 L 11 10 M 11 10 L 7 15 L 8 21 L 11 23 L 15 21 L 14 14 L 11 10 M 8 14 L 14 21 M 13 14 L 9 20 M 4 10 L 7 15 M 4 26 L 8 21 M 19 25 L 15 21 M 17 10 L 14 14 M 15 10 L 16 13 L 19 12 M 6 11 L 4 14 M 5 21 L 7 25 M 11 23 L 12 28","features":"字形编号 JGW-0962（源标签「龜」）","sourceId":962},{"name":"豕","outline":"M 14 4 L 9 9 L 6 16 L 6 28 M 5 8 L 15 8 M 4 10 L 8 10 M 4 13 L 7 13 M 4 15 L 7 15 M 10 9 L 17 17 M 17 15 L 17 19 M 10 10 L 8 22 M 7 23 L 14 28 M 14 25 L 14 28","features":"字形编号 JGW-0691","sourceId":691},{"name":"兔","outline":"M 11 4 L 19 9 M 7 7 L 11 13 L 19 10 M 10 9 L 13 5 M 12 13 L 8 18 L 7 23 L 8 30 L 14 32 L 22 27 M 17 11 L 14 15 L 13 20 L 17 29 M 18 10 L 21 16 L 20 19 L 18 18 L 14 14 M 5 16 L 7 17 M 4 30 L 7 29","features":"字形编号 JGW-0718","sourceId":718},{"name":"象","outline":"M 19 7 L 22 7 L 22 4 L 14 4 L 5 6 L 4 10 L 7 12 L 11 10 L 15 10 L 17 7 L 17 7 M 9 5 L 7 8 L 10 11 L 9 16 L 6 21 L 9 29 L 15 33 M 11 6 L 12 8 L 10 11 L 12 14 L 19 16 M 12 15 L 15 18 L 14 23 L 10 28 M 10 28 L 20 29 L 19 29 M 15 31 L 13 32 L 13 36","features":"字形编号 JGW-0701","sourceId":701},{"name":"龙","outline":"M 5 4 L 12 4 M 6 4 L 8 8 M 11 4 L 8 8 M 4 9 L 12 8 L 12 8 M 8 8 L 8 12 M 8 12 L 5 14 L 5 18 L 4 19 L 4 19 M 8 12 L 10 14 L 9 17 L 8 19 L 10 19 L 11 17 M 5 15 L 10 15 M 9 9 L 13 11 L 14 14 L 14 18 L 12 21 L 7 23 L 7 26 L 9 29 L 12 29 L 13 26 L 12 23","features":"字形编号 JGW-0843（源标签「龍」）","sourceId":843},{"name":"凤","outline":"M 7 9 L 12 9 L 11 12 L 7 14 L 5 18 L 7 23 L 5 27 M 8 9 L 10 14 L 16 16 M 8 15 L 13 20 M 11 16 L 8 18 M 5 18 L 4 23 M 5 17 L 10 20 M 10 20 L 10 25 L 8 27 L 10 28 L 12 26 L 10 25 M 9 6 L 10 9 M 8 4 L 9 6 L 11 4 L 11 4 M 7 4 L 11 4 M 14 19 L 12 22 L 14 26 L 17 21 L 14 19 M 8 7 L 11 7 M 9 27 L 9 31 M 11 28 L 11 32 M 12 26 L 14 29 L 13 32 M 15 24 L 17 27 L 17 30 M 16 22 L 19 25 L 19 29 M 14 19 L 19 20 M 15 8 L 14 13 M 14 9 L 18 9 M 14 12 L 18 12 M 18 5 L 19 16","features":"字形编号 JGW-0297（源标签「鳳」）","sourceId":297},{"name":"王","outline":"M 7 10 L 22 10 M 15 4 L 9 26 M 14 10 L 19 26 M 4 27 L 24 27","features":"字形编号 JGW-0031","sourceId":31},{"name":"贝","outline":"M 8 4 L 8 11 M 8 4 L 4 13 L 4 20 L 7 23 L 9 18 M 4 16 L 9 13 M 11 11 L 12 4 M 12 4 L 17 15 L 17 21 L 12 24 L 10 18 M 12 16 L 16 21","features":"字形编号 JGW-0481（源标签「貝」）","sourceId":481},{"name":"册","outline":"M 6 18 L 27 18 M 4 24 L 27 24 M 6 14 L 6 24 M 27 18 L 27 24 M 10 4 L 10 31 M 17 4 L 17 26 M 23 4 L 23 29 M 13 18 L 13 24 M 20 18 L 20 24","features":"字形编号 JGW-0142","sourceId":142},{"name":"弓","outline":"M 10 4 L 11 30 M 9 5 L 5 13 L 7 18 L 4 23 L 10 30 M 6 4 L 10 4","features":"字形编号 JGW-0934","sourceId":934},{"name":"矢","outline":"M 9 4 L 9 24 M 9 4 L 4 13 M 9 4 L 13 12 M 9 23 L 7 27 L 11 33 M 9 23 L 11 27 L 5 33","features":"字形编号 JGW-0402","sourceId":402},{"name":"刀","outline":"M 13 4 L 9 9 L 10 15 L 13 23 L 12 27 L 6 31 M 10 16 L 4 27","features":"字形编号 JGW-0320","sourceId":320},{"name":"元","outline":"M 7.0 4.0 L 16.0 4.0 M 4.0 8.0 L 21.0 8.0 M 12.0 8.0 L 14.0 19.0 L 10.0 23.0 L 10.0 34.0 M 13.0 11.0 L 5.0 20.0 M 13.0 17.0 L 13.0 17.0 L 13.0 17.0","features":"字形编号 JGW-0002","sourceId":2},{"name":"吏","outline":"M 6.6 4.0 L 9.3 10.2 L 11.1 4.9 M 4.9 11.1 L 13.7 11.1 M 4.0 5.8 L 4.9 15.5 L 8.4 16.4 L 12.8 15.5 L 14.6 6.6 M 9.3 10.2 L 7.5 28.7 M 11.9 18.1 L 13.7 23.4 L 7.5 30.5 M 9.3 19.9 L 13.7 27.8 L 13.7 34.0 M 10.2 19.0 L 10.2 19.0 L 10.2 19.0","features":"字形编号 JGW-0004","sourceId":4},{"name":"上","outline":"M 10.3 4.0 L 27.8 4.0 M 4.0 10.3 L 14.0 15.3 L 25.3 15.3 L 34.0 9.0 M 20.3 10.3 L 20.3 10.3 L 20.3 10.3","features":"字形编号 JGW-0005","sourceId":5},{"name":"帝","outline":"M 5.9 4.0 L 20.9 4.0 M 12.4 4.0 L 11.5 34.0 M 6.8 4.0 L 12.4 12.4 L 18.1 4.0 M 4.9 9.6 L 4.9 17.1 M 4.9 13.4 L 19.9 13.4 L 19.9 13.4 M 19.9 9.6 L 19.9 19.0 M 12.4 17.1 L 4.0 27.4 M 12.4 17.1 L 19.9 28.4 M 13.4 17.1 L 13.4 17.1 L 13.4 17.1","features":"字形编号 JGW-0006","sourceId":6},{"name":"旁","outline":"M 5.8 4.9 L 20.4 4.9 M 4.0 9.5 L 20.4 8.5 M 4.0 4.9 L 4.0 18.5 M 18.5 4.0 L 19.5 18.5 M 10.4 11.3 L 11.3 34.0 M 5.8 14.9 L 5.8 21.3 M 5.8 17.6 L 15.8 16.7 M 15.8 14.0 L 15.8 20.4 M 11.3 21.3 L 17.6 28.5 M 12.2 17.6 L 12.2 17.6 L 12.2 17.6","features":"字形编号 JGW-0007","sourceId":7},{"name":"下","outline":"M 4.0 9.2 L 14.4 4.0 L 24.9 4.0 L 34.0 9.2 M 9.2 14.4 L 26.2 14.4 M 21.0 10.5 L 21.0 10.5 L 21.0 10.5","features":"字形编号 JGW-0008","sourceId":8},{"name":"示","outline":"M 7.1 5.0 L 20.6 4.0 M 4.0 9.2 L 23.7 8.1 M 13.3 9.2 L 13.3 34.0 M 14.3 17.4 L 14.3 17.4 L 14.3 17.4","features":"字形编号 JGW-0009","sourceId":9},{"name":"祜","outline":"M 5.3 4.0 L 14.0 4.0 M 4.0 9.0 L 15.3 9.0 M 10.3 9.0 L 10.3 21.5 M 5.3 11.5 L 5.3 16.5 M 14.0 11.5 L 14.0 15.3 M 14.0 19.0 L 26.5 19.0 M 19.0 12.8 L 20.3 15.3 L 20.3 22.8 M 14.0 21.5 L 15.3 31.5 L 20.3 34.0 L 25.3 31.5 L 26.5 21.5 M 14.0 26.5 L 25.3 26.5 M 16.5 19.0 L 16.5 19.0 L 16.5 19.0","features":"字形编号 JGW-0010","sourceId":10},{"name":"禮","outline":"M 10.2 4.0 L 11.2 21.6 M 6.1 6.1 L 8.1 6.1 M 6.1 8.1 L 9.2 8.1 M 6.1 10.2 L 9.2 10.2 M 7.1 4.0 L 7.1 11.2 M 12.3 6.1 L 14.3 6.1 M 12.3 8.1 L 15.4 8.1 M 13.3 4.0 L 13.3 10.2 M 16.4 4.0 L 16.4 9.2 M 4.0 5.0 L 5.0 12.3 L 10.2 15.4 L 21.6 6.1 M 6.1 18.5 L 15.4 18.5 M 11.2 21.6 L 6.1 23.7 L 7.1 27.8 L 10.2 29.9 L 13.3 27.8 L 15.4 24.7 L 11.2 21.6 M 8.1 24.7 L 12.3 24.7 M 8.1 28.8 L 6.1 34.0 L 15.4 34.0 L 12.3 28.8 L 12.3 28.8 M 12.3 19.5 L 12.3 19.5 L 12.3 19.5","features":"字形编号 JGW-0011","sourceId":11},{"name":"禄","outline":"M 10.9 4.0 L 23.6 4.0 M 16.7 4.0 L 16.7 17.8 M 10.9 6.3 L 10.9 13.2 M 10.9 9.8 L 22.5 9.8 M 22.5 6.3 L 22.5 13.2 M 16.7 17.8 L 8.6 24.8 L 16.7 34.0 M 16.7 17.8 L 22.5 24.8 L 16.7 34.0 M 16.7 21.3 L 16.7 27.1 M 4.0 19.0 L 4.0 29.4 M 27.1 17.8 L 27.1 30.5 M 16.7 19.0 L 16.7 19.0 L 16.7 19.0","features":"字形编号 JGW-0012","sourceId":12},{"name":"祥","outline":"M 10.5 6.6 L 18.3 14.4 L 24.9 4.0 M 10.5 6.6 L 5.3 9.2 L 6.6 13.1 L 9.2 11.8 L 9.2 11.8 M 24.9 4.0 L 30.1 7.9 L 26.2 11.8 M 18.3 14.4 L 18.3 22.3 M 4.0 15.7 L 18.3 22.3 L 34.0 10.5 M 11.8 19.7 L 11.8 32.7 L 21.0 32.7 M 23.6 19.7 L 22.3 32.7 M 4.0 15.7 L 11.8 32.7 M 34.0 10.5 L 22.3 32.7 M 19.7 17.0 L 19.7 17.0 L 19.7 17.0","features":"字形编号 JGW-0013","sourceId":13},{"name":"祉","outline":"M 6.3 4.0 L 19.0 4.0 M 4.0 8.6 L 21.3 8.6 M 12.1 8.6 L 12.1 34.0 M 15.5 12.1 L 21.3 29.4 M 21.3 29.4 L 21.3 29.4 L 21.3 29.4 M 22.5 9.8 L 21.3 29.4 M 17.8 17.8 L 29.4 12.1 M 19.0 16.7 L 19.0 16.7 L 19.0 16.7","features":"字形编号 JGW-0014","sourceId":14},{"name":"福","outline":"M 4.9 7.8 L 8.7 7.8 M 4.0 9.6 L 8.7 9.6 M 6.8 9.6 L 6.8 21.8 M 8.7 4.9 L 14.3 6.8 L 19.9 6.8 L 22.8 4.0 M 8.7 11.5 L 15.3 10.6 L 19.9 10.6 L 26.5 11.5 M 14.3 6.8 L 15.3 16.2 M 19.9 6.8 L 19.9 16.2 M 11.5 18.1 L 14.3 26.5 L 16.2 28.4 M 11.5 18.1 L 22.8 17.1 L 20.9 25.6 L 16.2 28.4 M 12.4 20.9 L 21.8 19.9 M 13.4 23.7 L 20.9 23.7 M 17.1 18.1 L 16.2 27.4 M 9.6 23.7 L 10.6 28.4 L 13.4 30.3 M 13.4 24.6 L 9.6 34.0 M 23.7 23.7 L 24.6 27.4 L 21.8 30.3 M 20.9 24.6 L 23.7 34.0 M 16.2 18.1 L 16.2 18.1 L 16.2 18.1","features":"字形编号 JGW-0015","sourceId":15},{"name":"祐","outline":"M 7.5 6.3 L 17.8 6.3 M 7.5 10.9 L 17.8 10.9 M 12.1 10.9 L 12.1 34.0 M 19.0 4.0 L 24.8 14.4 L 17.8 23.6 M 17.8 13.2 L 23.6 31.7 M 4.0 7.5 L 4.0 14.4 M 6.3 20.2 L 8.6 27.1 M 15.5 21.3 L 15.5 25.9 M 17.8 7.5 L 19.0 9.8 M 15.5 19.0 L 15.5 19.0 L 15.5 19.0","features":"字形编号 JGW-0016","sourceId":16},{"name":"祭","outline":"M 10.6 4.9 L 4.0 13.4 L 8.7 17.1 L 8.7 17.1 M 15.3 8.7 L 8.7 17.1 M 6.8 9.6 L 12.4 12.4 M 16.2 4.9 L 21.8 13.4 L 14.3 20.9 M 15.3 10.6 L 19.9 30.3 L 20.9 34.0 M 12.4 4.0 L 12.4 7.8 M 4.9 21.8 L 4.9 26.5 M 9.6 19.0 L 9.6 22.8 M 13.4 23.7 L 13.4 28.4 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0","features":"字形编号 JGW-0017","sourceId":17},{"name":"祀","outline":"M 7.3 5.1 L 17.3 4.0 M 4.0 10.7 L 18.4 8.4 M 11.8 9.6 L 11.8 34.0 M 21.8 6.2 L 19.6 10.7 L 20.7 12.9 L 24.0 14.0 M 21.8 6.2 L 27.3 6.2 L 28.4 10.7 L 24.0 14.0 M 20.7 12.9 L 22.9 16.2 L 18.4 30.7 L 22.9 31.8 L 27.3 25.1 M 7.3 14.0 L 6.2 29.6 L 6.2 29.6 M 16.2 12.9 L 17.3 22.9 M 18.4 18.4 L 18.4 18.4 L 18.4 18.4","features":"字形编号 JGW-0018","sourceId":18},{"name":"祖","outline":"M 4.0 9.4 L 11.5 9.4 M 8.3 9.4 L 8.3 27.6 M 16.9 4.0 L 12.6 13.6 L 15.8 23.3 L 11.5 32.9 M 16.9 4.0 L 23.3 14.7 L 20.1 24.4 L 21.1 31.9 M 13.6 15.8 L 22.2 14.7 M 13.6 19.0 L 22.2 19.0 M 7.2 34.0 L 27.6 34.0 M 16.9 19.0 L 16.9 19.0 L 16.9 19.0","features":"字形编号 JGW-0019","sourceId":19},{"name":"祏","outline":"M 6.1 12.3 L 15.4 12.3 M 4.0 15.4 L 17.4 15.4 M 11.2 15.4 L 11.2 34.0 M 9.2 4.0 L 24.7 4.0 M 24.7 4.0 L 24.7 29.9 M 11.2 4.0 L 24.7 16.4 M 16.4 17.4 L 16.4 17.4 L 16.4 17.4","features":"字形编号 JGW-0020","sourceId":20},{"name":"祠","outline":"M 7.6 4.0 L 22.0 5.2 L 18.4 17.2 L 25.6 32.8 M 10.0 10.0 L 19.6 12.4 M 4.0 22.0 L 4.0 31.6 L 8.8 34.0 L 12.4 31.6 M 13.6 18.4 L 12.4 31.6 M 4.0 26.8 L 12.4 26.8 M 14.8 20.8 L 14.8 20.8 L 14.8 20.8","features":"字形编号 JGW-0021","sourceId":21},{"name":"禘","outline":"M 4.0 4.9 L 20.4 4.0 M 12.2 4.0 L 11.3 34.0 M 4.9 13.1 L 4.9 18.5 M 4.9 13.1 L 19.5 13.1 M 19.5 13.1 L 19.5 18.5 M 4.9 18.5 L 19.5 18.5 M 4.9 4.9 L 12.2 11.3 L 12.2 11.3 M 18.5 4.0 L 12.2 11.3 M 10.4 18.5 L 4.0 29.5 M 14.0 18.5 L 19.5 30.4 M 13.1 17.6 L 13.1 17.6 L 13.1 17.6","features":"字形编号 JGW-0022","sourceId":22},{"name":"祝","outline":"M 4.0 15.8 L 13.1 15.8 M 8.5 15.8 L 8.5 24.9 M 6.7 17.6 L 5.8 24.9 M 10.4 18.5 L 12.2 24.0 M 7.6 8.5 L 8.5 13.1 M 12.2 4.0 L 14.0 10.4 L 16.7 11.3 M 18.5 4.0 L 18.5 9.5 L 16.7 11.3 M 13.1 6.7 L 18.5 5.8 M 16.7 11.3 L 14.0 18.5 L 15.8 24.9 M 16.7 11.3 L 18.5 22.2 L 14.0 26.7 L 14.0 30.4 L 19.5 25.8 L 18.5 31.3 L 17.6 34.0 M 13.1 18.5 L 13.1 18.5 L 13.1 18.5","features":"字形编号 JGW-0023","sourceId":23},{"name":"祓","outline":"M 9.3 8.4 L 9.3 19.0 M 6.6 9.3 L 9.3 12.8 M 11.9 8.4 L 9.3 12.8 M 9.3 12.8 L 4.9 18.1 M 9.3 12.8 L 12.8 18.1 M 6.6 21.6 L 11.9 21.6 M 4.9 24.3 L 13.7 24.3 M 9.3 24.3 L 9.3 34.0 M 5.8 5.8 L 4.0 9.3 L 5.8 12.8 M 4.0 4.0 L 4.9 8.4 L 5.8 9.3 M 14.6 4.0 L 15.5 7.5 L 12.8 11.1 M 12.8 6.6 L 15.5 11.1 M 10.2 18.1 L 10.2 18.1 L 10.2 18.1","features":"字形编号 JGW-0024","sourceId":24},{"name":"祈","outline":"M 7.5 7.5 L 15.5 4.9 L 10.2 15.5 M 9.3 4.0 L 11.1 6.6 L 10.2 10.2 M 5.8 11.1 L 4.0 13.7 L 6.6 14.6 M 5.8 11.1 L 8.4 12.8 L 6.6 14.6 M 17.2 8.4 L 13.7 12.8 L 14.6 15.5 M 17.2 8.4 L 18.1 12.8 L 14.6 15.5 M 6.6 14.6 L 11.9 18.1 L 14.6 15.5 M 5.8 18.1 L 18.1 18.1 M 11.9 18.1 L 11.9 34.0 M 5.8 18.1 L 6.6 22.5 L 6.6 22.5 M 5.8 22.5 L 17.2 22.5 M 18.1 18.1 L 17.2 22.5 M 12.8 18.1 L 12.8 18.1 L 12.8 18.1","features":"字形编号 JGW-0025","sourceId":25},{"name":"禦","outline":"M 5.8 4.0 L 12.2 4.0 M 4.0 6.7 L 13.1 6.7 M 8.5 6.7 L 8.5 16.7 M 4.9 10.4 L 4.9 14.9 M 11.3 9.5 L 11.3 13.1 M 12.2 12.2 L 14.9 12.2 M 11.3 15.8 L 15.8 15.8 M 13.1 7.6 L 13.1 16.7 M 15.8 4.0 L 20.4 19.5 L 14.9 24.0 M 14.9 24.0 L 15.8 27.6 L 20.4 24.0 L 19.5 29.5 L 14.9 34.0 M 17.6 12.2 L 16.7 16.7 L 16.7 21.3 M 14.0 17.6 L 14.0 17.6 L 14.0 17.6","features":"字形编号 JGW-0026","sourceId":26},{"name":"禍","outline":"M 6.0 6.0 L 9.0 12.0 L 4.0 33.0 M 18.0 4.0 L 15.0 12.0 L 20.0 34.0 M 9.0 12.0 L 15.0 12.0 M 9.0 15.0 L 16.0 17.0 M 12.0 18.0 L 12.0 30.0 M 7.0 20.0 L 12.0 24.0 M 4.0 33.0 L 20.0 34.0 M 13.0 19.0 L 13.0 19.0 L 13.0 19.0","features":"字形编号 JGW-0027","sourceId":27},{"name":"祟","outline":"M 13.7 4.0 L 4.9 13.7 M 8.4 4.0 L 12.8 10.2 L 11.1 34.0 M 12.8 10.2 L 19.0 16.4 M 12.8 15.5 L 19.0 20.8 M 11.9 23.4 L 18.1 29.6 M 11.9 23.4 L 4.9 29.6 M 12.8 15.5 L 4.0 22.5 M 11.9 18.1 L 11.9 18.1 L 11.9 18.1","features":"字形编号 JGW-0028","sourceId":28},{"name":"禫","outline":"M 6.1 4.0 L 14.7 4.0 M 4.0 8.3 L 15.8 8.3 M 10.4 8.3 L 9.4 22.2 M 17.9 8.3 L 19.0 14.7 M 12.6 10.4 L 16.9 14.7 L 22.2 14.7 M 22.2 14.7 L 25.4 9.4 M 11.5 20.1 L 25.4 20.1 M 16.9 14.7 L 15.8 20.1 M 22.2 14.7 L 22.2 20.1 M 11.5 20.1 L 19.0 34.0 M 25.4 20.1 L 19.0 34.0 M 22.2 20.1 L 15.8 27.6 M 15.8 19.0 L 21.1 28.6 M 16.9 17.9 L 16.9 17.9 L 16.9 17.9","features":"字形编号 JGW-0029","sourceId":29},{"name":"三","outline":"M 5.5 4.0 L 34.0 4.0 M 5.5 14.5 L 34.0 14.5 M 4.0 26.5 L 34.0 26.5 M 22.0 20.5 L 22.0 20.5 L 22.0 20.5","features":"字形编号 JGW-0030","sourceId":30},{"name":"玉","outline":"M 10.4 4.0 L 10.4 34.0 M 5.8 5.8 L 10.4 9.5 L 16.7 4.9 M 6.7 13.1 L 14.9 13.1 M 4.9 17.6 L 14.9 17.6 M 5.8 24.9 L 14.9 24.9 M 4.0 29.5 L 15.8 29.5 M 11.3 18.5 L 11.3 18.5 L 11.3 18.5","features":"字形编号 JGW-0032","sourceId":32},{"name":"玨","outline":"M 4.9 4.0 L 8.7 10.6 L 11.5 4.0 M 8.7 10.6 L 8.7 29.3 M 4.9 12.4 L 11.5 12.4 M 4.0 18.1 L 11.5 18.1 M 4.0 23.7 L 10.6 23.7 M 13.4 4.0 L 16.2 8.7 M 19.0 4.0 L 16.2 8.7 M 16.2 8.7 L 16.2 34.0 M 12.4 12.4 L 20.9 12.4 M 13.4 18.1 L 20.9 18.1 M 11.5 24.6 L 20.9 24.6 M 13.4 18.1 L 13.4 18.1 L 13.4 18.1","features":"字形编号 JGW-0033","sourceId":33},{"name":"氣","outline":"M 5.3 4.0 L 32.7 4.0 M 9.2 13.1 L 27.5 13.1 M 4.0 24.9 L 34.0 24.9 M 19.7 17.0 L 19.7 17.0 L 19.7 17.0","features":"字形编号 JGW-0034","sourceId":34},{"name":"中","outline":"M 14.9 4.0 L 14.9 34.0 M 11.3 14.9 L 11.3 20.4 M 11.3 14.9 L 20.4 14.9 M 20.4 14.9 L 20.4 20.4 M 11.3 20.4 L 20.4 20.4 M 5.8 6.7 L 9.5 6.7 L 14.9 5.8 M 5.8 11.3 L 8.5 11.3 L 11.3 9.5 L 14.9 9.5 M 4.9 24.9 L 8.5 24.9 L 10.4 23.1 L 14.9 23.1 M 4.0 28.5 L 7.6 28.5 L 11.3 26.7 L 14.0 27.6 M 14.9 18.5 L 14.9 18.5 L 14.9 18.5","features":"字形编号 JGW-0035","sourceId":35},{"name":"屮","outline":"M 11.3 4.0 L 11.3 34.0 M 4.0 14.0 L 11.3 21.3 M 19.5 14.0 L 11.3 21.3 M 12.2 17.6 L 12.2 17.6 L 12.2 17.6","features":"字形编号 JGW-0036","sourceId":36},{"name":"屯","outline":"M 14.9 4.0 L 14.9 10.4 M 14.9 10.4 L 11.3 14.0 L 14.0 19.5 M 14.9 10.4 L 17.6 14.9 L 14.0 19.5 M 14.0 19.5 L 13.1 28.5 L 4.0 34.0 M 8.5 24.0 L 15.8 32.2 M 14.0 18.5 L 14.0 18.5 L 14.0 18.5","features":"字形编号 JGW-0037","sourceId":37},{"name":"每","outline":"M 10.4 4.0 L 11.3 24.0 L 11.3 24.0 L 6.7 27.6 L 7.6 29.5 M 7.6 29.5 L 13.1 26.7 L 11.3 31.3 L 7.6 34.0 M 5.8 8.5 L 14.0 5.8 M 5.8 14.0 L 15.8 9.5 L 17.6 15.8 M 5.8 14.0 L 6.7 22.2 M 4.0 23.1 L 4.9 19.5 L 17.6 15.8 M 8.5 14.9 L 8.5 16.7 M 13.1 12.2 L 14.0 14.9 M 11.3 18.5 L 11.3 18.5 L 11.3 18.5","features":"字形编号 JGW-0038","sourceId":38},{"name":"萑","outline":"M 17.9 6.1 L 11.5 13.6 M 15.8 8.3 L 19.0 12.6 L 11.5 20.1 L 12.6 26.5 L 21.1 31.9 M 13.6 11.5 L 22.2 20.1 M 12.6 19.0 L 20.1 25.4 M 15.8 28.6 L 13.6 34.0 M 7.2 7.2 L 7.2 24.4 M 4.0 10.4 L 7.2 13.6 M 11.5 9.4 L 7.2 13.6 M 7.2 17.9 L 4.0 22.2 M 7.2 17.9 L 10.4 21.1 M 24.4 4.0 L 24.4 26.5 M 19.0 5.1 L 24.4 9.4 L 24.4 9.4 M 29.7 4.0 L 24.4 9.4 M 24.4 9.4 L 21.1 15.8 M 24.4 9.4 L 27.6 15.8 M 17.9 17.9 L 17.9 17.9 L 17.9 17.9","features":"字形编号 JGW-0039","sourceId":39},{"name":"萌","outline":"M 8.7 4.0 L 7.8 16.2 M 4.9 7.8 L 7.8 11.5 M 11.5 5.9 L 7.8 11.5 M 4.0 17.1 L 10.6 17.1 L 10.6 19.9 L 8.7 22.8 M 4.0 17.1 L 4.0 21.8 L 8.7 22.8 M 7.8 22.8 L 6.8 32.1 M 4.0 24.6 L 6.8 27.4 M 10.6 23.7 L 6.8 27.4 M 11.5 10.6 L 14.3 20.9 L 11.5 28.4 M 16.2 6.8 L 16.2 18.1 M 13.4 9.6 L 16.2 13.4 M 19.0 9.6 L 16.2 13.4 M 16.2 23.7 L 16.2 34.0 M 13.4 26.5 L 16.2 29.3 M 19.9 23.7 L 16.2 29.3 M 12.4 19.0 L 12.4 19.0 L 12.4 19.0","features":"字形编号 JGW-0040","sourceId":40},{"name":"兹","outline":"M 7.1 4.0 L 7.1 10.2 M 7.1 10.2 L 4.0 14.3 L 11.2 24.7 L 8.1 28.8 M 7.1 10.2 L 10.2 14.3 L 4.0 24.7 L 8.1 28.8 M 18.5 4.0 L 13.3 14.3 L 19.5 24.7 L 17.4 30.9 M 18.5 4.0 L 20.6 13.3 L 13.3 24.7 L 19.5 34.0 M 13.3 18.5 L 13.3 18.5 L 13.3 18.5","features":"字形编号 JGW-0041","sourceId":41},{"name":"蔡","outline":"M 12.7 4.0 L 12.7 21.4 L 6.9 34.0 M 12.7 7.9 L 5.9 15.6 M 12.7 7.9 L 21.4 13.7 M 12.7 21.4 L 19.5 25.3 M 12.7 21.4 L 5.9 25.3 M 12.7 21.4 L 13.7 27.2 M 9.8 27.2 L 4.0 30.1 M 9.8 27.2 L 11.7 32.1 M 12.7 17.5 L 12.7 17.5 L 12.7 17.5","features":"字形编号 JGW-0042","sourceId":42},{"name":"茀","outline":"M 8.7 4.9 L 8.7 31.2 M 5.9 6.8 L 8.7 11.5 M 13.4 5.9 L 8.7 11.5 M 8.7 21.8 L 4.9 26.5 M 8.7 21.8 L 11.5 24.6 M 15.3 4.0 L 15.3 34.0 M 12.4 8.7 L 15.3 11.5 M 15.3 11.5 L 19.0 5.9 M 15.3 26.5 L 11.5 32.1 M 15.3 26.5 L 19.9 32.1 M 23.7 4.0 L 19.0 7.8 L 22.8 12.4 M 23.7 4.0 L 22.8 12.4 M 19.9 9.6 L 6.8 15.3 M 6.8 15.3 L 20.9 20.9 L 4.0 30.3 M 13.4 18.1 L 13.4 18.1 L 13.4 18.1","features":"字形编号 JGW-0043","sourceId":43},{"name":"若","outline":"M 11.9 4.0 L 10.2 10.2 L 11.9 13.7 L 7.5 25.2 L 12.8 26.9 L 11.1 29.6 L 4.9 26.9 L 7.5 34.0 M 8.4 4.0 L 7.5 11.1 L 11.1 16.4 M 12.8 6.6 L 14.6 13.7 L 11.1 16.4 M 7.5 9.3 L 4.9 15.5 L 8.4 20.8 M 4.0 5.8 L 7.5 17.2 M 15.5 8.4 L 17.2 14.6 L 12.8 19.0 M 15.5 13.7 L 16.4 19.9 L 9.3 23.4 M 11.1 18.1 L 11.1 18.1 L 11.1 18.1","features":"字形编号 JGW-0044","sourceId":44},{"name":"苴","outline":"M 12.6 6.1 L 12.6 9.4 L 21.1 14.7 M 11.5 12.6 L 11.5 14.7 L 21.1 14.7 M 19.0 6.1 L 13.6 14.7 M 8.3 9.4 L 6.1 13.6 L 9.4 16.9 M 10.4 11.5 L 5.1 21.1 M 15.8 14.7 L 11.5 31.9 M 15.8 14.7 L 19.0 31.9 M 13.6 22.2 L 16.9 22.2 M 12.6 26.5 L 17.9 26.5 M 8.3 31.9 L 22.2 31.9 M 9.4 4.0 L 9.4 9.4 M 7.2 5.1 L 9.4 7.2 M 12.6 4.0 L 9.4 7.2 M 6.1 21.1 L 6.1 34.0 M 4.0 23.3 L 6.1 26.5 M 10.4 22.2 L 6.1 26.5 M 22.2 4.0 L 22.2 16.9 M 19.0 9.4 L 22.2 12.6 M 26.5 7.2 L 22.2 12.6 M 23.3 22.2 L 23.3 34.0 M 20.1 26.5 L 23.3 29.7 M 27.6 23.3 L 23.3 29.7 M 15.8 20.1 L 15.8 20.1 L 15.8 20.1","features":"字形编号 JGW-0045","sourceId":45},{"name":"芻","outline":"M 10.6 4.9 L 16.2 12.4 L 15.3 20.9 L 7.8 28.4 M 8.7 13.4 L 15.3 21.8 L 17.1 34.0 M 7.8 4.0 L 7.8 11.5 M 4.9 6.8 L 7.8 11.5 M 11.5 6.8 L 7.8 11.5 M 6.8 15.3 L 7.8 25.6 M 4.0 18.1 L 7.8 21.8 M 9.6 17.1 L 7.8 21.8 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0","features":"字形编号 JGW-0046","sourceId":46},{"name":"薶","outline":"M 14.0 6.2 L 14.0 29.6 M 8.4 4.0 L 8.4 14.0 L 14.0 17.3 M 18.4 4.0 L 18.4 12.9 L 14.0 17.3 M 7.3 19.6 L 14.0 26.2 M 19.6 19.6 L 14.0 26.2 M 4.0 19.6 L 5.1 30.7 L 15.1 34.0 M 21.8 17.3 L 21.8 29.6 L 15.1 34.0 M 6.2 12.9 L 6.2 17.3 M 9.6 24.0 L 9.6 29.6 M 19.6 16.2 L 19.6 18.4 M 24.0 17.3 L 25.1 18.4 M 17.3 24.0 L 18.4 29.6 M 15.1 19.6 L 15.1 19.6 L 15.1 19.6","features":"字形编号 JGW-0047","sourceId":47},{"name":"折","outline":"M 10.6 4.0 L 10.6 15.3 M 7.8 5.9 L 10.6 10.6 L 10.6 10.6 M 15.3 4.9 L 10.6 10.6 M 12.4 16.2 L 4.0 21.8 L 5.9 27.4 L 4.9 34.0 M 4.9 18.1 L 9.6 18.1 M 9.6 18.1 L 7.8 23.7 M 10.6 21.8 L 10.6 33.1 M 10.6 26.5 L 6.8 30.3 M 10.6 26.5 L 16.2 30.3 M 10.6 19.0 L 10.6 19.0 L 10.6 19.0","features":"字形编号 JGW-0048","sourceId":48},{"name":"艿","outline":"M 12.4 4.9 L 9.6 14.3 M 11.5 8.7 L 15.3 13.4 L 13.4 19.0 L 13.4 34.0 M 5.9 9.6 L 5.9 18.1 M 4.0 12.4 L 5.9 15.3 L 5.9 15.3 M 8.7 11.5 L 5.9 15.3 M 7.8 21.8 L 7.8 32.1 M 4.9 24.6 L 7.8 27.4 M 10.6 23.7 L 7.8 27.4 M 19.0 4.0 L 19.0 14.3 M 15.3 6.8 L 19.0 10.6 M 22.8 5.9 L 19.0 10.6 M 18.1 20.9 L 18.1 33.1 M 15.3 23.7 L 18.1 27.4 M 22.8 22.8 L 18.1 27.4 M 14.3 19.0 L 14.3 19.0 L 14.3 19.0","features":"字形编号 JGW-0049","sourceId":49},{"name":"蒿","outline":"M 14.6 5.0 L 14.6 8.8 L 8.8 12.7 M 14.6 8.8 L 20.5 10.8 M 11.7 10.8 L 9.8 21.4 M 16.6 9.8 L 19.5 19.5 M 11.7 13.7 L 16.6 12.7 M 10.8 17.5 L 18.5 16.6 M 5.9 21.4 L 22.4 19.5 M 9.8 21.4 L 4.0 32.1 M 19.5 19.5 L 26.3 28.2 M 11.7 23.4 L 12.7 28.2 L 17.5 28.2 M 17.5 22.4 L 17.5 28.2 M 12.7 25.3 L 17.5 24.3 M 4.0 6.9 L 9.8 6.9 M 7.9 4.0 L 7.9 11.7 M 17.5 6.9 L 23.4 5.9 M 20.5 4.0 L 20.5 9.8 M 17.5 30.1 L 23.4 29.2 M 20.5 26.3 L 20.5 34.0 M 8.8 26.3 L 8.8 32.1 M 6.9 29.2 L 10.8 29.2 M 15.6 19.5 L 15.6 19.5 L 15.6 19.5","features":"字形编号 JGW-0050","sourceId":50},{"name":"春","outline":"M 7.5 5.8 L 7.5 17.2 M 4.0 7.5 L 7.5 11.1 L 7.5 11.1 M 11.9 6.6 L 7.5 11.1 M 7.5 11.1 L 4.0 15.5 M 7.5 11.1 L 10.2 13.7 M 4.0 19.0 L 4.0 23.4 M 4.0 19.0 L 11.1 19.0 L 11.1 23.4 M 4.0 23.4 L 11.1 23.4 M 4.0 21.6 L 8.4 21.6 M 13.7 9.3 L 11.1 13.7 M 11.1 13.7 L 13.7 17.2 M 11.1 23.4 L 13.7 29.6 M 19.0 5.8 L 19.0 19.0 M 16.4 9.3 L 19.0 11.9 M 22.5 7.5 L 19.0 11.9 M 19.0 13.7 L 16.4 17.2 M 19.0 13.7 L 22.5 17.2 M 17.2 20.8 L 17.2 34.0 M 14.6 24.3 L 17.2 26.1 M 20.8 20.8 L 17.2 25.2 M 17.2 27.8 L 14.6 30.5 M 18.1 27.8 L 21.6 30.5 M 14.6 4.0 L 14.6 14.6 L 13.7 19.0 L 11.9 26.9 L 8.4 31.4 M 13.7 19.0 L 13.7 19.0 L 13.7 19.0","features":"字形编号 JGW-0051","sourceId":51},{"name":"蓐","outline":"M 11.1 4.9 L 11.1 11.1 M 9.3 6.6 L 11.1 9.3 M 13.7 6.6 L 11.1 9.3 M 16.4 4.0 L 16.4 10.2 M 14.6 6.6 L 16.4 8.4 M 19.0 6.6 L 16.4 8.4 M 5.8 11.9 L 22.5 11.1 M 6.6 16.4 L 17.2 13.7 M 6.6 16.4 L 7.5 25.2 L 4.0 29.6 M 7.5 20.8 L 11.9 22.5 L 19.0 19.0 M 7.5 18.1 L 11.9 19.9 L 19.0 19.0 M 11.9 15.5 L 11.9 22.5 M 9.3 16.4 L 11.9 18.1 M 16.4 17.2 L 18.1 23.4 L 11.1 29.6 M 13.7 24.3 L 16.4 26.9 L 17.2 31.4 L 19.9 34.0 M 13.7 19.0 L 13.7 19.0 L 13.7 19.0","features":"字形编号 JGW-0052","sourceId":52},{"name":"莫","outline":"M 4.0 4.9 L 7.8 8.7 M 12.4 4.0 L 7.8 8.7 M 16.2 6.8 L 16.2 15.3 M 13.4 9.6 L 16.2 12.4 M 19.9 9.6 L 16.2 12.4 M 7.8 4.0 L 7.8 13.4 M 8.7 19.9 L 19.0 19.9 L 19.0 23.7 M 8.7 19.9 L 8.7 24.6 L 19.0 23.7 M 9.6 21.8 L 14.3 21.8 M 6.8 26.5 L 6.8 34.0 M 4.0 27.4 L 6.8 30.3 L 6.8 30.3 M 10.6 27.4 L 6.8 30.3 M 16.2 26.5 L 17.1 34.0 M 12.4 28.4 L 16.2 30.3 M 20.9 25.6 L 16.2 30.3 M 13.4 19.0 L 13.4 19.0 L 13.4 19.0","features":"字形编号 JGW-0053","sourceId":53}]</script>
   <script type="text/plain" id="three-engine">
 /*
 The MIT License
@@ -1183,8 +642,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const questions = JSON.parse(document.getElementById(bankId).textContent);
     document.getElementById("deck-" + deck).setAttribute("aria-current", "page");
     if (deck === "oracle") {
-      document.title = "划痕全息 · 甲骨文 100 题";
-      document.querySelectorAll(".overview-count").forEach(el => el.textContent = "100 " + (el.parentElement.querySelector("h2").id === "scratch-heading" ? "处" : "张"));
+      document.title = "划痕全息 · 甲骨文 50 题";
       document.getElementById("glyph-credit").hidden = false;
     }
     const outline = document.getElementById("question-outline");
@@ -1942,7 +1400,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       loadQuestion(0);
     }
 
-
     function startWall() {
       const canvas=document.getElementById("wall-canvas"),ctx=canvas.getContext("2d");
       const yaw=document.getElementById("wall-yaw"),pitch=document.getElementById("wall-pitch");
@@ -1951,28 +1408,33 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const dialog=document.getElementById("wall-dialog"),detail=document.getElementById("wall-detail");
       const preview=document.getElementById("wall-selected-preview"),previewLabel=document.getElementById("wall-selected-label");
       const detailStage=document.getElementById("wall-detail-stage"),detailStatus=document.getElementById("wall-detail-status");
-      const optics=document.getElementById("wall-optics"),opticsCanvas=document.getElementById("wall-optical-scene");
+      const regionSelect=document.getElementById("wall-region");
+      const opticsCanvas=document.getElementById("wall-optical-scene");
       const field={x:60,y:60,w:1880,h:1380};
       const source=document.createElement("canvas");source.width=boardWidth;source.height=boardHeight;
       const wallStartPose={yaw:-33,pitch:30};
       let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
-      let selectedIndex=0,detailOpen=false,opticOpen=false,showAnswer=false;
+      let selectedIndex=0;
 
       // A fixed light and fixed eye define the reflection half-vector. Each region is
       // engraved for a different board orientation, so only a small angular cohort
       // forms a legible glyph at any one pose.
       function makeTiles(count){
-        let layout;
-        for(let cols=5;cols<=12;cols++){
-          const rows=Math.ceil(count/cols),unused=cols*rows-count;
-          const aspect=(field.w/cols)/(field.h/rows);
-          const score=Math.abs(Math.log(aspect/1.17))*3+unused/count*4;
-          if(!layout||score<layout.score)layout={cols,rows,score};
+        const rows = Math.round(Math.sqrt(count * field.h * boardWidth / (field.w * boardHeight)));
+        const cellH = field.h / rows;
+        const ranks = Array.from({length:count}, (_,i)=>i).sort((i,j)=>(i*37)%101-(j*37)%101);
+        const positions = [];
+        for (let row=0; row<rows; row++) {
+          const columns = Math.floor(count/rows) + Number(row<count%rows);
+          const cellW = field.w / columns;
+          for (let col=0; col<columns; col++) {
+            positions.push({x:field.x+col*cellW,y:field.y+row*cellH,w:cellW,h:cellH});
+          }
         }
-        const {cols,rows}=layout,cellW=field.w/cols,cellH=field.h/rows;
-        tiles=questions.slice(0,count).map((q,i)=>{
+        const glyphs = JSON.parse(document.getElementById("wall-oracle-bank").textContent);
+        tiles=glyphs.slice(0,count).map((q,i)=>{
           const scratches=preparePattern(q).scratches;
-          const shuffled=((i*37)%count+.5)/count;
+          const shuffled=(ranks.indexOf(i)+.5)/count;
           const targetYaw=-31+shuffled*72;
           const targetPose={yaw:targetYaw,pitch:7};
           const preferred=reflectionAngle(targetPose);
@@ -2002,50 +1464,67 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             b.stroke();
           }
           for(const scratch of scratches){
-            b.beginPath();b.arc(scratch.x,scratch.y,radius,scratch.start,scratch.end);
-            b.lineWidth=.35+.14*scratch.variation;
-            b.strokeStyle="rgba(172,193,201,.025)";b.stroke();
+            b.beginPath();
+            b.arc(scratch.x,scratch.y,radius,preferred-.56-scratch.variation*.2,preferred+.64);
+            b.lineWidth=.45;
+            b.strokeStyle="rgba(172,193,201,.042)";
+            b.stroke();
           }
-          const row=Math.floor(i/cols),inRow=Math.min(cols,count-row*cols);
-          const rowLeft=field.x+(field.w-inRow*cellW)/2;
-          return {i,q,scratches,base,targetPose,x:rowLeft+(i%cols)*cellW,y:field.y+row*cellH,w:cellW,h:cellH};
+          return {i,scratches,base,targetPose,...positions[i]};
         });
         countValue.value=String(count);
         if(selectedIndex>=count)selectedIndex=count-1;
-        selected=tiles[selectedIndex];
-        showAnswer=false;
-        schedule();
+        regionSelect.replaceChildren(...tiles.map(t=>new Option(String(t.i+1).padStart(3,"0"),String(t.i))));
+        selectRegion(selectedIndex);
       }
-      function drawTile(target,base,scratches,p){
-        const c=target.getContext("2d");
-        c.clearRect(0,0,target.width,target.height);
-        return paintReflection(target,base,scratches,p);
+      function drawTile(target,tile,angle){
+        const surface=target.getContext("2d");
+        surface.setTransform(1,0,0,1,0,0);
+        surface.clearRect(0,0,target.width,target.height);
+        surface.drawImage(tile.base,0,0,target.width,target.height);
+        surface.setTransform(target.width/boardWidth,0,0,target.height/boardHeight,0,0);
+        let visible=0;
+        for(const scratch of tile.scratches){
+          const margin=Math.min(angle-scratch.start,scratch.end-angle);
+          if(margin<=0)continue;
+          const strength=Math.min(1,margin/.035);
+          const x=scratch.x+radius*Math.cos(angle),y=scratch.y+radius*Math.sin(angle);
+          for(const [size,color,opacity] of [[3.4,"116,222,242",.28],[2.05,"232,251,255",.96]]){
+            surface.fillStyle="rgba("+color+","+opacity*strength+")";
+            surface.beginPath();
+            surface.ellipse(x,y,size,size*.76,angle+Math.PI/2,0,Math.PI*2);
+            surface.fill();
+          }
+          if(strength>.5)visible++;
+        }
+        return visible;
       }
       function draw(){
         pending=0;
         const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
         g.addColorStop(0,"#263947");g.addColorStop(.5,"#0d1b25");g.addColorStop(1,"#162a35");
         ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+        const angle=reflectionAngle(pose);
         let visible=0;
         for(const t of tiles){
-          const glints=drawTile(source,t.base,t.scratches,pose);
+          const glints=drawTile(source,t,angle);
           if(glints>t.scratches.length*.6)visible++;
-          ctx.drawImage(source,t.x,t.y,t.w-4,t.h-4);
-          ctx.fillStyle="rgba(219,237,243,.67)";ctx.font="17px monospace";
+          const scale=Math.min(t.w/boardWidth,t.h/boardHeight);
+          const w=scale*boardWidth,h=scale*boardHeight;
+          ctx.drawImage(source,t.x+(t.w-w)/2,t.y+(t.h-h)/2,w,h);
+          ctx.font="17px monospace";
+          ctx.fillStyle=t===selected?"#d8f3e6":"rgba(219,237,243,.67)";
           ctx.fillText(String(t.i+1).padStart(3,"0"),t.x+8,t.y+23);
         }
-        const selectedGlints=drawTile(source,selected.base,selected.scratches,pose);
-        const pc=preview.getContext("2d");pc.clearRect(0,0,preview.width,preview.height);
-        pc.fillStyle="#101e28";pc.fillRect(0,0,preview.width,preview.height);
-        pc.drawImage(source,0,0,preview.width,preview.height);
-        const selectedClear=selectedGlints>selected.scratches.length*.6;
-        previewLabel.textContent="已选 "+String(selectedIndex+1).padStart(3,"0")+" 号区域 · "+(selectedClear?"高光已组成字形"+(showAnswer?"："+selected.q.name:""):"当前角度只见划痕")+
-          "。放大图与整板使用同一固定灯光和板面角度。";
+        const selectedGlints=drawTile(preview,selected,angle);
+        previewLabel.textContent=selectedGlints>selected.scratches.length*.6?"所选区域已显影":"所选区域当前仅见划痕";
         ctx.strokeStyle="#a3cad0";ctx.lineWidth=5;ctx.strokeRect(6,6,canvas.width-12,canvas.height-12);
         status.textContent=visible===0?"当前角度仅见划痕 · 光源固定":visible+" / "+tiles.length+" 处形成较完整高光 · 光源固定";
         canvas.style.transform="rotateX("+pose.pitch*.16+"deg) rotateY("+pose.yaw*.16+"deg)";
-        if(detailOpen)drawDetail();
-        if(opticOpen)updateOptics(true);
+        if(dialog.open){
+          drawDetail();
+          updateOptics(true);
+        }
       }
       function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
       function setPose(p){pose=clampPose(p);yaw.value=Math.round(pose.yaw);pitch.value=Math.round(pose.pitch);
@@ -2060,54 +1539,69 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       }
       async function updateOptics(textureChanged=false){
         if(textureChanged)textureDirty=true;
-        if(!opticOpen)return;
+        if(!dialog.open)return;
         if(!studioLoad){
           const engine=document.getElementById("three-engine").textContent;
           const sourceUrl=URL.createObjectURL(new Blob([engine],{type:"text/javascript"}));
           studioLoad=import(sourceUrl).then(THREE=>{
             studio=createOpticalStudio(THREE,opticsCanvas,canvas,{...rig,boardWidth:rig.boardHeight*4/3});
-            document.getElementById("wall-optical-status").textContent="整块大板 · 固定灯光与观察机位 · 板面随拖动旋转";
+            document.getElementById("wall-optical-status").hidden=true;
             updateOptics(true);
           }).catch(e=>{document.getElementById("wall-optical-status").textContent="当前浏览器无法开启三维光路";console.warn(e)})
           .finally(()=>URL.revokeObjectURL(sourceUrl));
         }
-        if(studio){studio.render(pose,{azimuth:+document.getElementById("wall-scene-azimuth").value,elevation:+document.getElementById("wall-scene-elevation").value},textureDirty);textureDirty=false}
+        const azimuth=document.getElementById("wall-scene-azimuth").value;
+        const elevation=document.getElementById("wall-scene-elevation").value;
+        document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
+        document.getElementById("wall-scene-elevation-value").value=elevation+"°";
+        if(studio){
+          studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
+          textureDirty=false;
+        }
       }
-      function showOptics(){opticOpen=!opticOpen;optics.hidden=!opticOpen;
-        if(opticOpen){document.getElementById("wall-dialog-title").textContent="百字大板 · 整板光路";if(!dialog.open)dialog.showModal();detailOpen=true;drawDetail();updateOptics(true)}
+      function selectRegion(index){
+        selectedIndex=index;
+        selected=tiles[index];
+        regionSelect.value=String(index);
+        schedule();
       }
-      function openRegion(index){selectedIndex=index;selected=tiles[index];detailOpen=true;showAnswer=false;
-        document.getElementById("wall-dialog-title").textContent="百字大板 · 已选 "+String(index+1).padStart(3,"0")+" 号区域";
-        if(!dialog.open)dialog.showModal();schedule();drawDetail();updateOptics(true)}
+      regionSelect.addEventListener("change",()=>selectRegion(Number(regionSelect.value)));
       stage.addEventListener("click",event=>{
         if(event.detail===0)return;
-        const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*canvas.width,y=(event.clientY-r.top)/r.height*canvas.height;
-        const t=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
-        if(t)openRegion(t.i);
+        const bounds=canvas.getBoundingClientRect();
+        const x=(event.clientX-bounds.left)/bounds.width*canvas.width;
+        const y=(event.clientY-bounds.top)/bounds.height*canvas.height;
+        const tile=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
+        if(tile)selectRegion(tile.i);
       });
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
       yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
-      pitch.addEventListener("input",()=>setPose({yaw:pose.y,pitch:+pitch.value}));
+      pitch.addEventListener("input",()=>setPose({yaw:pose.yaw,pitch:+pitch.value}));
       countInput.addEventListener("input",()=>{countValue.value=countInput.value});
       countInput.addEventListener("change",()=>{makeTiles(+countInput.value);setPose(wallStartPose)});
-      document.getElementById("wall-optics-toggle").onclick=showOptics;
-      document.getElementById("wall-detail-optics").onclick=showOptics;
-      document.getElementById("wall-reveal").onclick=()=>{showAnswer=true;setPose((selected||tiles[0]).targetPose)};
-      document.getElementById("wall-detail-reveal").onclick=()=>{showAnswer=true;setPose(selected.targetPose)};
-      document.getElementById("wall-reset").onclick=()=>{showAnswer=false;setPose(wallStartPose)};
-      document.getElementById("wall-detail-reset").onclick=()=>{showAnswer=false;setPose(wallStartPose)};
+      document.getElementById("wall-optics-toggle").onclick=()=>{
+        dialog.showModal();
+        drawDetail();
+        updateOptics(true);
+      };
+      const reveal=()=>setPose(selected.targetPose);
+      const reset=()=>setPose(wallStartPose);
+      document.getElementById("wall-reveal").onclick=reveal;
+      document.getElementById("wall-detail-reveal").onclick=reveal;
+      document.getElementById("wall-reset").onclick=reset;
+      document.getElementById("wall-detail-reset").onclick=reset;
       document.getElementById("wall-dialog-close").onclick=()=>dialog.close();
       document.getElementById("wall-scene-azimuth").addEventListener("input",()=>updateOptics());
       document.getElementById("wall-scene-elevation").addEventListener("input",()=>updateOptics());
-      dialog.addEventListener("close",()=>{detailOpen=false;opticOpen=false;optics.hidden=true});
+
       makeTiles(+countInput.value);setPose(wallStartPose);
     }
 
     if (query.get("view") === "wall" && deck === "oracle") {
       document.getElementById("overview").hidden = true;
       document.getElementById("wall-view").hidden = false;
-      document.getElementById("deck-wall").setAttribute("aria-current","page");
+      document.title = "划痕全息 · 百字大板";
       startWall();
     } else if (query.get("view") === "single") {
       document.getElementById("overview").hidden = true;
