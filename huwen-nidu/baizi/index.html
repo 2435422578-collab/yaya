@@ -988,12 +988,16 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         uvs.setXY(index, 0.5 + positions.getX(index) / rig.boardWidth, 0.5 + positions.getY(index) / rig.boardHeight);
       }
 
-      // The live surface carries its computed scratches and glints alongside the scene's real lighting.
-      const liveFace = new THREE.MeshStandardMaterial({
-        map: liveTexture, color: '#b4bdc9', metalness: 0.12, roughness: 0.48,
-        emissiveMap: liveTexture, emissive: '#f1f5ff', emissiveIntensity: 0.66,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      });
+      // The wall texture already includes the exposure from the simulated lamp.
+      const faceOptions = {
+        map: liveTexture, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      };
+      const liveFace = rig.computedFace
+        ? new THREE.MeshBasicMaterial({...faceOptions, toneMapped:false})
+        : new THREE.MeshStandardMaterial({
+          ...faceOptions, color: '#b4bdc9', metalness: 0.12, roughness: 0.48,
+          emissiveMap: liveTexture, emissive: '#f1f5ff', emissiveIntensity: 0.66,
+        });
       const face = mesh(faceGeometry, liveFace, plate, false);
       face.receiveShadow = true;
       face.position.z = thickness / 2 + 0.0003;
@@ -1085,14 +1089,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       key.shadow.bias = -0.00015;
       key.shadow.normalBias = 0.002;
       scene.add(key, key.target);
-      for(const p of rig.fillLamps||[]){
-        const fill=new THREE.SpotLight('#ffe5c5',21*rig.fillPower,4,Math.PI/10,.63,2);
-        fill.position.set(p.x,-p.y,p.z);
-        fill.target.position.copy(pivot);
-        const bulb=mesh(new THREE.SphereGeometry(.037,16,12),warmGlass,scene,false);
-        bulb.position.copy(fill.position);
-        scene.add(fill,fill.target);
-      }
 
       const lensLight = new THREE.PointLight('#ffab65', 0.075, 0.33, 2);
       lensLight.position.set(0, 0, 0.035);
@@ -1469,15 +1465,18 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const fillPower=.63;
-      const fillLamps=[
-        {x:-.209,y:-1.431,z:.559},
-        {x:.869,y:-1.193,z:.474},
-        {x:.661,y:-.373,z:1.351}
-      ];
-      const wallRig={...rig,lamp,fillLamps,fillPower,boardWidth:rig.boardHeight*4/3};
+      const wallRig={...rig,lamp,boardWidth:rig.boardHeight*4/3,computedFace:true};
       const unitPerPixel = wallRig.boardWidth / 2000;
-      const plateFace = .0053;
+      const plateFace=.0053;
+      // One rounded groove profile and one LED aperture for the whole sheet.
+      // These are bench-model assumptions, pending measurements from the real prop.
+      const emitterRadius=.003;
+      const grooveHalfWidth=.00014;
+      const grooveMaxSlope=.68;
+      const microSlope=.003;
+      const grooveWidthUnits=2*grooveHalfWidth/unitPerPixel;
+      const acrylicIndex=1.49;
+      const normalReflectance=((acrylicIndex-1)/(acrylicIndex+1))**2;
       const compassRadius = 245; // In board coordinates, independent of the region count.
       const THRESHOLD_BEAM_EDGE=Math.cos(Math.PI/10),THRESHOLD_BEAM_INNER=Math.cos(Math.PI/10*.37);
       const background = document.createElement("canvas");
@@ -1487,7 +1486,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       // Work in the acrylic's local coordinates, with the fixed lamp and eye
       // transformed by the inverse of the plate's pitch and yaw.
-      function localRig({yaw,pitch},light=lamp,power=1){
+      function localRig({yaw,pitch},light=lamp){
         const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
         const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
         function inverse({x,y,z}){
@@ -1495,7 +1494,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
         const lampDirection=inverse(light);
-        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection),power};
+        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection)};
       }
 
       function rays(tile,x,y,setup){
@@ -1507,12 +1506,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
         const beamEdge=THRESHOLD_BEAM_EDGE;
         const spot=Math.max(0,Math.min(1,(angleCos-beamEdge)/(THRESHOLD_BEAM_INNER-beamEdge)));
-        const ux=lx/dl,uy=ly/dl,uz=lz/dl;
-        const half=unitVector({x:ux+ex/de,y:uy+ey/de,z:uz+ez/de});
+        const ux=lx/dl,uy=ly/dl,uz=lz/dl,vx=ex/de,vy=ey/de,vz=ez/de;
+        const qx=ux+vx,qy=uy+vy,qz=uz+vz;
+        const halfLength=Math.hypot(qx,qy,qz);
         return {
-          azimuth:Math.atan2(half.y,half.x),half,
-          ux,uy,uz,
-          energy:lz>0&&ez>0?spot*setup.power/(dl*dl):0
+          azimuth:Math.atan2(qy,qx),half:{x:qx/halfLength,y:qy/halfLength,z:qz/halfLength},
+          ux,uy,uz,vx,vy,dl,de,qx,qy,
+          energy:lz>0&&ez>0?spot/(dl*dl):0
         };
       }
 
@@ -1540,21 +1540,34 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const bx=tile.ox+x*tile.scale,by=tile.oy+y*tile.scale;
         if(edge<=0||bx<0||bx>2000||by<0||by>1500)return null;
         if(!hit.energy)return null;
-        // The groove wall has a distribution of slopes around its designed
-        // cross section. It reflects toward the observer only when an available
-        // surface normal matches the local incident/view half vector.
-        const radial=Math.cos(angle)*hit.half.x+Math.sin(angle)*hit.half.y;
+        // For a rounded groove, normals span the same cross-section on
+        // both sides. Slopes outside that profile cannot reflect to the eye.
+        const cos=Math.cos(angle),sin=Math.sin(angle);
+        const radial=cos*hit.half.x+sin*hit.half.y;
         const slope=Math.atan2(radial,hit.half.z);
-        const slopeError=(slope-arc.wallSlope)/.075;
-        const grooveLobe=Math.exp(-.5*slopeError*slopeError);
+        if(Math.abs(slope)>=grooveMaxSlope)return null;
+        const projectedWall=Math.cos(slope)**2;
         const cosIncidence=Math.max(0,Math.min(1,
           hit.ux*hit.half.x+hit.uy*hit.half.y+hit.uz*hit.half.z));
-        const r0=Math.pow((1.49-1)/(1.49+1),2);
-        const fresnel=r0+(1-r0)*Math.pow(1-cosIncidence,5);
-        const exposure=1-Math.exp(-58*hit.energy*cosIncidence*fresnel*grooveLobe);
-        const strength=exposure*Math.min(1,edge/.06);
+        const fresnel=normalReflectance+(1-normalReflectance)*(1-cosIncidence)**5;
+        const strength=1-Math.exp(-58*hit.energy*cosIncidence*fresnel*projectedWall);
         if(strength<.008)return null;
-        return {arc,x,y,angle,strength};
+
+        // The LED aperture sets how much of the neighboring arc can glint.
+        // Account for the directions changing along the groove at finite distance.
+        const metricRadius=arc.radius*tile.scale*unitPerPixel;
+        const dx=-sin*metricRadius,dy=cos*metricRadius;
+        const lightDot=hit.ux*dx+hit.uy*dy,eyeDot=hit.vx*dx+hit.vy*dy;
+        const dqx=(-dx+lightDot*hit.ux)/hit.dl+(-dx+eyeDot*hit.vx)/hit.de;
+        const dqy=(-dy+lightDot*hit.uy)/hit.dl+(-dy+eyeDot*hit.vy)/hit.de;
+        const qSquared=hit.qx*hit.qx+hit.qy*hit.qy;
+        if(qSquared<.0001)return null;
+        const azimuthRate=(hit.qx*dqy-hit.qy*dqx)/qSquared;
+        const angularUncertainty=Math.hypot(Math.atan(emitterRadius/hit.dl),microSlope)/Math.sqrt(qSquared);
+        const halfAngle=angularUncertainty/Math.max(.2,Math.abs(1-azimuthRate));
+        const start=Math.max(arc.start,angle-halfAngle);
+        const end=Math.min(arc.end,angle+halfAngle);
+        return {arc,x,y,angle,strength,start,end};
       }
 
       function paintScratches(){
@@ -1586,37 +1599,26 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function paintGrooves(surface,tile){
         surface.lineCap="round";
         if(!tile.strokePaths){
-          const paths=Array.from({length:12},()=>new Path2D());
+          const paths=Array.from({length:8},()=>new Path2D());
           tile.arcs.forEach((arc,i)=>{
-            const path=paths[(arc.valid?6:0)+i%6];
+            const path=paths[i%paths.length];
             path.moveTo(arc.x+arc.radius*Math.cos(arc.start),arc.y+arc.radius*Math.sin(arc.start));
             path.arc(arc.x,arc.y,arc.radius,arc.start,arc.end);
           });
           tile.strokePaths=paths;
         }
-        surface.lineWidth=1.15;
-        for(const [i,path] of tile.strokePaths.entries()){
-          surface.strokeStyle=i<6?"rgba(185,207,216,.32)":"rgba(185,207,216,.23)";
-          surface.stroke(path);
-        }
+        surface.lineWidth=grooveWidthUnits/tile.scale;
+        surface.strokeStyle="rgba(185,207,216,.29)";
+        for(const path of tile.strokePaths)surface.stroke(path);
       }
 
       function paintGlints(surface,points,scale){
-        surface.lineCap="round";
-        for(const {arc,angle,strength} of points){
-          const halfAngle=(arc.valid?4.8:1.75)/(scale*arc.radius);
+        surface.lineCap="butt";
+        surface.lineWidth=grooveWidthUnits/scale;
+        for(const {arc,strength,start,end} of points){
+          surface.strokeStyle="rgba(255,246,229,"+Math.min(.99,strength)+")";
           surface.beginPath();
-          surface.arc(arc.x,arc.y,arc.radius,Math.max(arc.start,angle-halfAngle),Math.min(arc.end,angle+halfAngle));
-          if(arc.valid){
-            surface.strokeStyle="rgba(255,219,157,"+Math.min(.24,strength*.34)+")";
-            surface.lineWidth=6/scale;
-            surface.stroke();
-            surface.strokeStyle="rgba(255,250,233,"+Math.min(.99,strength*1.5)+")";
-            surface.lineWidth=3.8/scale;
-          } else {
-            surface.strokeStyle="rgba(244,232,213,"+Math.min(.60,strength*.85)+")";
-            surface.lineWidth=1.65/scale;
-          }
+          surface.arc(arc.x,arc.y,arc.radius,start,end);
           surface.stroke();
         }
       }
@@ -1692,7 +1694,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           start:Math.max(-2.43,angle-.46-random()*.40),
           end:Math.min(-.71,angle+.43+random()*.43),
           designAngle:angle,
-          wallSlope:Math.atan2(Math.hypot(ray.half.x,ray.half.y),ray.half.z),
           valid
         };
       }
@@ -1738,8 +1739,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           }
           tile.glyphSize=tile.arcs.length;
 
-          // Background grooves still come from glyph samples, but their
-          // positions and surface normals are separated so they cannot replay a whole character.
+          // Offset and mix samples to scatter isolated reflections across the sheet.
           for(let cluster=0;cluster<4;cluster++){
             const source=templates[Math.floor(random()*templates.length)].points;
             const first=Math.floor(random()*source.length);
@@ -1755,8 +1755,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               if(arc.end>arc.start)tile.arcs.push(arc);
             }
           }
-          // Keep the selected rough grooves stable while the board is moving.
-          tile.fillArcs=tile.arcs.filter((arc,index)=>!arc.valid&&(i+index)%8===0);
           const radius=compassRadius/tile.scale;
           const left=Math.min(...tile.arcs.map(arc=>arc.x-radius));
           const right=Math.max(...tile.arcs.map(arc=>arc.x+radius));
@@ -1840,7 +1838,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function draw(time){
         pending=0;
         const turning=[stage,detailStage].some(surface=>surface.hasAttribute("data-dragging"));
-        const stride=turning?3:1;
         const updateTexture=dialog.open&&(!turning||time-lastTextureFrame>=42);
         if(updateTexture){
           lastTextureFrame=time;
@@ -1850,27 +1847,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.setTransform(scale,0,0,scale,0,0);
         }
         const setup=localRig(pose);
-        const fills=fillLamps.map(light=>localRig(pose,light,fillPower));
         let visible=0,glintCount=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          for(let i=0;i<tile.arcs.length;i+=stride){
-            const arc=tile.arcs[i];
+          for(const arc of tile.arcs){
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
             points.push(hit);
             if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
-          for(const fill of fills){
-            for(const arc of tile.fillArcs){
-              const hit=atAngle(arc,tile,fill);
-              if(hit&&hit.strength>.072)points.push(hit);
-            }
-          }
           glintCount+=points.filter(hit=>hit.strength>.11).length;
           tile.glints=points;
-          const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
+          const clear=aligned>tile.glyphSize*.6;
           if(clear)visible++;
           if(updateTexture){
             ctx.save();
