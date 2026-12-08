@@ -1651,7 +1651,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.save();
         surface.globalCompositeOperation="lighter";
         surface.lineCap="butt";
-        surface.lineWidth=grooveWidthUnits/scale;
+        // Slightly widen the on-screen trace for subpixel grooves.
+        // The reflection model and its engraved interval stay unchanged.
+        surface.lineWidth=grooveWidthUnits*1.34/scale;
         for(const {arc,strength,start,end} of points){
           surface.strokeStyle="rgba(255,246,229,"+Math.min(.99,strength)+")";
           surface.beginPath();
