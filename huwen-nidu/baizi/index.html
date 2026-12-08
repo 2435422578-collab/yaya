@@ -1475,6 +1475,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const grooveMaxSlope=.68;
       const microSlope=.003;
       const grooveWidthUnits=2*grooveHalfWidth/unitPerPixel;
+      const indirectScratchLight=.07; // Dim room light on acrylic over a black backing.
       const acrylicIndex=1.49;
       const normalReflectance=((acrylicIndex-1)/(acrylicIndex+1))**2;
       const compassRadius = 245; // In board coordinates, independent of the region count.
@@ -1516,9 +1517,29 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         };
       }
 
+      function bracketReflection(arc,tile,setup){
+        const sample=angle=>{
+          const cos=Math.cos(angle),sin=Math.sin(angle);
+          const x=arc.x+arc.radius*cos,y=arc.y+arc.radius*sin;
+          const hit=rays(tile,x,y,setup);
+          return {angle,x,y,hit,error:cos*hit.qy-sin*hit.qx};
+        };
+        // Cover the arc and a nearby off-end root whose finite footprint can overlap it.
+        const middle=sample((arc.start+arc.end)/2);
+        const spread=Math.hypot(Math.atan(emitterRadius/middle.hit.dl),microSlope);
+        const padding=spread/Math.max(.05,Math.hypot(middle.hit.qx,middle.hit.qy));
+        let left=sample(arc.start-padding),right=sample(arc.end+padding);
+        if(Math.sign(left.error)===Math.sign(right.error))return null;
+        for(let i=0;i<14;i++){
+          const center=sample((left.angle+right.angle)/2);
+          if(Math.sign(center.error)===Math.sign(left.error))left=center;
+          else right=center;
+        }
+        return sample((left.angle+right.angle)/2);
+      }
+
       function atAngle(arc,tile,setup){
-        // A circular groove glints where the in-plane half vector is radial
-        // (perpendicular to its tangent). Iterate at the candidate point.
+        // A circular groove glints where the in-plane half vector is radial.
         const middle=(arc.start+arc.end)/2;
         let angle=middle;
         let hit;
@@ -1527,31 +1548,33 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           x=arc.x+arc.radius*Math.cos(angle);
           y=arc.y+arc.radius*Math.sin(angle);
           hit=rays(tile,x,y,setup);
-          const delta=hit.azimuth-angle;
+          if(Math.abs(Math.sin(hit.azimuth-angle))<=.00025)break;
           if(i===3){
-            if(Math.abs(Math.sin(delta))>.004)return null;
+            const root=bracketReflection(arc,tile,setup);
+            if(!root)return null;
+            ({angle,x,y,hit}=root);
             break;
           }
-          const deltaFromMiddle=Math.atan2(Math.sin(hit.azimuth-middle),Math.cos(hit.azimuth-middle));
-          const nearer=Math.abs(deltaFromMiddle)<=Math.PI/2?deltaFromMiddle:deltaFromMiddle-Math.sign(deltaFromMiddle)*Math.PI;
-          angle=middle+nearer;
+          const delta=Math.atan2(Math.sin(hit.azimuth-middle),Math.cos(hit.azimuth-middle));
+          angle=middle+(Math.abs(delta)<=Math.PI/2?delta:delta-Math.sign(delta)*Math.PI);
         }
-        const edge=Math.min(angle-arc.start,arc.end-angle);
-        const bx=tile.ox+x*tile.scale,by=tile.oy+y*tile.scale;
-        if(edge<=0||bx<0||bx>2000||by<0||by>1500)return null;
         if(!hit.energy)return null;
         // For a rounded groove, normals span the same cross-section on
         // both sides. Slopes outside that profile cannot reflect to the eye.
         const cos=Math.cos(angle),sin=Math.sin(angle);
         const radial=cos*hit.half.x+sin*hit.half.y;
         const slope=Math.atan2(radial,hit.half.z);
-        if(Math.abs(slope)>=grooveMaxSlope)return null;
+        const emitterAngle=Math.atan(emitterRadius/hit.dl);
+        const reflectedHalfAngle=Math.hypot(emitterAngle/2,microSlope);
+        const profileMargin=grooveMaxSlope-Math.abs(slope);
+        if(profileMargin<=-reflectedHalfAngle)return null;
+        const profileCoverage=Math.min(1,(profileMargin+reflectedHalfAngle)/(2*reflectedHalfAngle));
         const projectedWall=Math.cos(slope)**2;
         const cosIncidence=Math.max(0,Math.min(1,
           hit.ux*hit.half.x+hit.uy*hit.half.y+hit.uz*hit.half.z));
         const fresnel=normalReflectance+(1-normalReflectance)*(1-cosIncidence)**5;
-        const strength=1-Math.exp(-58*hit.energy*cosIncidence*fresnel*projectedWall);
-        if(strength<.008)return null;
+        const strength=(1-Math.exp(-58*hit.energy*cosIncidence*fresnel*projectedWall))
+          *profileCoverage;
 
         // The LED aperture sets how much of the neighboring arc can glint.
         // Account for the directions changing along the groove at finite distance.
@@ -1563,11 +1586,23 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const qSquared=hit.qx*hit.qx+hit.qy*hit.qy;
         if(qSquared<.0001)return null;
         const azimuthRate=(hit.qx*dqy-hit.qy*dqx)/qSquared;
-        const angularUncertainty=Math.hypot(Math.atan(emitterRadius/hit.dl),microSlope)/Math.sqrt(qSquared);
+        const angularUncertainty=Math.hypot(emitterAngle,microSlope)/Math.sqrt(qSquared);
         const halfAngle=angularUncertainty/Math.max(.2,Math.abs(1-azimuthRate));
-        const start=Math.max(arc.start,angle-halfAngle);
-        const end=Math.min(arc.end,angle+halfAngle);
-        return {arc,x,y,angle,strength,start,end};
+        const start=Math.max(arc.start,angle-halfAngle),end=Math.min(arc.end,angle+halfAngle);
+        if(end<=start)return null;
+        // The source disk can overlap an engraving beyond the central ray.
+        // Average its circular aperture profile over the portion on the arc.
+        let apertureCoverage=Math.PI/4;
+        if(start>angle-halfAngle||end<angle+halfAngle){
+          const low=Math.max(-1,(start-angle)/halfAngle);
+          const high=Math.min(1,(end-angle)/halfAngle);
+          const diskIntegral=u=>(u*Math.sqrt(Math.max(0,1-u*u))+Math.asin(u))/2;
+          apertureCoverage=(diskIntegral(high)-diskIntegral(low))/(high-low);
+        }
+        const bx=tile.ox+x*tile.scale,by=tile.oy+y*tile.scale;
+        const reach=halfAngle*arc.radius*tile.scale;
+        if(bx+reach<0||bx-reach>2000||by+reach<0||by-reach>1500)return null;
+        return {arc,x,y,angle,strength:strength*apertureCoverage,start,end};
       }
 
       function paintScratches(){
@@ -1608,11 +1643,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           tile.strokePaths=paths;
         }
         surface.lineWidth=grooveWidthUnits/tile.scale;
-        surface.strokeStyle="rgba(185,207,216,.29)";
+        surface.strokeStyle="rgba(185,207,216,"+indirectScratchLight+")";
         for(const path of tile.strokePaths)surface.stroke(path);
       }
 
       function paintGlints(surface,points,scale){
+        surface.save();
+        surface.globalCompositeOperation="lighter";
         surface.lineCap="butt";
         surface.lineWidth=grooveWidthUnits/scale;
         for(const {arc,strength,start,end} of points){
@@ -1621,6 +1658,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           surface.arc(arc.x,arc.y,arc.radius,start,end);
           surface.stroke();
         }
+        surface.restore();
       }
 
       function sampleGlyphOutline(question){
@@ -1845,6 +1883,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.drawImage(background,0,0);
           const scale=canvas.width/2000;
           ctx.setTransform(scale,0,0,scale,0,0);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(7,7,1986,1486);
+          ctx.clip();
         }
         const setup=localRig(pose);
         let visible=0,glintCount=0;
@@ -1872,6 +1914,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const message=turning?"灯光已开启 · 正在转动":visible+" / "+activeCount+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
         mainView.dataset.reflections=String(glintCount);
+        if(updateTexture)ctx.restore();
         if(dialog.open){
           drawDetail();
           updateOptics(updateTexture);
