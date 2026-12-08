@@ -308,6 +308,10 @@
     .wall-simulator .controls { align-self: start; }
     #wall-stage { aspect-ratio: 4 / 3; min-height: 0; }
     #wall-view-canvas, #wall-detail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .wall-match { margin-top:12px; padding:10px 0; border-top:1px solid var(--line); }
+    #wall-card-glyph { display:block; width:100%; height:86px; margin:8px 0; background:#e6eee8; border-radius:7px; }
+    #wall-card-glyph path { stroke:var(--accent); stroke-width:1.35; fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    #wall-match-status { margin:7px 0 0; }
     .wall-lamp-panel { margin-top:15px; padding:9px 0; border-top:1px solid var(--line); }
     .wall-lamp-panel summary { cursor:pointer; font-size:14px; font-weight:650; }
     .wall-lamp-controls { padding-top:10px; }
@@ -373,7 +377,7 @@
           <a href="?deck=oracle">甲骨文</a>
           <a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a>
         </nav></div>
-      <p>滚轮放大，按住 Shift 拖动移画面，直接拖动转板寻找反光。</p>
+      <p>找出目标字形在板上的位置，锁定后开灯验证。</p>
     </header>
     <div class="simulator wall-simulator">
       <div>
@@ -387,12 +391,13 @@
       <section class="controls wall-controls">
         <div class="control-heading"><h2>百字大板</h2></div>
         <div class="axes">
-          <div class="axis"><label for="wall-count">划痕数量</label><output id="wall-count-value" for="wall-count">100</output><input type="range" id="wall-count" min="30" max="100" value="100"></div>
+          <div class="axis"><label for="wall-count">有效字形数量</label><output id="wall-count-value" for="wall-count">20</output><input type="range" id="wall-count" min="10" max="30" step="1" value="20"></div>
           <div class="axis"><label for="wall-yaw">左右转动</label><output id="wall-yaw-value" for="wall-yaw">-33°</output><input type="range" id="wall-yaw" min="-46" max="46" value="-33"></div>
           <div class="axis"><label for="wall-pitch">前后倾斜</label><output id="wall-pitch-value" for="wall-pitch">30°</output><input type="range" id="wall-pitch" min="-34" max="34" value="30"></div>
-          <label class="wall-region-label" for="wall-region">观察区域 <select id="wall-region"></select></label>
+          <label class="wall-region-label" for="wall-region">已选位置 <select id="wall-region"></select></label>
         </div>
-        <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">看显影</button><button class="action" id="wall-reset" type="button">复位</button></div>
+        <div class="wall-match"><label class="wall-region-label" for="wall-card">目标字形 <select id="wall-card"></select></label><svg id="wall-card-glyph" role="img" aria-label="本题的甲骨文字形"><path/></svg><button class="action" type="button" id="wall-record">记录配对</button><p class="input-note" id="wall-match-status" role="status"></p></div>
+        <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">锁定并开灯</button><button class="action" id="wall-reset" type="button">换题</button></div>
         <p class="input-note" id="wall-status" role="status">当前角度仅见划痕</p>
         <details class="wall-lamp-panel" open><summary>光源位置</summary><div class="wall-lamp-controls" data-lamp-controls>
 <label class="axis" for="wall-lamp-x"><span>左右</span><output data-lamp-value="x">57 cm</output><input id="wall-lamp-x" data-lamp-axis="x" type="range" min="-90" max="100" value="57"></label>
@@ -411,7 +416,7 @@
       <span class="stage-tag">拖动转板</span>
       <canvas id="wall-focus-canvas" width="2000" height="1132" role="img" aria-label="放大的划痕区域"></canvas>
     </button>
-    <div class="actions"><button class="action" id="wall-focus-reveal" type="button">看显影</button><button class="action" id="wall-focus-reset" type="button">复位角度</button></div>
+    <div class="actions"><button class="action" id="wall-focus-reveal" type="button">锁定并开灯</button><button class="action" id="wall-focus-reset" type="button">复位角度</button></div>
   </dialog>
 
   <dialog class="inspection with-optics" id="wall-dialog" aria-labelledby="wall-dialog-title">
@@ -420,7 +425,7 @@
       <div>
         <div class="wall-zoom-toolbar" id="wall-detail-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button></div>
         <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
-        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
+        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">锁定并开灯</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
       <section>
@@ -1224,7 +1229,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         renderer.render(scene, camera);
       }
 
-      return { render, setLampPosition };
+      function setLampEnabled(enabled){
+        key.visible=enabled;
+        beam.visible=enabled;
+        lensLight.visible=enabled;
+      }
+      return { render, setLampPosition, setLampEnabled };
     }
 
     function startOverview() {
@@ -1551,7 +1561,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           angle=middle+nearer;
         }
         const edge=Math.min(angle-arc.start,arc.end-angle);
-        if(edge<=0||x<0||x>boardWidth||y<0||y>boardHeight)return null;
+        const bx=tile.ox+x*tile.scale,by=tile.oy+y*tile.scale;
+        if(edge<=0||bx<0||bx>2000||by<0||by>1500)return null;
         if(!hit.energy)return null;
         // The groove wall has a distribution of slopes around its designed
         // cross section. It reflects toward the observer only when an available
@@ -1579,6 +1590,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         gradient.addColorStop(1,"#162a35");
         bg.fillStyle=gradient;
         bg.fillRect(0,0,2000,1500);
+        bg.save();
+        bg.beginPath();
+        bg.rect(7,7,1986,1486);
+        bg.clip();
         for(const tile of tiles){
           bg.save();
           bg.translate(tile.ox,tile.oy);
@@ -1586,29 +1601,46 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           paintGrooves(bg,tile);
           bg.restore();
         }
+        bg.restore();
         bg.strokeStyle="#a3cad0";
         bg.lineWidth=5;
         bg.strokeRect(6,6,1988,1488);
       }
 
       function paintGrooves(surface,tile){
-        surface.beginPath();
-        surface.rect(0,0,boardWidth,boardHeight);
-        surface.clip();
         surface.lineCap="round";
         if(!tile.strokePaths){
-          // Separate neighboring grooves into batches so overlapping lines
-          // still build up their visible density.
-          tile.strokePaths=Array.from({length:8},()=>new Path2D());
+          const paths=Array.from({length:12},()=>new Path2D());
           tile.arcs.forEach((arc,i)=>{
-            const path=tile.strokePaths[i%tile.strokePaths.length];
+            const path=paths[(arc.valid?6:0)+i%6];
             path.moveTo(arc.x+arc.radius*Math.cos(arc.start),arc.y+arc.radius*Math.sin(arc.start));
             path.arc(arc.x,arc.y,arc.radius,arc.start,arc.end);
           });
+          tile.strokePaths=paths;
         }
-        surface.lineWidth=tile.arcs[0].width;
-        surface.strokeStyle="rgba(185,207,216,"+tile.arcs[0].ink+")";
-        for(const path of tile.strokePaths)surface.stroke(path);
+        surface.lineWidth=.57;
+        for(const [i,path] of tile.strokePaths.entries()){
+          surface.strokeStyle=i<6?"rgba(185,207,216,.28)":"rgba(185,207,216,.18)";
+          surface.stroke(path);
+        }
+      }
+
+      function drawSlotMarker(surface,tile){
+        if(locked&&tile.glyphSize){
+          const cardIndex=targets.findIndex(card=>card.slot===tile.i);
+          surface.fillStyle="#f4e1a6";
+          surface.font="bold 17px monospace";
+          surface.fillText("字形 "+labelCard(cardIndex),tile.cx-32,tile.cy-41);
+        } else if(!locked&&userPicked&&tile===selected){
+          surface.strokeStyle="#85e1c2";
+          surface.lineWidth=2;
+          surface.beginPath();
+          surface.arc(tile.cx,tile.cy,43,0,Math.PI*2);
+          surface.stroke();
+          surface.fillStyle="#85e1c2";
+          surface.font="18px monospace";
+          surface.fillText(labelSlot(tile.i),tile.cx+37,tile.cy-35);
+        }
       }
 
       function paintGlints(surface,points,scale){
@@ -1648,60 +1680,167 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return {yaw:(low+high)/2,pitch};
       }
 
-      function makeTiles(count){
-        const rows = Math.round(Math.sqrt(count * field.h * boardWidth / (field.w * boardHeight)));
-        const cellH = field.h / rows;
-        const ranks = Array.from({length:count}, (_,i)=>i).sort((i,j)=>(i*37)%101-(j*37)%101);
-        const positions = [];
-        for (let row=0; row<rows; row++) {
-          const columns = Math.floor(count/rows) + Number(row<count%rows);
-          const cellW = field.w / columns;
-          for (let col=0; col<columns; col++) {
-            positions.push({x:field.x+col*cellW,y:field.y+row*cellH,w:cellW,h:cellH});
-          }
+      let roundSeed=Date.now()>>>0,locked=false,userPicked=false;
+      let targets=[],matches=new Map();
+      const cardSelect=document.getElementById("wall-card");
+      const cardView=document.getElementById("wall-card-glyph");
+      const cardPath=cardView.querySelector("path");
+      const recordButton=document.getElementById("wall-record");
+      const matchStatus=document.getElementById("wall-match-status");
+      const verifyPose={yaw:13,pitch:-13};
+      const roundControls=[yaw,pitch,...document.querySelectorAll("[data-lamp-axis]")];
+
+      function makeRandom(seed){
+        return ()=>{
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          return seed/4294967296;
+        };
+      }
+
+      function shuffled(items,random){
+        const list=[...items];
+        for(let i=list.length-1;i>0;i--){
+          const j=Math.floor(random()*(i+1));
+          [list[i],list[j]]=[list[j],list[i]];
         }
-        const glyphs = JSON.parse(document.getElementById("wall-oracle-bank").textContent);
-        tiles=glyphs.slice(0,count).map((q,i)=>{
-          const position=positions[i];
-          const scale=Math.min(position.w/boardWidth,position.h/boardHeight);
-          const rank=ranks.indexOf(i);
-          const targetAngle=-Math.PI/2+((rank+.5)/count-.5)*.45;
-          const targetPitch=-31+((i*53)%101)/100*43;
-          const tile={i,...position,scale,
-            ox:position.x+(position.w-scale*boardWidth)/2,
-            oy:position.y+(position.h-scale*boardHeight)/2};
-          tile.targetPose=findHorizontalPose(tile,targetAngle,targetPitch);
-          const lampAtReveal=localRig(tile.targetPose,homeLamp);
-          const localRadius=compassRadius/tile.scale;
+        return list;
+      }
+
+      function makePositions(random){
+        const locations=[];
+        // Spread points over one uninterrupted sheet without aligned rows.
+        for(let i=0;i<100;i++){
+          let best=null,bestDistance=-1;
+          for(let j=0;j<30;j++){
+            const x=90+random()*1820,y=80+random()*1340;
+            let separation=Infinity;
+            for(const p of locations)separation=Math.min(separation,(p.x-x)**2+(p.y-y)**2);
+            if(separation>bestDistance){best={x,y};bestDistance=separation;}
+          }
+          locations.push(best);
+        }
+        return shuffled(locations,random);
+      }
+
+      function grooveFromPoint(tile,x,y,setup,random,valid){
+        const ray=rays(tile,x,y,setup);
+        const angle=ray.azimuth;
+        const radius=compassRadius/tile.scale;
+        return {
+          x:x-radius*Math.cos(angle),y:y-radius*Math.sin(angle),radius,
+          start:Math.max(-2.43,angle-.46-random()*.40),
+          end:Math.min(-.71,angle+.43+random()*.43),
+          designAngle:angle,
+          wallSlope:Math.atan2(Math.hypot(ray.half.x,ray.half.y),ray.half.z),
+          valid
+        };
+      }
+
+      function labelSlot(index){return String(index+1).padStart(3,"0");}
+      function labelCard(index){return String(index+1).padStart(2,"0");}
+
+      function makeTiles(count){
+        const random=makeRandom(roundSeed);
+        const glyphs=JSON.parse(document.getElementById("wall-oracle-bank").textContent);
+        const templates=glyphs.map(q=>{
           const points=sampleGlyphOutline(q);
-          tile.arcs=points.map(({x,y},sample)=>{
-            const designRay=rays(tile,x,y,lampAtReveal);
-            const designAngle=designRay.azimuth;
-            const wallSlope=Math.atan2(Math.hypot(designRay.half.x,designRay.half.y),designRay.half.z);
-            // Rotate the compass radius toward this point's required reflection.
-            // Both ends extend beyond the point; length varies without moving it.
-            const before=.49+.22*(sample%11)/10;
-            const after=.48+.22*(sample%7)/6;
-            return {
-              x:x-localRadius*Math.cos(designAngle),
-              y:y-localRadius*Math.sin(designAngle),
-              radius:localRadius,
-              start:Math.max(-2.29,designAngle-before),
-              end:Math.min(-.85,designAngle+after),
-              designAngle,wallSlope,
-              width:.57,
-              ink:.24
-            };
-          });
-          tile.glyphSize=points.length;
+          const box=outline.getBBox();
+          return {q,points,viewBox:[box.x-4,box.y-4,box.width+8,box.height+8].join(" ")};
+        });
+        const eligible=shuffled(templates,random).slice(0,count);
+        const winningSlots=shuffled(Array.from({length:100},(_,i)=>i),random).slice(0,count);
+        const atSlot=new Map(winningSlots.map((slot,i)=>[slot,eligible[i]]));
+        const positions=makePositions(makeRandom(roundSeed^0x4db21c17));
+        const designLight=localRig(verifyPose,homeLamp);
+
+        tiles=positions.map(({x,y},i)=>{
+          const scale=.47+random()*.15;
+          const tile={i,scale,cx:x,cy:y,ox:x-scale*boardWidth/2,oy:y-scale*boardHeight/2,
+            x:x-260,y:y-215,w:520,h:430,arcs:[]};
+          const target=atSlot.get(i);
+          if(target){
+            const rotate=(random()-.5)*.36;
+            const size=.86+random()*.19;
+            const c=Math.cos(rotate)*size,d=Math.sin(rotate)*size;
+            for(const p of target.points){
+              const dx=p.x-boardWidth/2,dy=p.y-boardHeight/2;
+              tile.arcs.push(grooveFromPoint(tile,boardWidth/2+c*dx-d*dy,boardHeight/2+d*dx+c*dy,designLight,random,true));
+            }
+          }
+          tile.glyphSize=tile.arcs.length;
+
+          // Background grooves still come from glyph samples, but their
+          // positions and surface normals are separated so they cannot replay a whole character.
+          for(let cluster=0;cluster<7;cluster++){
+            const source=templates[Math.floor(random()*templates.length)].points;
+            const first=Math.floor(random()*source.length);
+            const baseX=boardWidth/2+(random()-.5)*430;
+            const baseY=boardHeight/2+(random()-.5)*350;
+            const size=.32+random()*.48;
+            const setup=localRig(findHorizontalPose(tile,-2.0+random()*.86,-27+random()*34),homeLamp);
+            for(let s=0;s<11;s++){
+              const p=source[(first+s*3)%source.length];
+              const gx=baseX+(p.x-boardWidth/2)*size+(random()-.5)*45;
+              const gy=baseY+(p.y-boardHeight/2)*size+(random()-.5)*37;
+              const arc=grooveFromPoint(tile,gx,gy,setup,random,false);
+              if(arc.end>arc.start)tile.arcs.push(arc);
+            }
+          }
           return tile;
         });
-        paintScratches();
+
+        targets=shuffled(winningSlots.map(slot=>({slot,template:atSlot.get(slot)})),random);
         countValue.value=String(count);
-        selectedIndex=Math.min(selectedIndex,count-1);
-        regionSelect.replaceChildren(...tiles.map(t=>new Option(String(t.i+1).padStart(3,"0"),String(t.i))));
-        selectRegion(selectedIndex);
+        locked=false;
+        for(const button of revealButtons)button.textContent="锁定并开灯";
+        userPicked=false;
+        matches.clear();
+        Object.assign(lamp,homeLamp);
+        for(const input of roundControls)input.disabled=true;
+        lampSliders();
+        regionSelect.replaceChildren(new Option("请在板上点选",""),...tiles.map(tile=>new Option(labelSlot(tile.i),String(tile.i))));
+        cardSelect.replaceChildren(...targets.map((_,i)=>new Option("字形 "+labelCard(i),String(i))));
+        paintScratches();
+        selectRegion(0,false);
+        setPose(wallStartPose);
+        refreshCard();
       }
+
+      function refreshCard(){
+        const index=Number(cardSelect.value);
+        const card=targets[index];
+        cardPath.setAttribute("d",card.template.q.outline);
+        cardView.setAttribute("viewBox",card.template.viewBox);
+        recordButton.disabled=locked||!userPicked;
+        const entry=matches.get(index);
+        const progress="已记录 "+matches.size+" / "+targets.length+" 组";
+        matchStatus.textContent=locked?
+          "正确 "+targets.filter((item,i)=>matches.get(i)===item.slot).length+" / "+targets.length+" 组。字形 "+labelCard(index)+" → 位置 "+labelSlot(card.slot)+"。":
+          progress+(entry===undefined?"。":"。当前字形配对位置 "+labelSlot(entry)+"。");
+      }
+
+      cardSelect.addEventListener("change",()=>{
+        const index=Number(cardSelect.value);
+        const found=locked?targets[index].slot:matches.get(index);
+        if(found!==undefined)selectRegion(found);
+        else refreshCard();
+      });
+      recordButton.onclick=()=>{
+        if(!userPicked||locked)return;
+        const index=Number(cardSelect.value);
+        for(const [other,slot] of matches){
+          if(other!==index&&slot===selectedIndex)matches.delete(other);
+        }
+        matches.set(index,selectedIndex);
+        const next=targets.findIndex((_,i)=>!matches.has(i));
+        if(next>=0){
+          cardSelect.value=String(next);
+          userPicked=false;
+          regionSelect.value="";
+          schedule();
+        }
+        refreshCard();
+      };
 
       function drawFocused(tile,points){
         const surface=focusCanvas.getContext("2d");
@@ -1764,6 +1903,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           .map(([x,y])=>viewToBoard(view,x,y));
         const minX=Math.min(...corners.map(point=>point.x)),maxX=Math.max(...corners.map(point=>point.x));
         const minY=Math.min(...corners.map(point=>point.y)),maxY=Math.max(...corners.map(point=>point.y));
+        surface.save();
+        surface.beginPath();
+        surface.rect(7,7,1986,1486);
+        surface.clip();
         for(const tile of tiles){
           if(tile.x+tile.w<minX||tile.x>maxX||tile.y+tile.h<minY||tile.y>maxY)continue;
           surface.save();
@@ -1772,10 +1915,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           if(!useBaseTexture)paintGrooves(surface,tile);
           paintGlints(surface,tile.glints||[],tile.scale);
           surface.restore();
-          surface.font="17px monospace";
-          surface.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.76)";
-          surface.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
+          drawSlotMarker(surface,tile);
         }
+        surface.restore();
         surface.strokeStyle="#a3cad0";
         surface.lineWidth=5;
         surface.strokeRect(6,6,1988,1488);
@@ -1802,12 +1944,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          for(let i=0;i<tile.arcs.length;i+=stride){
+          for(let i=0;locked&&i<tile.arcs.length;i+=stride){
             const arc=tile.arcs[i];
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
             points.push(hit);
-            if(hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+            if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           tile.glints=points;
           const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
@@ -1818,9 +1960,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             ctx.scale(tile.scale,tile.scale);
             paintGlints(ctx,points,tile.scale);
             ctx.restore();
-            ctx.font="17px monospace";
-            ctx.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.67)";
-            ctx.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
+            drawSlotMarker(ctx,tile);
           }
           if(tile===selected&&(focusDialog.open||!turning)){
             const surface=preview.getContext("2d");
@@ -1831,11 +1971,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             paintGrooves(surface,tile);
             paintGlints(surface,points,1);
             surface.restore();
-            previewLabel.textContent=clear?"所选区域已显影":"所选区域还未形成清楚字形";
+            previewLabel.textContent=!locked?"验证灯尚未开启":clear?"所选区域已显影":"所选区域当前没有完整字形";
             if(focusDialog.open)drawFocused(tile,points);
           }
         }
-        const message=turning?"正在转动板面":visible===0?"当前没有清晰字形":visible+" / "+tiles.length+" 处清晰显影";
+        const message=!locked?"验证灯关闭 · "+targets.length+" 个有效字形":turning?"正在转动板面":visible+" / "+targets.length+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
         if(dialog.open){
           drawDetail();
@@ -1955,22 +2095,33 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
           studio.setLampPosition(lamp);
+          studio.setLampEnabled(locked);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
       }
-      function selectRegion(index){
+      function selectRegion(index,picked=true){
         selectedIndex=index;
         selected=tiles[index];
-        regionSelect.value=String(index);
+        userPicked=picked;
+        regionSelect.value=picked?String(index):"";
+        refreshCard();
         schedule();
       }
-      regionSelect.addEventListener("change",()=>selectRegion(Number(regionSelect.value)));
+      regionSelect.addEventListener("change",()=>{
+        if(regionSelect.value)selectRegion(Number(regionSelect.value));
+        else {userPicked=false;refreshCard();schedule();}
+      });
       stage.addEventListener("click",event=>{
         if(event.detail===0)return;
         const {x,y}=mainZoom.pointAt(event.clientX,event.clientY);
-        const tile=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
-        if(tile)selectRegion(tile.i);
+        if(x<0||x>2000||y<0||y>1500)return;
+        let closest=tiles[0],distance=Infinity;
+        for(const tile of tiles){
+          const d=(tile.cx-x)**2+(tile.cy-y)**2;
+          if(d<distance){closest=tile;distance=d;}
+        }
+        selectRegion(closest.i);
       });
       const mainZoom=attachZoom(stage,mainView,document.getElementById("wall-zoom-toolbar"));
       const detailZoom=attachZoom(detailStage,detail,document.getElementById("wall-detail-zoom-toolbar"));
@@ -1997,7 +2148,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
       pitch.addEventListener("input",()=>setPose({yaw:pose.yaw,pitch:+pitch.value}));
       countInput.addEventListener("input",()=>{countValue.value=countInput.value});
-      countInput.addEventListener("change",()=>{makeTiles(+countInput.value);setPose(wallStartPose)});
+      countInput.addEventListener("change",()=>makeTiles(+countInput.value));
       document.getElementById("wall-optics-toggle").onclick=()=>{
         dialog.showModal();
         schedule();
@@ -2026,41 +2177,22 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       for(const button of document.querySelectorAll("[data-lamp-reset]")){
         button.onclick=resetLamp;
       }
+      const revealButtons=["wall-reveal","wall-detail-reveal","wall-focus-reveal"].map(id=>document.getElementById(id));
       function reveal(){
-        if(Object.keys(homeLamp).every(axis=>lamp[axis]===homeLamp[axis])){
-          setPose(selected.targetPose);
-          return;
-        }
-        const samples=Array.from({length:7},(_,i)=>selected.arcs[Math.floor((i+.5)*selected.arcs.length/7)]);
-        function blendScore(candidate){
-          const rigAtPose=localRig(candidate);
-          let penalty=0;
-          for(const arc of samples){
-            const point=rays(selected,arc.x+arc.radius*Math.cos(arc.designAngle),
-              arc.y+arc.radius*Math.sin(arc.designAngle),rigAtPose);
-            const slope=Math.atan2(Math.hypot(point.half.x,point.half.y),point.half.z);
-            penalty+=1-Math.cos(point.azimuth-arc.designAngle)+.5*(slope-arc.wallSlope)**2+(point.energy===0?10:0);
-          }
-          return penalty;
-        }
-        let best=selected.targetPose,bestScore=blendScore(best);
-        function consider(candidate){
-          candidate=clampPose(candidate);
-          const score=blendScore(candidate);
-          if(score<bestScore){best=candidate;bestScore=score;}
-        }
-        for(let p=-34;p<=34;p+=8){
-          for(let y=-46;y<=46;y+=8)consider({yaw:y,pitch:p});
-        }
-        for(const step of [4,2,1,.5]){
-          const start=best;
-          for(const dx of [-step,0,step]){
-            for(const dy of [-step,0,step])consider({yaw:start.yaw+dx,pitch:start.pitch+dy});
-          }
-        }
-        setPose(best);
+        locked=true;
+        for(const input of roundControls)input.disabled=false;
+        for(const button of revealButtons)button.textContent="回到验证灯位";
+        resetLamp();
+        const card=targets[Number(cardSelect.value)];
+        selectRegion(card.slot);
+        setPose(verifyPose);
       }
-      const reset=()=>{mainZoom.reset();detailZoom.reset();resetLamp();setPose(wallStartPose);};
+      function reset(){
+        roundSeed=(roundSeed+0x9e3779b9)>>>0;
+        mainZoom.reset();
+        detailZoom.reset();
+        makeTiles(+countInput.value);
+      }
       document.getElementById("wall-reveal").onclick=reveal;
       document.getElementById("wall-detail-reveal").onclick=reveal;
       document.getElementById("wall-reset").onclick=reset;
@@ -2069,7 +2201,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       document.getElementById("wall-scene-azimuth").addEventListener("input",()=>updateOptics());
       document.getElementById("wall-scene-elevation").addEventListener("input",()=>updateOptics());
 
-      makeTiles(+countInput.value);setPose(wallStartPose);
+      makeTiles(+countInput.value);
     }
 
     if (query.get("view") === "wall" && deck === "oracle") {
