@@ -1446,6 +1446,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const wallRig = {...rig,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace = .0053;
+      const compassRadius = 42; // In board coordinates, independent of the region count.
       const background = document.createElement("canvas");
       background.width = canvas.width;
       background.height = canvas.height;
@@ -1483,8 +1484,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         let hit;
         let x,y;
         for(let i=0;i<4;i++){
-          x=arc.x+radius*Math.cos(angle);
-          y=arc.y+radius*Math.sin(angle);
+          x=arc.x+arc.radius*Math.cos(angle);
+          y=arc.y+arc.radius*Math.sin(angle);
           hit=rays(tile,x,y,setup);
           const delta=hit.azimuth-angle;
           if(i===3){
@@ -1531,7 +1532,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.lineCap="round";
         for(const arc of tile.arcs){
           surface.beginPath();
-          surface.arc(arc.x,arc.y,radius,arc.start,arc.end);
+          surface.arc(arc.x,arc.y,arc.radius,arc.start,arc.end);
           surface.lineWidth=arc.width;
           surface.strokeStyle="rgba(185,207,216,"+arc.ink+")";
           surface.stroke();
@@ -1546,6 +1547,20 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
           surface.fill();
         }
+      }
+
+      function sampleGlyphOutline(question){
+        outline.setAttribute("d",question.outline);
+        const bounds=outline.getBBox();
+        const scale=Math.min(182/(bounds.width||1),124/(bounds.height||1));
+        const centerX=bounds.x+bounds.width/2,centerY=bounds.y+bounds.height/2;
+        const length=outline.getTotalLength();
+        const count=Math.max(2,Math.ceil(length*scale/2.7));
+        return Array.from({length:count},(_,i)=>{
+          const point=outline.getPointAtLength((i+.5)*length/count);
+          return {x:boardWidth/2+(point.x-centerX)*scale,
+            y:boardHeight/2+(point.y-centerY)*scale};
+        });
       }
 
       function makeTiles(count){
@@ -1569,30 +1584,26 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             ox:position.x+(position.w-scale*boardWidth)/2,
             oy:position.y+(position.h-scale*boardHeight)/2};
           const lampAtReveal=localRig(targetPose);
-          const scratches=preparePattern(q).scratches;
-          const sourceAngle=reflectionAngle(revealPose);
-          let noise=(i+1)*2654435761>>>0;
-          const random=()=>{
-            noise=(Math.imul(noise,1664525)+1013904223)>>>0;
-            return noise/4294967296;
-          };
-          const grooves=scratches.map(scratch=>{
-            const hitX=scratch.x+radius*Math.cos(sourceAngle);
-            const hitY=scratch.y+radius*Math.sin(sourceAngle);
-            const polish=rays(tile,hitX,hitY,lampAtReveal).azimuth;
+          const localRadius=compassRadius/tile.scale;
+          const points=sampleGlyphOutline(q);
+          tile.arcs=points.map(({x,y},sample)=>{
+            const designAngle=rays(tile,x,y,lampAtReveal).azimuth;
+            // Rotate the compass radius toward this point's required reflection.
+            // Both ends extend beyond the point; length varies without moving it.
+            const before=.64+.28*(sample%11)/10;
+            const after=.42+.27*(sample%7)/6;
             return {
-              x:hitX-radius*Math.cos(polish),y:hitY-radius*Math.sin(polish),
-              start:polish-.35-.48*random(),end:polish+.35+.48*random(),
-              polish,width:.52+.25*random(),ink:.09+.045*random()
+              x:x-localRadius*Math.cos(designAngle),
+              y:y-localRadius*Math.sin(designAngle),
+              radius:localRadius,
+              start:designAngle-before,
+              end:designAngle+after,
+              polish:designAngle,
+              width:.57,
+              ink:.24
             };
           });
-          const rough=Array.from({length:120},()=>({
-            x:10+random()*310,y:100+random()*230,
-            start:-2.9+random()*.45,end:-.9+random()*.35,
-            width:.54+.40*random(),ink:.17+.16*random()
-          }));
-          tile.arcs=[...rough,...grooves];
-          tile.glyphSize=grooves.length;
+          tile.glyphSize=points.length;
           return tile;
         });
         paintScratches();
