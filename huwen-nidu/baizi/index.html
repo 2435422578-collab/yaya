@@ -1085,6 +1085,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       key.shadow.bias = -0.00015;
       key.shadow.normalBias = 0.002;
       scene.add(key, key.target);
+      for(const p of rig.fillLamps||[]){
+        const fill=new THREE.SpotLight('#ffe5c5',21*rig.fillPower,4,Math.PI/10,.63,2);
+        fill.position.set(p.x,-p.y,p.z);
+        fill.target.position.copy(pivot);
+        const bulb=mesh(new THREE.SphereGeometry(.037,16,12),warmGlass,scene,false);
+        bulb.position.copy(fill.position);
+        scene.add(fill,fill.target);
+      }
 
       const lensLight = new THREE.PointLight('#ffab65', 0.075, 0.33, 2);
       lensLight.position.set(0, 0, 0.035);
@@ -1461,7 +1469,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
+      const fillPower=.63;
+      const fillLamps=[
+        {x:-.209,y:-1.431,z:.559},
+        {x:.869,y:-1.193,z:.474},
+        {x:.661,y:-.373,z:1.351}
+      ];
+      const wallRig={...rig,lamp,fillLamps,fillPower,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace = .0053;
       const compassRadius = 245; // In board coordinates, independent of the region count.
@@ -1589,12 +1603,21 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function paintGlints(surface,points,scale){
         surface.lineCap="round";
-        for(const {arc,angle,strength} of points){
-          const halfAngle=2.35/(scale*arc.radius);
+        for(const {arc,angle,strength,accent} of points){
+          const halfAngle=(accent?5.8:2.35)/(scale*arc.radius);
           surface.beginPath();
           surface.arc(arc.x,arc.y,arc.radius,Math.max(arc.start,angle-halfAngle),Math.min(arc.end,angle+halfAngle));
-          surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
-          surface.lineWidth=2.3/scale;
+          if(accent){
+            const fade=Math.min(1,Math.max(0,(strength-.06)/.16));
+            surface.strokeStyle="rgba(255,202,133,"+.32*fade+")";
+            surface.lineWidth=6/scale;
+            surface.stroke();
+            surface.strokeStyle="rgba(255,248,229,"+.99*fade+")";
+            surface.lineWidth=3.3/scale;
+          } else {
+            surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
+            surface.lineWidth=2.3/scale;
+          }
           surface.stroke();
         }
       }
@@ -1733,6 +1756,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               if(arc.end>arc.start)tile.arcs.push(arc);
             }
           }
+          // Keep the selected rough grooves stable while the board is moving.
+          tile.fillArcs=tile.arcs.filter((arc,index)=>!arc.valid&&(i+index)%8===0);
           const radius=compassRadius/tile.scale;
           const left=Math.min(...tile.arcs.map(arc=>arc.x-radius));
           const right=Math.max(...tile.arcs.map(arc=>arc.x+radius));
@@ -1826,7 +1851,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.setTransform(scale,0,0,scale,0,0);
         }
         const setup=localRig(pose);
-        let visible=0;
+        const fills=fillLamps.map(light=>localRig(pose,light,fillPower));
+        let visible=0,glintCount=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
@@ -1834,9 +1860,16 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const arc=tile.arcs[i];
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
-            points.push(hit);
+            points.push(!arc.valid&&hit.strength>.11?{...hit,accent:true}:hit);
             if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
+          for(const fill of fills){
+            for(const arc of tile.fillArcs){
+              const hit=atAngle(arc,tile,fill);
+              if(hit&&hit.strength>.072)points.push({...hit,accent:true});
+            }
+          }
+          glintCount+=points.filter(hit=>hit.strength>.11).length;
           tile.glints=points;
           const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
           if(clear)visible++;
@@ -1850,6 +1883,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
         const message=turning?"灯光已开启 · 正在转动":visible+" / "+activeCount+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
+        mainView.dataset.reflections=String(glintCount);
         if(dialog.open){
           drawDetail();
           updateOptics(updateTexture);
