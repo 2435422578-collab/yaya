@@ -1629,6 +1629,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         });
       }
 
+      function findHorizontalPose(tile,angle,pitch){
+        // The radial direction at the top of a circle is vertical. Calibrate
+        // the yaw around that radius so the groove tangent runs left to right.
+        let low=-40,high=43;
+        for(let i=0;i<22;i++){
+          const yaw=(low+high)/2;
+          const setup=localRig({yaw,pitch},homeLamp);
+          const direction=rays(tile,boardWidth/2,boardHeight/2,setup).azimuth;
+          if(direction>angle)low=yaw;else high=yaw;
+        }
+        return {yaw:(low+high)/2,pitch};
+      }
+
       function makeTiles(count){
         const rows = Math.round(Math.sqrt(count * field.h * boardWidth / (field.w * boardHeight)));
         const cellH = field.h / rows;
@@ -1645,11 +1658,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         tiles=glyphs.slice(0,count).map((q,i)=>{
           const position=positions[i];
           const scale=Math.min(position.w/boardWidth,position.h/boardHeight);
-          const targetPose={yaw:-31+(ranks.indexOf(i)+.5)/count*72,pitch:7};
-          const tile={i,...position,scale,targetPose,
+          const rank=ranks.indexOf(i);
+          const targetAngle=-Math.PI/2+((rank+.5)/count-.5)*.45;
+          const targetPitch=-31+((i*53)%101)/100*43;
+          const tile={i,...position,scale,
             ox:position.x+(position.w-scale*boardWidth)/2,
             oy:position.y+(position.h-scale*boardHeight)/2};
-          const lampAtReveal=localRig(targetPose,homeLamp);
+          tile.targetPose=findHorizontalPose(tile,targetAngle,targetPitch);
+          const lampAtReveal=localRig(tile.targetPose,homeLamp);
           const localRadius=compassRadius/tile.scale;
           const points=sampleGlyphOutline(q);
           tile.arcs=points.map(({x,y},sample)=>{
@@ -1658,14 +1674,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const wallSlope=Math.atan2(Math.hypot(designRay.half.x,designRay.half.y),designRay.half.z);
             // Rotate the compass radius toward this point's required reflection.
             // Both ends extend beyond the point; length varies without moving it.
-            const before=.64+.28*(sample%11)/10;
-            const after=.42+.27*(sample%7)/6;
+            const before=.49+.22*(sample%11)/10;
+            const after=.48+.22*(sample%7)/6;
             return {
               x:x-localRadius*Math.cos(designAngle),
               y:y-localRadius*Math.sin(designAngle),
               radius:localRadius,
-              start:designAngle-before,
-              end:designAngle+after,
+              start:Math.max(-2.29,designAngle-before),
+              end:Math.min(-.85,designAngle+after),
               designAngle,wallSlope,
               width:.57,
               ink:.24
