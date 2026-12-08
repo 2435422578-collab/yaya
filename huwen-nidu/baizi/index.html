@@ -1605,7 +1605,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const exposure=1-Math.exp(-58*hit.energy*cosIncidence*fresnel*grooveLobe);
         const strength=exposure*Math.min(1,edge/.06);
         if(strength<.008)return null;
-        return {x,y,angle,strength};
+        return {arc,x,y,angle,strength};
       }
 
       function paintScratches(){
@@ -1671,24 +1671,28 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       }
 
       function paintGlints(surface,points,scale){
+        surface.lineCap="round";
         for(const hit of points){
+          const {arc,angle,strength}=hit;
+          const halfLength=(hit.observation?5.8:2.35)/scale;
+          const halfAngle=halfLength/arc.radius;
+          // The highlight uses the same circle and stops at the etched ends.
+          const start=Math.max(arc.start,angle-halfAngle);
+          const end=Math.min(arc.end,angle+halfAngle);
+          surface.beginPath();
+          surface.arc(arc.x,arc.y,arc.radius,start,end);
           if(hit.observation){
-            const radius=Math.max(2.2,4.2/scale);
-            surface.fillStyle="rgba(255,199,125,"+Math.min(.28,hit.strength*.41)+")";
-            surface.beginPath();
-            surface.ellipse(hit.x,hit.y,radius*2.7,radius*1.9,hit.angle+Math.PI/2,0,Math.PI*2);
-            surface.fill();
-            surface.fillStyle="rgba(255,248,224,"+Math.min(.99,.56+hit.strength*.9)+")";
-            surface.beginPath();
-            surface.ellipse(hit.x,hit.y,radius,radius*.8,hit.angle+Math.PI/2,0,Math.PI*2);
-            surface.fill();
+            const fade=Math.min(1,Math.max(0,(strength-.065)/.14));
+            surface.strokeStyle="rgba(255,202,133,"+.38*fade+")";
+            surface.lineWidth=6.3/scale;
+            surface.stroke();
+            surface.strokeStyle="rgba(255,247,225,"+.98*fade+")";
+            surface.lineWidth=3.1/scale;
           } else {
-            const width=Math.max(1.25,1.15/scale);
-            surface.fillStyle="rgba(255,243,225,"+Math.min(.98,hit.strength*1.25)+")";
-            surface.beginPath();
-            surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
-            surface.fill();
+            surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
+            surface.lineWidth=2.3/scale;
           }
+          surface.stroke();
         }
       }
 
@@ -2014,16 +2018,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
             }
           } else {
-            // Show the strongest measured reflection per light and area.
-            // Positions still come from the actual engraved circular grooves.
+            // Use the same groove samples while dragging and after release.
+            // Do not replace a reflection merely because another groove brightens.
             for(const light of observation){
-              let best=null;
-              for(let i=tile.i%4;i<tile.arcs.length;i+=turning?6:4){
+              for(let i=tile.i%7;i<tile.arcs.length;i+=7){
                 const hit=atAngle(tile.arcs[i],tile,light);
-                if(hit?.strength>.11&&(!best||hit.strength>best.strength))best=hit;
-              }
-              if(best){
-                points.push({...best,observation:true});
+                if(hit?.strength<=.065||!hit)continue;
+                points.push({...hit,observation:true});
                 observationCount++;
               }
             }
