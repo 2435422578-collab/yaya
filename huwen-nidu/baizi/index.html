@@ -307,6 +307,8 @@
     .wall-simulator { align-items: start; }
     .wall-simulator .controls { align-self: start; }
     #wall-stage { aspect-ratio: 4 / 3; min-height: 0; }
+    .wall-zoom-layer { position: absolute; inset: 0; display: grid; place-items: center; perspective: 830px; pointer-events: none; }
+    .wall-zoom-value { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 3px 7px; border-radius: 4px; background: #10201bdd; color: #d8f3e6; font-size: 12px; }
     #wall-canvas, #wall-detail { width: 84%; height: auto; aspect-ratio: 4 / 3; }
     .wall-controls .actions { flex-wrap: wrap; }
     .wall-region-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
@@ -357,12 +359,12 @@
           <a href="?deck=oracle">甲骨文</a>
           <a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a>
         </nav></div>
-      <p>拖动大板寻找反光，点击区域或按编号选择。</p>
+      <p>滚轮放大，按住 Shift 拖动移画面，直接拖动转板寻找反光。</p>
     </header>
     <div class="simulator wall-simulator">
       <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板">
         <span class="stage-tag">光源固定</span>
-        <canvas class="board" id="wall-canvas" width="2000" height="1500" role="img" aria-label="整块亚克力板上的划痕"></canvas>
+        <span class="wall-zoom-layer" id="wall-zoom-layer"><canvas class="board" id="wall-canvas" width="3200" height="2400" role="img" aria-label="整块亚克力板上的划痕"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span>
       </button>
       <section class="controls wall-controls">
         <div class="control-heading"><h2>百字大板</h2></div>
@@ -383,7 +385,7 @@
     <header class="inspection-header"><h2 id="wall-dialog-title">百字大板 · 整板光路</h2><button class="action" id="wall-dialog-close" type="button" autofocus>关闭</button></header>
     <div class="inspection-layout">
       <div>
-        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas class="board" id="wall-detail" width="2000" height="1500"></canvas></button>
+        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><span class="wall-zoom-layer" id="wall-detail-zoom-layer"><canvas class="board" id="wall-detail" width="3200" height="2400"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
         <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
@@ -1411,14 +1413,115 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const regionSelect=document.getElementById("wall-region");
       const opticsCanvas=document.getElementById("wall-optical-scene");
       const field={x:60,y:60,w:1880,h:1380};
-      const source=document.createElement("canvas");source.width=boardWidth;source.height=boardHeight;
       const wallStartPose={yaw:-33,pitch:30};
       let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
       let selectedIndex=0;
 
-      // A fixed light and fixed eye define the reflection half-vector. Each region is
-      // engraved for a different board orientation, so only a small angular cohort
-      // forms a legible glyph at any one pose.
+      const wallRig = {...rig,boardWidth:rig.boardHeight*4/3};
+      const unitPerPixel = wallRig.boardWidth / 2000;
+      const plateFace = .0053;
+      const background = document.createElement("canvas");
+      background.width = canvas.width;
+      background.height = canvas.height;
+      const bg = background.getContext("2d");
+
+      // Work in the acrylic's local coordinates, with the fixed lamp and eye
+      // transformed by the inverse of the plate's pitch and yaw.
+      function localRig({yaw,pitch}){
+        const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
+        const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
+        function inverse({x,y,z}){
+          const py=cp*y+sp*z, pz=cp*z-sp*y;
+          return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
+        }
+        return {lamp:inverse(wallRig.lamp),eye:inverse(wallRig.eye)};
+      }
+
+      function rays(tile,x,y,setup){
+        const px=(tile.ox+tile.scale*x-1000)*unitPerPixel;
+        const py=(tile.oy+tile.scale*y-750)*unitPerPixel;
+        const lx=setup.lamp.x-px,ly=setup.lamp.y-py,lz=setup.lamp.z-plateFace;
+        const ex=setup.eye.x-px,ey=setup.eye.y-py,ez=setup.eye.z-plateFace;
+        const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
+        return {
+          azimuth:Math.atan2(ly/dl+ey/de,lx/dl+ex/de),
+          energy:lz>0&&ez>0?Math.min(1,lz/dl*2.15/(dl*dl)):0
+        };
+      }
+
+      function atAngle(arc,tile,setup){
+        // A circular groove glints where the in-plane half vector is radial
+        // (perpendicular to its tangent). Iterate at the candidate point.
+        const middle=(arc.start+arc.end)/2;
+        let angle=middle;
+        let hit;
+        let x,y;
+        for(let i=0;i<4;i++){
+          x=arc.x+radius*Math.cos(angle);
+          y=arc.y+radius*Math.sin(angle);
+          hit=rays(tile,x,y,setup);
+          const delta=hit.azimuth-angle;
+          if(i===3){
+            if(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))>.004)return null;
+            break;
+          }
+          angle=middle+Math.atan2(Math.sin(hit.azimuth-middle),Math.cos(hit.azimuth-middle));
+        }
+        const edge=Math.min(angle-arc.start,arc.end-angle);
+        if(edge<=0||x<0||x>boardWidth||y<0||y>boardHeight)return null;
+        const strength=Math.min(1,edge/.07)*hit.energy;
+        if(!strength)return null;
+        // The short polished part of a groove is brighter than the rough
+        // ends. Those ends, and the surrounding scratches, still catch light.
+        const polish=arc.polish==null?0:Math.exp(-Math.pow((angle-arc.polish)/.064,4));
+        return {x,y,angle,polish,strength:strength*(.035+.965*polish)};
+      }
+
+      function paintScratches(){
+        const scale=background.width/2000;
+        bg.setTransform(scale,0,0,scale,0,0);
+        const gradient=bg.createLinearGradient(0,0,2000,1500);
+        gradient.addColorStop(0,"#263947");
+        gradient.addColorStop(.5,"#0d1b25");
+        gradient.addColorStop(1,"#162a35");
+        bg.fillStyle=gradient;
+        bg.fillRect(0,0,2000,1500);
+        for(const tile of tiles){
+          bg.save();
+          bg.translate(tile.ox,tile.oy);
+          bg.scale(tile.scale,tile.scale);
+          paintGrooves(bg,tile);
+          bg.restore();
+        }
+        bg.strokeStyle="#a3cad0";
+        bg.lineWidth=5;
+        bg.strokeRect(6,6,1988,1488);
+      }
+
+      function paintGrooves(surface,tile){
+        surface.beginPath();
+        surface.rect(0,0,boardWidth,boardHeight);
+        surface.clip();
+        surface.lineCap="round";
+        for(const arc of tile.arcs){
+          surface.beginPath();
+          surface.arc(arc.x,arc.y,radius,arc.start,arc.end);
+          surface.lineWidth=arc.width;
+          surface.strokeStyle="rgba(185,207,216,"+arc.ink+")";
+          surface.stroke();
+        }
+      }
+
+      function paintGlints(surface,points,scale){
+        for(const hit of points){
+          const width=Math.max(1.25,1.15/scale);
+          surface.fillStyle="rgba(230,250,255,"+Math.min(.98,hit.strength*1.35)+")";
+          surface.beginPath();
+          surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
+          surface.fill();
+        }
+      }
+
       function makeTiles(count){
         const rows = Math.round(Math.sqrt(count * field.h * boardWidth / (field.w * boardHeight)));
         const cellH = field.h / rows;
@@ -1433,99 +1536,146 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
         const glyphs = JSON.parse(document.getElementById("wall-oracle-bank").textContent);
         tiles=glyphs.slice(0,count).map((q,i)=>{
+          const position=positions[i];
+          const scale=Math.min(position.w/boardWidth,position.h/boardHeight);
+          const targetPose={yaw:-31+(ranks.indexOf(i)+.5)/count*72,pitch:7};
+          const tile={i,...position,scale,targetPose,
+            ox:position.x+(position.w-scale*boardWidth)/2,
+            oy:position.y+(position.h-scale*boardHeight)/2};
+          const lampAtReveal=localRig(targetPose);
           const scratches=preparePattern(q).scratches;
-          const shuffled=(ranks.indexOf(i)+.5)/count;
-          const targetYaw=-31+shuffled*72;
-          const targetPose={yaw:targetYaw,pitch:7};
-          const preferred=reflectionAngle(targetPose);
-          const baseAngle=reflectionAngle(revealPose);
-          for(const scratch of scratches){
-            const hitX=scratch.x+radius*Math.cos(baseAngle);
-            const hitY=scratch.y+radius*Math.sin(baseAngle);
-            scratch.x=hitX-radius*Math.cos(preferred);
-            scratch.y=hitY-radius*Math.sin(preferred);
-            const offset=(scratch.variation-.5)*.012;
-            scratch.start=preferred-.052+offset;
-            scratch.end=preferred+.052+offset;
-          }
-          const base=document.createElement("canvas");base.width=boardWidth;base.height=boardHeight;
-          const b=base.getContext("2d");b.lineCap="round";
-          // The unlit plate shows long overlapping compass arcs. Their positions
-          // are independent of the target outline, so the answer is not readable
-          // from the static engraving texture.
+          const sourceAngle=reflectionAngle(revealPose);
           let noise=(i+1)*2654435761>>>0;
-          const rnd=()=>{noise=(Math.imul(noise,1664525)+1013904223)>>>0;return noise/4294967296};
-          for(let k=0;k<105;k++){
-            const cx=10+rnd()*310,cy=100+rnd()*230;
-            const start=-2.9+rnd()*.45,end=-.55-rnd()*.35;
-            b.beginPath();b.arc(cx,cy,radius,start,end);
-            b.lineWidth=.34+rnd()*.28;
-            b.strokeStyle="rgba(176,197,205,"+(.09+rnd()*.07)+")";
-            b.stroke();
-          }
-          for(const scratch of scratches){
-            b.beginPath();
-            b.arc(scratch.x,scratch.y,radius,preferred-.56-scratch.variation*.2,preferred+.64);
-            b.lineWidth=.45;
-            b.strokeStyle="rgba(172,193,201,.042)";
-            b.stroke();
-          }
-          return {i,scratches,base,targetPose,...positions[i]};
+          const random=()=>{
+            noise=(Math.imul(noise,1664525)+1013904223)>>>0;
+            return noise/4294967296;
+          };
+          const grooves=scratches.map(scratch=>{
+            const hitX=scratch.x+radius*Math.cos(sourceAngle);
+            const hitY=scratch.y+radius*Math.sin(sourceAngle);
+            const polish=rays(tile,hitX,hitY,lampAtReveal).azimuth;
+            return {
+              x:hitX-radius*Math.cos(polish),y:hitY-radius*Math.sin(polish),
+              start:polish-.35-.48*random(),end:polish+.35+.48*random(),
+              polish,width:.44+.25*random(),ink:.07+.035*random()
+            };
+          });
+          const rough=Array.from({length:120},()=>({
+            x:10+random()*310,y:100+random()*230,
+            start:-2.9+random()*.45,end:-.9+random()*.35,
+            width:.45+.38*random(),ink:.13+.14*random()
+          }));
+          tile.arcs=[...rough,...grooves];
+          tile.glyphSize=grooves.length;
+          return tile;
         });
+        paintScratches();
         countValue.value=String(count);
-        if(selectedIndex>=count)selectedIndex=count-1;
+        selectedIndex=Math.min(selectedIndex,count-1);
         regionSelect.replaceChildren(...tiles.map(t=>new Option(String(t.i+1).padStart(3,"0"),String(t.i))));
         selectRegion(selectedIndex);
       }
-      function drawTile(target,tile,angle){
-        const surface=target.getContext("2d");
-        surface.setTransform(1,0,0,1,0,0);
-        surface.clearRect(0,0,target.width,target.height);
-        surface.drawImage(tile.base,0,0,target.width,target.height);
-        surface.setTransform(target.width/boardWidth,0,0,target.height/boardHeight,0,0);
-        let visible=0;
-        for(const scratch of tile.scratches){
-          const margin=Math.min(angle-scratch.start,scratch.end-angle);
-          if(margin<=0)continue;
-          const strength=Math.min(1,margin/.035);
-          const x=scratch.x+radius*Math.cos(angle),y=scratch.y+radius*Math.sin(angle);
-          for(const [size,color,opacity] of [[3.4,"116,222,242",.28],[2.05,"232,251,255",.96]]){
-            surface.fillStyle="rgba("+color+","+opacity*strength+")";
-            surface.beginPath();
-            surface.ellipse(x,y,size,size*.76,angle+Math.PI/2,0,Math.PI*2);
-            surface.fill();
-          }
-          if(strength>.5)visible++;
-        }
-        return visible;
-      }
+
       function draw(){
         pending=0;
-        const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
-        g.addColorStop(0,"#263947");g.addColorStop(.5,"#0d1b25");g.addColorStop(1,"#162a35");
-        ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
-        const angle=reflectionAngle(pose);
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.drawImage(background,0,0);
+        const renderScale=canvas.width/2000;
+        ctx.setTransform(renderScale,0,0,renderScale,0,0);
+        const setup=localRig(pose);
         let visible=0;
-        for(const t of tiles){
-          const glints=drawTile(source,t,angle);
-          if(glints>t.scratches.length*.6)visible++;
-          const scale=Math.min(t.w/boardWidth,t.h/boardHeight);
-          const w=scale*boardWidth,h=scale*boardHeight;
-          ctx.drawImage(source,t.x+(t.w-w)/2,t.y+(t.h-h)/2,w,h);
+        for(const tile of tiles){
+          const points=tile.arcs.map(arc=>atAngle(arc,tile,setup)).filter(Boolean);
+          const clear=points.filter(hit=>hit.polish>.5&&hit.strength>.20).length>tile.glyphSize*.6;
+          if(clear)visible++;
+          ctx.save();
+          ctx.translate(tile.ox,tile.oy);
+          ctx.scale(tile.scale,tile.scale);
+          paintGlints(ctx,points,tile.scale);
+          ctx.restore();
           ctx.font="17px monospace";
-          ctx.fillStyle=t===selected?"#d8f3e6":"rgba(219,237,243,.67)";
-          ctx.fillText(String(t.i+1).padStart(3,"0"),t.x+8,t.y+23);
+          ctx.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.67)";
+          ctx.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
+          if(tile===selected){
+            const surface=preview.getContext("2d");
+            surface.setTransform(preview.width/boardWidth,0,0,preview.height/boardHeight,0,0);
+            surface.fillStyle="#101e28";
+            surface.fillRect(0,0,boardWidth,boardHeight);
+            surface.save();
+            paintGrooves(surface,tile);
+            paintGlints(surface,points,1);
+            surface.restore();
+            previewLabel.textContent=clear?"所选区域已显影":"所选区域还未形成清楚字形";
+          }
         }
-        const selectedGlints=drawTile(preview,selected,angle);
-        previewLabel.textContent=selectedGlints>selected.scratches.length*.6?"所选区域已显影":"所选区域当前仅见划痕";
-        ctx.strokeStyle="#a3cad0";ctx.lineWidth=5;ctx.strokeRect(6,6,canvas.width-12,canvas.height-12);
-        status.textContent=visible===0?"当前角度仅见划痕 · 光源固定":visible+" / "+tiles.length+" 处形成较完整高光 · 光源固定";
-        canvas.style.transform="rotateX("+pose.pitch*.16+"deg) rotateY("+pose.yaw*.16+"deg)";
+        status.textContent=visible===0?"当前没有清晰字形 · 光源固定":visible+" / "+tiles.length+" 处清晰显影 · 光源固定";
+        canvas.style.transform="rotateX("+pose.pitch*.28+"deg) rotateY("+pose.yaw*.28+"deg)";
         if(dialog.open){
           drawDetail();
           updateOptics(true);
         }
       }
+      function attachZoom(viewport,layer){
+        let zoom=1,panX=0,panY=0,drag=null,panned=false;
+        const apply=()=>{
+          const limitX=viewport.clientWidth*Math.max(0,(zoom*.84-1)/2);
+          const limitY=viewport.clientHeight*Math.max(0,(zoom*.84-1)/2);
+          panX=Math.max(-limitX,Math.min(limitX,panX));
+          panY=Math.max(-limitY,Math.min(limitY,panY));
+          layer.style.transform="translate("+panX+"px,"+panY+"px) scale("+zoom+")";
+          viewport.querySelector(".wall-zoom-value").textContent=Math.round(zoom*100)+"%";
+        };
+        const resize=(next,clientX,clientY)=>{
+          const bounds=viewport.getBoundingClientRect();
+          const x=clientX-bounds.left-bounds.width/2,y=clientY-bounds.top-bounds.height/2;
+          next=Math.max(1,Math.min(6,next));
+          const ratio=next/zoom;
+          panX=x+(panX-x)*ratio;
+          panY=y+(panY-y)*ratio;
+          zoom=next;
+          apply();
+        };
+        viewport.addEventListener("wheel",event=>{
+          if(event.ctrlKey||event.deltaY===0)return;
+          if(zoom===1&&event.deltaY>0)return;
+          event.preventDefault();
+          const units=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
+          const delta=Math.max(-240,Math.min(240,event.deltaY*units));
+          resize(zoom*Math.exp(-delta*.0024),event.clientX,event.clientY);
+        },{passive:false});
+        viewport.addEventListener("keydown",event=>{
+          if(!["+","=","-","0"].includes(event.key))return;
+          event.preventDefault();
+          const bounds=viewport.getBoundingClientRect();
+          resize(event.key==="0"?1:zoom*(event.key==="-"?.8:1.25),
+            bounds.left+bounds.width/2,bounds.top+bounds.height/2);
+        });
+        viewport.addEventListener("pointerdown",event=>{
+          panned=false;
+          if(!event.shiftKey||event.button!==0||zoom===1)return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          drag={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY};
+          viewport.setPointerCapture(event.pointerId);
+        },true);
+        viewport.addEventListener("pointermove",event=>{
+          if(!drag||event.pointerId!==drag.id)return;
+          panX=drag.panX+event.clientX-drag.x;
+          panY=drag.panY+event.clientY-drag.y;
+          panned=true;
+          apply();
+        });
+        for(const event of ["pointerup","pointercancel","lostpointercapture"]){
+          viewport.addEventListener(event,()=>{drag=null;});
+        }
+        viewport.addEventListener("click",event=>{
+          if(!panned||!event.detail)return;
+          panned=false;
+          event.stopImmediatePropagation();
+        },true);
+        return ()=>{zoom=1;panX=0;panY=0;apply();};
+      }
+
       function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
       function setPose(p){pose=clampPose(p);yaw.value=Math.round(pose.yaw);pitch.value=Math.round(pose.pitch);
         document.getElementById("wall-yaw-value").value=yaw.value+"°";
@@ -1544,7 +1694,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const engine=document.getElementById("three-engine").textContent;
           const sourceUrl=URL.createObjectURL(new Blob([engine],{type:"text/javascript"}));
           studioLoad=import(sourceUrl).then(THREE=>{
-            studio=createOpticalStudio(THREE,opticsCanvas,canvas,{...rig,boardWidth:rig.boardHeight*4/3});
+            studio=createOpticalStudio(THREE,opticsCanvas,canvas,wallRig);
             document.getElementById("wall-optical-status").hidden=true;
             updateOptics(true);
           }).catch(e=>{document.getElementById("wall-optical-status").textContent="当前浏览器无法开启三维光路";console.warn(e)})
@@ -1574,6 +1724,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const tile=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
         if(tile)selectRegion(tile.i);
       });
+      const resetMainZoom=attachZoom(stage,document.getElementById("wall-zoom-layer"));
+      const resetDetailZoom=attachZoom(detailStage,document.getElementById("wall-detail-zoom-layer"));
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
       yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
@@ -1586,7 +1738,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         updateOptics(true);
       };
       const reveal=()=>setPose(selected.targetPose);
-      const reset=()=>setPose(wallStartPose);
+      const reset=()=>{resetMainZoom();resetDetailZoom();setPose(wallStartPose);};
       document.getElementById("wall-reveal").onclick=reveal;
       document.getElementById("wall-detail-reveal").onclick=reveal;
       document.getElementById("wall-reset").onclick=reset;
