@@ -377,55 +377,31 @@
           <a href="?deck=oracle">甲骨文</a>
           <a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a>
         </nav></div>
-      <p>拖动可见观察高光；找出目标字形的位置，锁定后开灯验证。</p>
+      <p>灯光已开启。拖动转板，滚轮放大。</p>
     </header>
     <div class="simulator wall-simulator">
       <div>
-      <div class="wall-zoom-toolbar" id="wall-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button><button type="button" class="action primary" id="wall-focus">放大所选区域</button></div>
-      <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板">
-        <span class="stage-tag">观察者视角</span>
-        <canvas id="wall-view-canvas" role="img" aria-label="整块亚克力板上的划痕"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span>
-      </button>
-      <canvas id="wall-canvas" width="3200" height="2400" hidden style="display:none"></canvas>
+        <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板，滚轮缩放">
+          <span class="stage-tag">观察者视角</span>
+          <canvas id="wall-view-canvas" role="img" aria-label="整块亚克力板上的划痕与反光"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span>
+        </button>
+        <canvas id="wall-canvas" width="3200" height="2400" hidden style="display:none"></canvas>
       </div>
       <section class="controls wall-controls">
         <div class="control-heading"><h2>百字大板</h2></div>
-        <div class="axes">
-          <div class="axis"><label for="wall-count">有效字形数量</label><output id="wall-count-value" for="wall-count">20</output><input type="range" id="wall-count" min="10" max="30" step="1" value="20"></div>
-          <div class="axis"><label for="wall-yaw">左右转动</label><output id="wall-yaw-value" for="wall-yaw">-33°</output><input type="range" id="wall-yaw" min="-46" max="46" value="-33"></div>
-          <div class="axis"><label for="wall-pitch">前后倾斜</label><output id="wall-pitch-value" for="wall-pitch">30°</output><input type="range" id="wall-pitch" min="-34" max="34" value="30"></div>
-          <label class="wall-region-label" for="wall-region">已选位置 <select id="wall-region"></select></label>
-        </div>
-        <div class="wall-match"><label class="wall-region-label" for="wall-card">目标字形 <select id="wall-card"></select></label><svg id="wall-card-glyph" role="img" aria-label="本题的甲骨文字形"><path/></svg><button class="action" type="button" id="wall-record">记录配对</button><p class="input-note" id="wall-match-status" role="status"></p></div>
-        <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">锁定并开灯</button><button class="action" id="wall-reset" type="button">换题</button></div>
-        <p class="input-note" id="wall-status" role="status">当前角度仅见划痕</p>
-        <details class="wall-lamp-panel" open><summary>光源位置</summary><div class="wall-lamp-controls" data-lamp-controls>
-<label class="axis" for="wall-lamp-x"><span>左右</span><output data-lamp-value="x">57 cm</output><input id="wall-lamp-x" data-lamp-axis="x" type="range" min="-90" max="100" value="57"></label>
-<label class="axis" for="wall-lamp-y"><span>高度</span><output data-lamp-value="y">88 cm</output><input id="wall-lamp-y" data-lamp-axis="y" type="range" min="20" max="140" value="88"></label>
-<label class="axis" for="wall-lamp-z"><span>离板距离</span><output data-lamp-value="z">108 cm</output><input id="wall-lamp-z" data-lamp-axis="z" type="range" min="55" max="180" value="108"></label>
-<button type="button" class="action" data-lamp-reset>复位光源</button>
-</div></details>
-        <div class="wall-lens"><canvas id="wall-selected-preview" width="660" height="566" role="img" aria-label="所选区域的放大画面"></canvas><p class="input-note" id="wall-selected-label"></p></div>
+        <div class="axis"><label for="wall-count">有效字形数量</label><output id="wall-count-value" for="wall-count">20</output><input type="range" id="wall-count" min="10" max="30" step="1" value="20"></div>
+        <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">看显影</button></div>
+        <p class="input-note" id="wall-status" role="status">灯光已开启</p>
       </section>
     </div>
     <footer class="glyph-credit">甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。<a href="https://github.com/aylqs2025/oracle-bone-jgw-1203/tree/v0.3">字形数据来源</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
   </main>
-  <dialog class="inspection" id="wall-focus-dialog" aria-labelledby="wall-focus-title">
-    <header class="inspection-header"><h2 id="wall-focus-title">划痕放大</h2><button class="action" id="wall-focus-close" type="button" autofocus>关闭</button></header>
-    <button class="stage" id="wall-focus-stage" type="button" aria-label="拖动改变整板角度">
-      <span class="stage-tag">拖动转板</span>
-      <canvas id="wall-focus-canvas" width="2000" height="1132" role="img" aria-label="放大的划痕区域"></canvas>
-    </button>
-    <div class="actions"><button class="action" id="wall-focus-reveal" type="button">锁定并开灯</button><button class="action" id="wall-focus-reset" type="button">复位角度</button></div>
-  </dialog>
-
   <dialog class="inspection with-optics" id="wall-dialog" aria-labelledby="wall-dialog-title">
     <header class="inspection-header"><h2 id="wall-dialog-title">百字大板 · 整板光路</h2><button class="action" id="wall-dialog-close" type="button" autofocus>关闭</button></header>
     <div class="inspection-layout">
       <div>
-        <div class="wall-zoom-toolbar" id="wall-detail-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button></div>
         <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
-        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">锁定并开灯</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
+        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
       <section>
@@ -439,7 +415,6 @@
 <label class="axis" for="wall-scene-lamp-x"><span>左右</span><output data-lamp-value="x">57 cm</output><input id="wall-scene-lamp-x" data-lamp-axis="x" type="range" min="-90" max="100" value="57"></label>
 <label class="axis" for="wall-scene-lamp-y"><span>高度</span><output data-lamp-value="y">88 cm</output><input id="wall-scene-lamp-y" data-lamp-axis="y" type="range" min="20" max="140" value="88"></label>
 <label class="axis" for="wall-scene-lamp-z"><span>离板距离</span><output data-lamp-value="z">108 cm</output><input id="wall-scene-lamp-z" data-lamp-axis="z" type="range" min="55" max="180" value="108"></label>
-<button type="button" class="action" data-lamp-reset>复位光源</button>
 </div></details>
       </section>
     </div>
@@ -1229,31 +1204,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         renderer.render(scene, camera);
       }
 
-      function setLampEnabled(enabled,power=1){
-        key.visible=enabled;
-        key.intensity=21*power;
-        beam.visible=enabled&&power>.5;
-        lensLight.visible=enabled;
-        lensLight.intensity=.075*power;
-      }
-      const observationFill=[];
-      function showObservationFill(positions,power){
-        while(observationFill.length<positions.length){
-          const fill=new THREE.SpotLight('#ffe5c5',21*power,4,Math.PI/10,.63,2);
-          const bulb=mesh(new THREE.SphereGeometry(.035,16,12),warmGlass,scene,false);
-          scene.add(fill,fill.target);
-          observationFill.push({fill,bulb});
-        }
-        observationFill.forEach(({fill,bulb},i)=>{
-          const p=positions[i];
-          fill.visible=bulb.visible=!!p;
-          if(p){
-            fill.position.set(p.x,-p.y,p.z);
-            bulb.position.copy(fill.position);
-          }
-        });
-      }
-      return { render, setLampPosition, setLampEnabled, showObservationFill };
+      return { render, setLampPosition };
     }
 
     function startOverview() {
@@ -1500,31 +1451,15 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     function startWall() {
       const canvas=document.getElementById("wall-canvas"),ctx=canvas.getContext("2d");
       const mainView=document.getElementById("wall-view-canvas");
-      const yaw=document.getElementById("wall-yaw"),pitch=document.getElementById("wall-pitch");
       const countInput=document.getElementById("wall-count"),countValue=document.getElementById("wall-count-value");
       const stage=document.getElementById("wall-stage"),status=document.getElementById("wall-status");
       const dialog=document.getElementById("wall-dialog"),detail=document.getElementById("wall-detail");
-      const preview=document.getElementById("wall-selected-preview"),previewLabel=document.getElementById("wall-selected-label");
       const detailStage=document.getElementById("wall-detail-stage"),detailStatus=document.getElementById("wall-detail-status");
-      const regionSelect=document.getElementById("wall-region");
       const opticsCanvas=document.getElementById("wall-optical-scene");
-      const focusDialog=document.getElementById("wall-focus-dialog");
-      const focusStage=document.getElementById("wall-focus-stage");
-      const focusCanvas=document.getElementById("wall-focus-canvas");
-      const field={x:60,y:60,w:1880,h:1380};
-      const wallStartPose={yaw:-33,pitch:30};
-      let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
-      let selectedIndex=0;
+      const verifyPose={yaw:13,pitch:-13};
+      let pose={...verifyPose},pending=0,tiles=[],studio=null,studioLoad=null,textureDirty=true;
 
       const homeLamp={...rig.lamp};
-      // A weaker, higher observation lamp makes incidental specular points.
-      // The engraved glyphs are calibrated for the separate verification lamp.
-      const observationLights=[
-        {x:-.209,y:-1.431,z:.559},
-        {x:.869,y:-1.193,z:.474},
-        {x:.661,y:-.373,z:1.351}
-      ];
-      const observationPower=.63;
       const lamp={...homeLamp};
       const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
@@ -1652,46 +1587,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
       }
 
-      function drawSlotMarker(surface,tile){
-        if(locked&&tile.glyphSize){
-          const cardIndex=targets.findIndex(card=>card.slot===tile.i);
-          surface.fillStyle="#f4e1a6";
-          surface.font="bold 17px monospace";
-          surface.fillText("字形 "+labelCard(cardIndex),tile.cx-32,tile.cy-119);
-        } else if(!locked&&userPicked&&tile===selected){
-          surface.strokeStyle="#85e1c2";
-          surface.lineWidth=2;
-          surface.beginPath();
-          surface.arc(tile.cx,tile.cy,105,0,Math.PI*2);
-          surface.stroke();
-          surface.fillStyle="#85e1c2";
-          surface.font="18px monospace";
-          surface.fillText(labelSlot(tile.i),tile.cx+60,tile.cy-56);
-        }
-      }
-
       function paintGlints(surface,points,scale){
         surface.lineCap="round";
-        for(const hit of points){
-          const {arc,angle,strength}=hit;
-          const halfLength=(hit.observation?5.8:2.35)/scale;
-          const halfAngle=halfLength/arc.radius;
-          // The highlight uses the same circle and stops at the etched ends.
-          const start=Math.max(arc.start,angle-halfAngle);
-          const end=Math.min(arc.end,angle+halfAngle);
+        for(const {arc,angle,strength} of points){
+          const halfAngle=2.35/(scale*arc.radius);
           surface.beginPath();
-          surface.arc(arc.x,arc.y,arc.radius,start,end);
-          if(hit.observation){
-            const fade=Math.min(1,Math.max(0,(strength-.065)/.14));
-            surface.strokeStyle="rgba(255,202,133,"+.38*fade+")";
-            surface.lineWidth=6.3/scale;
-            surface.stroke();
-            surface.strokeStyle="rgba(255,247,225,"+.98*fade+")";
-            surface.lineWidth=3.1/scale;
-          } else {
-            surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
-            surface.lineWidth=2.3/scale;
-          }
+          surface.arc(arc.x,arc.y,arc.radius,Math.max(arc.start,angle-halfAngle),Math.min(arc.end,angle+halfAngle));
+          surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
+          surface.lineWidth=2.3/scale;
           surface.stroke();
         }
       }
@@ -1723,15 +1626,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return {yaw:(low+high)/2,pitch};
       }
 
-      let roundSeed=Date.now()>>>0,locked=false,userPicked=false;
-      let targets=[],matches=new Map();
-      const cardSelect=document.getElementById("wall-card");
-      const cardView=document.getElementById("wall-card-glyph");
-      const cardPath=cardView.querySelector("path");
-      const recordButton=document.getElementById("wall-record");
-      const matchStatus=document.getElementById("wall-match-status");
-      const verifyPose={yaw:13,pitch:-13};
-      const roundControls=[...document.querySelectorAll("[data-lamp-axis]")];
+      const roundSeed=Date.now()>>>0;
+      let activeCount=0;
 
       function makeRandom(seed){
         return ()=>{
@@ -1779,17 +1675,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         };
       }
 
-      function labelSlot(index){return String(index+1).padStart(3,"0");}
-      function labelCard(index){return String(index+1).padStart(2,"0");}
-
       function makeTiles(count){
         const random=makeRandom(roundSeed);
         const glyphs=JSON.parse(document.getElementById("wall-oracle-bank").textContent);
-        const templates=glyphs.map(q=>{
-          const points=sampleGlyphOutline(q);
-          const box=outline.getBBox();
-          return {q,points,viewBox:[box.x-4,box.y-4,box.width+8,box.height+8].join(" ")};
-        });
+        const templates=glyphs.map(q=>({points:sampleGlyphOutline(q)}));
         const eligible=shuffled(templates,random).slice(0,count);
         const positions=makePositions(makeRandom(roundSeed^0x4db21c17));
         const available=shuffled(positions.map((p,i)=>({...p,i})),random)
@@ -1853,74 +1742,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           return tile;
         });
 
-        targets=shuffled(winningSlots.map(slot=>({slot,template:atSlot.get(slot)})),random);
+        activeCount=count;
         countValue.value=String(count);
-        locked=false;
-        for(const button of revealButtons)button.textContent="锁定并开灯";
-        userPicked=false;
-        matches.clear();
-        Object.assign(lamp,homeLamp);
-        for(const input of roundControls)input.disabled=true;
-        lampSliders();
-        regionSelect.replaceChildren(new Option("请在板上点选",""),...tiles.map(tile=>new Option(labelSlot(tile.i),String(tile.i))));
-        cardSelect.replaceChildren(...targets.map((_,i)=>new Option("字形 "+labelCard(i),String(i))));
         paintScratches();
-        selectRegion(0,false);
-        setPose(wallStartPose);
-        refreshCard();
-      }
-
-      function refreshCard(){
-        const index=Number(cardSelect.value);
-        const card=targets[index];
-        cardPath.setAttribute("d",card.template.q.outline);
-        cardView.setAttribute("viewBox",card.template.viewBox);
-        recordButton.disabled=locked||!userPicked;
-        const entry=matches.get(index);
-        const progress="已记录 "+matches.size+" / "+targets.length+" 组";
-        matchStatus.textContent=locked?
-          "正确 "+targets.filter((item,i)=>matches.get(i)===item.slot).length+" / "+targets.length+" 组。字形 "+labelCard(index)+" → 位置 "+labelSlot(card.slot)+"。":
-          progress+(entry===undefined?"。":"。当前字形配对位置 "+labelSlot(entry)+"。");
-      }
-
-      cardSelect.addEventListener("change",()=>{
-        const index=Number(cardSelect.value);
-        const found=locked?targets[index].slot:matches.get(index);
-        if(found!==undefined)selectRegion(found);
-        else refreshCard();
-      });
-      recordButton.onclick=()=>{
-        if(!userPicked||locked)return;
-        const index=Number(cardSelect.value);
-        for(const [other,slot] of matches){
-          if(other!==index&&slot===selectedIndex)matches.delete(other);
-        }
-        matches.set(index,selectedIndex);
-        const next=targets.findIndex((_,i)=>!matches.has(i));
-        if(next>=0){
-          cardSelect.value=String(next);
-          userPicked=false;
-          regionSelect.value="";
-          schedule();
-        }
-        refreshCard();
-      };
-
-      function drawFocused(tile,points){
-        const surface=focusCanvas.getContext("2d");
-        const bounds=focusCanvas.getBoundingClientRect();
-        if(!bounds.width||!bounds.height)return;
-        const width=focusCanvas.width,height=focusCanvas.height;
-        const ratio=Math.min(bounds.width/boardWidth,bounds.height/boardHeight)*.92;
-        const scaleX=ratio*width/bounds.width,scaleY=ratio*height/bounds.height;
-        surface.setTransform(1,0,0,1,0,0);
-        surface.fillStyle="#101e28";
-        surface.fillRect(0,0,width,height);
-        surface.setTransform(scaleX,0,0,scaleY,(width-boardWidth*scaleX)/2,(height-boardHeight*scaleY)/2);
-        surface.save();
-        paintGrooves(surface,tile);
-        paintGlints(surface,points,1);
-        surface.restore();
+        turnToReveal();
       }
 
       function boardProjection(viewport,zoom,panX,panY){
@@ -1979,7 +1804,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           if(!useBaseTexture)paintGrooves(surface,tile);
           paintGlints(surface,tile.glints||[],tile.scale);
           surface.restore();
-          drawSlotMarker(surface,tile);
         }
         surface.restore();
         surface.strokeStyle="#a3cad0";
@@ -1991,7 +1815,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       let lastTextureFrame=-Infinity;
       function draw(time){
         pending=0;
-        const turning=[stage,detailStage,focusStage].some(surface=>surface.hasAttribute("data-dragging"));
+        const turning=[stage,detailStage].some(surface=>surface.hasAttribute("data-dragging"));
         const stride=turning?3:1;
         const updateTexture=dialog.open&&(!turning||time-lastTextureFrame>=42);
         if(updateTexture){
@@ -2001,36 +1825,20 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const scale=canvas.width/2000;
           ctx.setTransform(scale,0,0,scale,0,0);
         }
-        yawValue.value=Math.round(pose.yaw)+"°";
-        pitchValue.value=Math.round(pose.pitch)+"°";
-        const setup=locked?localRig(pose):null;
-        const observation=locked?[]:observationLights.map(light=>localRig(pose,light,observationPower));
-        let visible=0,observationCount=0;
+        const setup=localRig(pose);
+        let visible=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          if(locked){
-            for(let i=0;i<tile.arcs.length;i+=stride){
-              const arc=tile.arcs[i];
-              const hit=atAngle(arc,tile,setup);
-              if(!hit)continue;
-              points.push(hit);
-              if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
-            }
-          } else {
-            // Use the same groove samples while dragging and after release.
-            // Do not replace a reflection merely because another groove brightens.
-            for(const light of observation){
-              for(let i=tile.i%7;i<tile.arcs.length;i+=7){
-                const hit=atAngle(tile.arcs[i],tile,light);
-                if(hit?.strength<=.065||!hit)continue;
-                points.push({...hit,observation:true});
-                observationCount++;
-              }
-            }
+          for(let i=0;i<tile.arcs.length;i+=stride){
+            const arc=tile.arcs[i];
+            const hit=atAngle(arc,tile,setup);
+            if(!hit)continue;
+            points.push(hit);
+            if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           tile.glints=points;
-          const clear=locked&&aligned>Math.ceil(tile.glyphSize/stride)*.6;
+          const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
           if(clear)visible++;
           if(updateTexture){
             ctx.save();
@@ -2038,32 +1846,18 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             ctx.scale(tile.scale,tile.scale);
             paintGlints(ctx,points,tile.scale);
             ctx.restore();
-            drawSlotMarker(ctx,tile);
-          }
-          if(tile===selected&&(focusDialog.open||!turning)){
-            const surface=preview.getContext("2d");
-            surface.setTransform(preview.width/boardWidth,0,0,preview.height/boardHeight,0,0);
-            surface.fillStyle="#101e28";
-            surface.fillRect(0,0,boardWidth,boardHeight);
-            surface.save();
-            paintGrooves(surface,tile);
-            paintGlints(surface,points,1);
-            surface.restore();
-            previewLabel.textContent=!locked?"观察灯 · 转动板面看弧线反光":clear?"所选区域已显影":"所选区域当前没有完整字形";
-            if(focusDialog.open)drawFocused(tile,points);
           }
         }
-        const message=!locked?"观察灯开启 · 验证灯关闭 · "+targets.length+" 个有效字形":turning?"正在转动板面":visible+" / "+targets.length+" 个有效字形已显影";
+        const message=turning?"灯光已开启 · 正在转动":visible+" / "+activeCount+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
-        mainView.dataset.observationPoints=String(observationCount);
         if(dialog.open){
           drawDetail();
           updateOptics(updateTexture);
-        } else if(!focusDialog.open||!turning){
+        } else {
           mainZoom.paint();
         }
       }
-      function attachZoom(viewport,output,toolbar){
+      function attachZoom(viewport,output){
         let zoom=1,panX=0,panY=0,drag=null,panned=false;
         const apply=()=>{
           const view=boardProjection(viewport,zoom,0,0);
@@ -2122,33 +1916,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           panned=false;
           event.stopImmediatePropagation();
         },true);
-        const reset=()=>{zoom=1;panX=0;panY=0;apply();};
-        toolbar.addEventListener("click",event=>{
-          const button=event.target.closest("[data-zoom]");
-          if(!button)return;
-          if(button.dataset.zoom==="reset"){
-            reset();
-          } else {
-            const bounds=viewport.getBoundingClientRect();
-            resize(zoom*(button.dataset.zoom==="in"?1.55:1/1.55),
-              bounds.left+bounds.width/2,bounds.top+bounds.height/2);
-          }
-        });
         function paint(){drawViewport(viewport,output,zoom,panX,panY);}
         new ResizeObserver(paint).observe(viewport);
-        return {reset,paint,pointAt(clientX,clientY){
-          const bounds=viewport.getBoundingClientRect();
-          return viewToBoard(boardProjection(viewport,zoom,panX,panY),clientX-bounds.left,clientY-bounds.top);
-        }};
+        return {paint};
       }
 
-      function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
-      const yawValue=document.getElementById("wall-yaw-value");
-      const pitchValue=document.getElementById("wall-pitch-value");
+      function schedule(){if(!pending)pending=requestAnimationFrame(draw);}
       function setPose(next){
         pose=clampPose(next);
-        yaw.value=Math.round(pose.yaw);
-        pitch.value=Math.round(pose.pitch);
         schedule();
       }
       function drawDetail(){
@@ -2173,60 +1948,21 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
-          studio.setLampPosition(locked?lamp:observationLights[0]);
-          studio.setLampEnabled(true,locked?1:observationPower);
-          studio.showObservationFill(locked?[]:observationLights.slice(1),observationPower);
+          studio.setLampPosition(lamp);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
       }
-      function selectRegion(index,picked=true){
-        selectedIndex=index;
-        selected=tiles[index];
-        userPicked=picked;
-        regionSelect.value=picked?String(index):"";
-        refreshCard();
-        schedule();
-      }
-      regionSelect.addEventListener("change",()=>{
-        if(regionSelect.value)selectRegion(Number(regionSelect.value));
-        else {userPicked=false;refreshCard();schedule();}
-      });
-      stage.addEventListener("click",event=>{
-        if(event.detail===0)return;
-        const {x,y}=mainZoom.pointAt(event.clientX,event.clientY);
-        if(x<0||x>2000||y<0||y>1500)return;
-        let closest=tiles[0],distance=Infinity;
-        for(const tile of tiles){
-          const d=(tile.cx-x)**2+(tile.cy-y)**2;
-          if(d<distance){closest=tile;distance=d;}
-        }
-        selectRegion(closest.i);
-      });
-      const mainZoom=attachZoom(stage,mainView,document.getElementById("wall-zoom-toolbar"));
-      const detailZoom=attachZoom(detailStage,detail,document.getElementById("wall-detail-zoom-toolbar"));
+      const mainZoom=attachZoom(stage,mainView);
+      const detailZoom=attachZoom(detailStage,detail);
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
-      connectRotation(focusStage,()=>pose,setPose,.3);
-      for(const surface of [stage,detailStage,focusStage]){
+      for(const surface of [stage,detailStage]){
         for(const event of ["pointerup","pointercancel","lostpointercapture"]){
           surface.addEventListener(event,schedule);
         }
       }
-      for(const modal of [dialog,focusDialog])modal.addEventListener("close",schedule);
-      const openFocus=()=>{
-        if(focusDialog.open)return;
-        document.getElementById("wall-focus-title").textContent=String(selectedIndex+1).padStart(3,"0")+" 号划痕 · 放大观察";
-        focusDialog.showModal();
-        schedule();
-      };
-      document.getElementById("wall-focus").onclick=openFocus;
-      stage.addEventListener("dblclick",openFocus);
-      document.getElementById("wall-focus-close").onclick=()=>focusDialog.close();
-      document.getElementById("wall-focus-reveal").onclick=reveal;
-      document.getElementById("wall-focus-reset").onclick=()=>setPose(wallStartPose);
-      yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
-      pitch.addEventListener("input",()=>setPose({yaw:pose.yaw,pitch:+pitch.value}));
+      dialog.addEventListener("close",schedule);
       countInput.addEventListener("input",()=>{countValue.value=countInput.value});
       countInput.addEventListener("change",()=>makeTiles(+countInput.value));
       document.getElementById("wall-optics-toggle").onclick=()=>{
@@ -2254,29 +1990,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           schedule();
         });
       }
-      for(const button of document.querySelectorAll("[data-lamp-reset]")){
-        button.onclick=resetLamp;
-      }
-      const revealButtons=["wall-reveal","wall-detail-reveal","wall-focus-reveal"].map(id=>document.getElementById(id));
-      function reveal(){
-        locked=true;
-        for(const input of roundControls)input.disabled=false;
-        for(const button of revealButtons)button.textContent="回到验证灯位";
+      function turnToReveal(){
         resetLamp();
-        const card=targets[Number(cardSelect.value)];
-        selectRegion(card.slot);
         setPose(verifyPose);
       }
-      function reset(){
-        roundSeed=(roundSeed+0x9e3779b9)>>>0;
-        mainZoom.reset();
-        detailZoom.reset();
-        makeTiles(+countInput.value);
-      }
-      document.getElementById("wall-reveal").onclick=reveal;
-      document.getElementById("wall-detail-reveal").onclick=reveal;
-      document.getElementById("wall-reset").onclick=reset;
-      document.getElementById("wall-detail-reset").onclick=reset;
+      document.getElementById("wall-reveal").onclick=turnToReveal;
+      document.getElementById("wall-detail-reveal").onclick=turnToReveal;
       document.getElementById("wall-dialog-close").onclick=()=>dialog.close();
       document.getElementById("wall-scene-azimuth").addEventListener("input",()=>updateOptics());
       document.getElementById("wall-scene-elevation").addEventListener("input",()=>updateOptics());
