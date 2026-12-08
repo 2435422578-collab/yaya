@@ -1521,9 +1521,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
         const beamEdge=THRESHOLD_BEAM_EDGE;
         const spot=Math.max(0,Math.min(1,(angleCos-beamEdge)/(THRESHOLD_BEAM_INNER-beamEdge)));
+        const ux=lx/dl,uy=ly/dl,uz=lz/dl;
+        const half=unitVector({x:ux+ex/de,y:uy+ey/de,z:uz+ez/de});
         return {
-          azimuth:Math.atan2(ly/dl+ey/de,lx/dl+ex/de),
-          energy:lz>0&&ez>0?spot*Math.min(1,lz/dl*2.15/(dl*dl)):0
+          azimuth:Math.atan2(half.y,half.x),half,
+          ux,uy,uz,
+          energy:lz>0&&ez>0?spot/(dl*dl):0
         };
       }
 
@@ -1540,19 +1543,31 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           hit=rays(tile,x,y,setup);
           const delta=hit.azimuth-angle;
           if(i===3){
-            if(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))>.004)return null;
+            if(Math.abs(Math.sin(delta))>.004)return null;
             break;
           }
-          angle=middle+Math.atan2(Math.sin(hit.azimuth-middle),Math.cos(hit.azimuth-middle));
+          const deltaFromMiddle=Math.atan2(Math.sin(hit.azimuth-middle),Math.cos(hit.azimuth-middle));
+          const nearer=Math.abs(deltaFromMiddle)<=Math.PI/2?deltaFromMiddle:deltaFromMiddle-Math.sign(deltaFromMiddle)*Math.PI;
+          angle=middle+nearer;
         }
         const edge=Math.min(angle-arc.start,arc.end-angle);
         if(edge<=0||x<0||x>boardWidth||y<0||y>boardHeight)return null;
-        const strength=Math.min(1,edge/.07)*hit.energy;
-        if(!strength)return null;
-        // The short polished part of a groove is brighter than the rough
-        // ends. Those ends, and the surrounding scratches, still catch light.
-        const polish=arc.polish==null?0:Math.exp(-Math.pow((angle-arc.polish)/.064,4));
-        return {x,y,angle,polish,strength:strength*(.035+.965*polish)};
+        if(!hit.energy)return null;
+        // The groove wall has a distribution of slopes around its designed
+        // cross section. It reflects toward the observer only when an available
+        // surface normal matches the local incident/view half vector.
+        const radial=Math.cos(angle)*hit.half.x+Math.sin(angle)*hit.half.y;
+        const slope=Math.atan2(radial,hit.half.z);
+        const slopeError=(slope-arc.wallSlope)/.075;
+        const grooveLobe=Math.exp(-.5*slopeError*slopeError);
+        const cosIncidence=Math.max(0,Math.min(1,
+          hit.ux*hit.half.x+hit.uy*hit.half.y+hit.uz*hit.half.z));
+        const r0=Math.pow((1.49-1)/(1.49+1),2);
+        const fresnel=r0+(1-r0)*Math.pow(1-cosIncidence,5);
+        const exposure=1-Math.exp(-58*hit.energy*cosIncidence*fresnel*grooveLobe);
+        const strength=exposure*Math.min(1,edge/.06);
+        if(strength<.008)return null;
+        return {x,y,angle,strength};
       }
 
       function paintScratches(){
@@ -1593,7 +1608,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function paintGlints(surface,points,scale){
         for(const hit of points){
           const width=Math.max(1.25,1.15/scale);
-          surface.fillStyle="rgba(230,250,255,"+Math.min(.98,hit.strength*1.35)+")";
+          surface.fillStyle="rgba(255,243,225,"+Math.min(.98,hit.strength*1.25)+")";
           surface.beginPath();
           surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
           surface.fill();
@@ -1638,7 +1653,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const localRadius=compassRadius/tile.scale;
           const points=sampleGlyphOutline(q);
           tile.arcs=points.map(({x,y},sample)=>{
-            const designAngle=rays(tile,x,y,lampAtReveal).azimuth;
+            const designRay=rays(tile,x,y,lampAtReveal);
+            const designAngle=designRay.azimuth;
+            const wallSlope=Math.atan2(Math.hypot(designRay.half.x,designRay.half.y),designRay.half.z);
             // Rotate the compass radius toward this point's required reflection.
             // Both ends extend beyond the point; length varies without moving it.
             const before=.64+.28*(sample%11)/10;
@@ -1649,7 +1666,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               radius:localRadius,
               start:designAngle-before,
               end:designAngle+after,
-              polish:designAngle,
+              designAngle,wallSlope,
               width:.57,
               ink:.24
             };
@@ -1747,9 +1764,16 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const setup=localRig(pose);
         let visible=0;
         for(const tile of tiles){
-          const points=tile.arcs.map(arc=>atAngle(arc,tile,setup)).filter(Boolean);
+          const points=[];
+          let aligned=0;
+          for(const arc of tile.arcs){
+            const hit=atAngle(arc,tile,setup);
+            if(!hit)continue;
+            points.push(hit);
+            if(hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+          }
           tile.glints=points;
-          const clear=points.filter(hit=>hit.polish>.5&&hit.strength>.20).length>tile.glyphSize*.6;
+          const clear=aligned>tile.glyphSize*.6;
           if(clear)visible++;
           ctx.save();
           ctx.translate(tile.ox,tile.oy);
@@ -1961,9 +1985,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const rigAtPose=localRig(candidate);
           let penalty=0;
           for(const arc of samples){
-            const point=rays(selected,arc.x+arc.radius*Math.cos(arc.polish),
-              arc.y+arc.radius*Math.sin(arc.polish),rigAtPose);
-            penalty+=1-Math.cos(point.azimuth-arc.polish)+(point.energy===0?10:0);
+            const point=rays(selected,arc.x+arc.radius*Math.cos(arc.designAngle),
+              arc.y+arc.radius*Math.sin(arc.designAngle),rigAtPose);
+            const slope=Math.atan2(Math.hypot(point.half.x,point.half.y),point.half.z);
+            penalty+=1-Math.cos(point.azimuth-arc.designAngle)+.5*(slope-arc.wallSlope)**2+(point.energy===0?10:0);
           }
           return penalty;
         }
