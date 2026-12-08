@@ -1502,7 +1502,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace = .0053;
-      const compassRadius = 60; // In board coordinates, independent of the region count.
+      const compassRadius = 108; // In board coordinates, independent of the region count.
       const THRESHOLD_BEAM_EDGE=Math.cos(Math.PI/10),THRESHOLD_BEAM_INNER=Math.cos(Math.PI/10*.37);
       const background = document.createElement("canvas");
       background.width = canvas.width;
@@ -1618,9 +1618,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           });
           tile.strokePaths=paths;
         }
-        surface.lineWidth=.7;
+        surface.lineWidth=.83;
         for(const [i,path] of tile.strokePaths.entries()){
-          surface.strokeStyle=i<6?"rgba(185,207,216,.30)":"rgba(185,207,216,.22)";
+          surface.strokeStyle=i<6?"rgba(185,207,216,.32)":"rgba(185,207,216,.23)";
           surface.stroke(path);
         }
       }
@@ -1630,16 +1630,16 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const cardIndex=targets.findIndex(card=>card.slot===tile.i);
           surface.fillStyle="#f4e1a6";
           surface.font="bold 17px monospace";
-          surface.fillText("字形 "+labelCard(cardIndex),tile.cx-32,tile.cy-41);
+          surface.fillText("字形 "+labelCard(cardIndex),tile.cx-32,tile.cy-73);
         } else if(!locked&&userPicked&&tile===selected){
           surface.strokeStyle="#85e1c2";
           surface.lineWidth=2;
           surface.beginPath();
-          surface.arc(tile.cx,tile.cy,43,0,Math.PI*2);
+          surface.arc(tile.cx,tile.cy,74,0,Math.PI*2);
           surface.stroke();
           surface.fillStyle="#85e1c2";
           surface.font="18px monospace";
-          surface.fillText(labelSlot(tile.i),tile.cx+37,tile.cy-35);
+          surface.fillText(labelSlot(tile.i),tile.cx+60,tile.cy-56);
         }
       }
 
@@ -1748,16 +1748,28 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           return {q,points,viewBox:[box.x-4,box.y-4,box.width+8,box.height+8].join(" ")};
         });
         const eligible=shuffled(templates,random).slice(0,count);
-        const winningSlots=shuffled(Array.from({length:100},(_,i)=>i),random).slice(0,count);
-        const atSlot=new Map(winningSlots.map((slot,i)=>[slot,eligible[i]]));
         const positions=makePositions(makeRandom(roundSeed^0x4db21c17));
+        const available=shuffled(positions.map((p,i)=>({...p,i})),random)
+          .filter(p=>p.x>=146&&p.x<=1854&&p.y>=108&&p.y<=1392);
+        const winningSlots=[];
+        while(winningSlots.length<count){
+          let bestIndex=0,bestScore=-1;
+          for(const [index,p] of available.entries()){
+            const spacing=winningSlots.length?
+              Math.min(...winningSlots.map(i=>Math.hypot(p.x-positions[i].x,p.y-positions[i].y))):0;
+            const score=spacing+random()*29;
+            if(score>bestScore){bestScore=score;bestIndex=index;}
+          }
+          winningSlots.push(available.splice(bestIndex,1)[0].i);
+        }
+        const atSlot=new Map(winningSlots.map((slot,i)=>[slot,eligible[i]]));
         const designLight=localRig(verifyPose,homeLamp);
 
         tiles=positions.map(({x,y},i)=>{
-          const scale=.59+random()*.16;
-          const tile={i,scale,cx:x,cy:y,ox:x-scale*boardWidth/2,oy:y-scale*boardHeight/2,
-            x:x-260,y:y-215,w:520,h:430,arcs:[]};
           const target=atSlot.get(i);
+          const scale=target?1.04+random()*.15:.76+random()*.17;
+          const tile={i,scale,cx:x,cy:y,ox:x-scale*boardWidth/2,oy:y-scale*boardHeight/2,
+            x:x-405,y:y-330,w:810,h:660,arcs:[]};
           if(target){
             const rotate=(random()-.5)*.36;
             const size=.86+random()*.19;
@@ -1786,6 +1798,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               if(arc.end>arc.start)tile.arcs.push(arc);
             }
           }
+          const radius=compassRadius/tile.scale;
+          const left=Math.min(...tile.arcs.map(arc=>arc.x-radius));
+          const right=Math.max(...tile.arcs.map(arc=>arc.x+radius));
+          const top=Math.min(...tile.arcs.map(arc=>arc.y-radius));
+          const bottom=Math.max(...tile.arcs.map(arc=>arc.y+radius));
+          Object.assign(tile,{x:tile.ox+left*scale,y:tile.oy+top*scale,w:(right-left)*scale,h:(bottom-top)*scale});
           return tile;
         });
 
@@ -1861,7 +1879,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function boardProjection(viewport,zoom,panX,panY){
         const width=viewport.clientWidth,height=viewport.clientHeight;
-        const fit=Math.min(width/2000,height/1500)*.92;
+        const fit=Math.min(width/2000,height/1500)*.96;
         const yaw=pose.yaw*radians*.40,pitch=pose.pitch*radians*.40;
         const scale=fit*zoom;
         return {a:scale*Math.cos(yaw),b:scale*Math.sin(yaw)*Math.sin(pitch),
