@@ -1596,13 +1596,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.rect(0,0,boardWidth,boardHeight);
         surface.clip();
         surface.lineCap="round";
-        for(const arc of tile.arcs){
-          surface.beginPath();
-          surface.arc(arc.x,arc.y,arc.radius,arc.start,arc.end);
-          surface.lineWidth=arc.width;
-          surface.strokeStyle="rgba(185,207,216,"+arc.ink+")";
-          surface.stroke();
+        if(!tile.strokePaths){
+          // Separate neighboring grooves into batches so overlapping lines
+          // still build up their visible density.
+          tile.strokePaths=Array.from({length:8},()=>new Path2D());
+          tile.arcs.forEach((arc,i)=>{
+            const path=tile.strokePaths[i%tile.strokePaths.length];
+            path.moveTo(arc.x+arc.radius*Math.cos(arc.start),arc.y+arc.radius*Math.sin(arc.start));
+            path.arc(arc.x,arc.y,arc.radius,arc.start,arc.end);
+          });
         }
+        surface.lineWidth=tile.arcs[0].width;
+        surface.strokeStyle="rgba(185,207,216,"+tile.arcs[0].ink+")";
+        for(const path of tile.strokePaths)surface.stroke(path);
       }
 
       function paintGlints(surface,points,scale){
@@ -1743,12 +1749,17 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.clearRect(0,0,backingWidth,backingHeight);
         surface.setTransform(view.a*sx,view.b*sy,0,view.d*sy,
           (view.cx-view.a*1000)*sx,(view.cy-view.b*1000-view.d*750)*sy);
-        const gradient=surface.createLinearGradient(0,0,2000,1500);
-        gradient.addColorStop(0,"#263947");
-        gradient.addColorStop(.5,"#0d1b25");
-        gradient.addColorStop(1,"#162a35");
-        surface.fillStyle=gradient;
-        surface.fillRect(0,0,2000,1500);
+        const useBaseTexture=view.a*sx<=background.width/2000 && view.d*sy<=background.height/1500;
+        if(useBaseTexture){
+          surface.drawImage(background,0,0,2000,1500);
+        } else {
+          const gradient=surface.createLinearGradient(0,0,2000,1500);
+          gradient.addColorStop(0,"#263947");
+          gradient.addColorStop(.5,"#0d1b25");
+          gradient.addColorStop(1,"#162a35");
+          surface.fillStyle=gradient;
+          surface.fillRect(0,0,2000,1500);
+        }
         const corners=[[0,0],[view.width,0],[0,view.height],[view.width,view.height]]
           .map(([x,y])=>viewToBoard(view,x,y));
         const minX=Math.min(...corners.map(point=>point.x)),maxX=Math.max(...corners.map(point=>point.x));
@@ -1758,7 +1769,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           surface.save();
           surface.translate(tile.ox,tile.oy);
           surface.scale(tile.scale,tile.scale);
-          paintGrooves(surface,tile);
+          if(!useBaseTexture)paintGrooves(surface,tile);
           paintGlints(surface,tile.glints||[],tile.scale);
           surface.restore();
           surface.font="17px monospace";
@@ -1771,35 +1782,47 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return view;
       }
 
-      function draw(){
+      let lastTextureFrame=-Infinity;
+      function draw(time){
         pending=0;
-        ctx.setTransform(1,0,0,1,0,0);
-        ctx.drawImage(background,0,0);
-        const renderScale=canvas.width/2000;
-        ctx.setTransform(renderScale,0,0,renderScale,0,0);
+        const turning=[stage,detailStage,focusStage].some(surface=>surface.hasAttribute("data-dragging"));
+        const stride=turning?3:1;
+        const updateTexture=dialog.open&&(!turning||time-lastTextureFrame>=42);
+        if(updateTexture){
+          lastTextureFrame=time;
+          ctx.setTransform(1,0,0,1,0,0);
+          ctx.drawImage(background,0,0);
+          const scale=canvas.width/2000;
+          ctx.setTransform(scale,0,0,scale,0,0);
+        }
+        yawValue.value=Math.round(pose.yaw)+"°";
+        pitchValue.value=Math.round(pose.pitch)+"°";
         const setup=localRig(pose);
         let visible=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          for(const arc of tile.arcs){
+          for(let i=0;i<tile.arcs.length;i+=stride){
+            const arc=tile.arcs[i];
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
             points.push(hit);
             if(hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           tile.glints=points;
-          const clear=aligned>tile.glyphSize*.6;
+          const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
           if(clear)visible++;
-          ctx.save();
-          ctx.translate(tile.ox,tile.oy);
-          ctx.scale(tile.scale,tile.scale);
-          paintGlints(ctx,points,tile.scale);
-          ctx.restore();
-          ctx.font="17px monospace";
-          ctx.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.67)";
-          ctx.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
-          if(tile===selected){
+          if(updateTexture){
+            ctx.save();
+            ctx.translate(tile.ox,tile.oy);
+            ctx.scale(tile.scale,tile.scale);
+            paintGlints(ctx,points,tile.scale);
+            ctx.restore();
+            ctx.font="17px monospace";
+            ctx.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.67)";
+            ctx.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
+          }
+          if(tile===selected&&(focusDialog.open||!turning)){
             const surface=preview.getContext("2d");
             surface.setTransform(preview.width/boardWidth,0,0,preview.height/boardHeight,0,0);
             surface.fillStyle="#101e28";
@@ -1812,11 +1835,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             if(focusDialog.open)drawFocused(tile,points);
           }
         }
-        status.textContent=visible===0?"当前没有清晰字形":visible+" / "+tiles.length+" 处清晰显影";
-        mainZoom.paint();
+        const message=turning?"正在转动板面":visible===0?"当前没有清晰字形":visible+" / "+tiles.length+" 处清晰显影";
+        if(status.textContent!==message)status.textContent=message;
         if(dialog.open){
           drawDetail();
-          updateOptics(true);
+          updateOptics(updateTexture);
+        } else if(!focusDialog.open||!turning){
+          mainZoom.paint();
         }
       }
       function attachZoom(viewport,output,toolbar){
@@ -1899,9 +1924,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       }
 
       function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
-      function setPose(p){pose=clampPose(p);yaw.value=Math.round(pose.yaw);pitch.value=Math.round(pose.pitch);
-        document.getElementById("wall-yaw-value").value=yaw.value+"°";
-        document.getElementById("wall-pitch-value").value=pitch.value+"°";schedule()}
+      const yawValue=document.getElementById("wall-yaw-value");
+      const pitchValue=document.getElementById("wall-pitch-value");
+      function setPose(next){
+        pose=clampPose(next);
+        yaw.value=Math.round(pose.yaw);
+        pitch.value=Math.round(pose.pitch);
+        schedule();
+      }
       function drawDetail(){
         detailZoom.paint();
         detailStatus.textContent="整块大板同步观察 · 当前角度 "+Math.round(pose.yaw)+"° / "+Math.round(pose.pitch)+"°";
@@ -1947,6 +1977,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
       connectRotation(focusStage,()=>pose,setPose,.3);
+      for(const surface of [stage,detailStage,focusStage]){
+        for(const event of ["pointerup","pointercancel","lostpointercapture"]){
+          surface.addEventListener(event,schedule);
+        }
+      }
+      for(const modal of [dialog,focusDialog])modal.addEventListener("close",schedule);
       const openFocus=()=>{
         if(focusDialog.open)return;
         document.getElementById("wall-focus-title").textContent=String(selectedIndex+1).padStart(3,"0")+" 号划痕 · 放大观察";
@@ -1964,8 +2000,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       countInput.addEventListener("change",()=>{makeTiles(+countInput.value);setPose(wallStartPose)});
       document.getElementById("wall-optics-toggle").onclick=()=>{
         dialog.showModal();
-        drawDetail();
-        updateOptics(true);
+        schedule();
       };
       function lampSliders(){
         for(const input of document.querySelectorAll("[data-lamp-axis]")){
