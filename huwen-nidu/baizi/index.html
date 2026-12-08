@@ -307,9 +307,13 @@
     .wall-simulator { align-items: start; }
     .wall-simulator .controls { align-self: start; }
     #wall-stage { aspect-ratio: 4 / 3; min-height: 0; }
-    .wall-zoom-layer { position: absolute; inset: 0; display: grid; place-items: center; perspective: 830px; pointer-events: none; }
+    #wall-view-canvas, #wall-detail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .wall-lamp-panel { margin-top:15px; padding:9px 0; border-top:1px solid var(--line); }
+    .wall-lamp-panel summary { cursor:pointer; font-size:14px; font-weight:650; }
+    .wall-lamp-controls { padding-top:10px; }
+    .wall-lamp-controls .axis { margin-bottom:5px; }
     .wall-zoom-value { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 3px 7px; border-radius: 4px; background: #10201bdd; color: #d8f3e6; font-size: 12px; }
-    #wall-canvas, #wall-detail { width: 84%; height: auto; aspect-ratio: 4 / 3; }
+
     .wall-controls .actions { flex-wrap: wrap; }
     .wall-region-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
     #wall-region { padding: 6px; font: inherit; }
@@ -375,9 +379,10 @@
       <div>
       <div class="wall-zoom-toolbar" id="wall-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button><button type="button" class="action primary" id="wall-focus">放大所选区域</button></div>
       <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板">
-        <span class="stage-tag">光源固定</span>
-        <span class="wall-zoom-layer" id="wall-zoom-layer"><canvas class="board" id="wall-canvas" width="3200" height="2400" role="img" aria-label="整块亚克力板上的划痕"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span>
+        <span class="stage-tag">观察者视角</span>
+        <canvas id="wall-view-canvas" role="img" aria-label="整块亚克力板上的划痕"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span>
       </button>
+      <canvas id="wall-canvas" width="3200" height="2400" hidden style="display:none"></canvas>
       </div>
       <section class="controls wall-controls">
         <div class="control-heading"><h2>百字大板</h2></div>
@@ -389,6 +394,12 @@
         </div>
         <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">看显影</button><button class="action" id="wall-reset" type="button">复位</button></div>
         <p class="input-note" id="wall-status" role="status">当前角度仅见划痕</p>
+        <details class="wall-lamp-panel" open><summary>光源位置</summary><div class="wall-lamp-controls" data-lamp-controls>
+<label class="axis" for="wall-lamp-x"><span>左右</span><output data-lamp-value="x">57 cm</output><input id="wall-lamp-x" data-lamp-axis="x" type="range" min="-90" max="100" value="57"></label>
+<label class="axis" for="wall-lamp-y"><span>高度</span><output data-lamp-value="y">88 cm</output><input id="wall-lamp-y" data-lamp-axis="y" type="range" min="20" max="140" value="88"></label>
+<label class="axis" for="wall-lamp-z"><span>离板距离</span><output data-lamp-value="z">108 cm</output><input id="wall-lamp-z" data-lamp-axis="z" type="range" min="55" max="180" value="108"></label>
+<button type="button" class="action" data-lamp-reset>复位光源</button>
+</div></details>
         <div class="wall-lens"><canvas id="wall-selected-preview" width="660" height="566" role="img" aria-label="所选区域的放大画面"></canvas><p class="input-note" id="wall-selected-label"></p></div>
       </section>
     </div>
@@ -397,7 +408,7 @@
   <dialog class="inspection" id="wall-focus-dialog" aria-labelledby="wall-focus-title">
     <header class="inspection-header"><h2 id="wall-focus-title">划痕放大</h2><button class="action" id="wall-focus-close" type="button" autofocus>关闭</button></header>
     <button class="stage" id="wall-focus-stage" type="button" aria-label="拖动改变整板角度">
-      <span class="stage-tag">光源固定 · 拖动转板</span>
+      <span class="stage-tag">拖动转板</span>
       <canvas id="wall-focus-canvas" width="2000" height="1132" role="img" aria-label="放大的划痕区域"></canvas>
     </button>
     <div class="actions"><button class="action" id="wall-focus-reveal" type="button">看显影</button><button class="action" id="wall-focus-reset" type="button">复位角度</button></div>
@@ -408,7 +419,7 @@
     <div class="inspection-layout">
       <div>
         <div class="wall-zoom-toolbar" id="wall-detail-zoom-toolbar" role="group" aria-label="画面缩放"><button type="button" class="action" data-zoom="out">缩小 −</button><button type="button" class="action" data-zoom="in">放大 ＋</button><button type="button" class="action" data-zoom="reset">整板</button></div>
-        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><span class="wall-zoom-layer" id="wall-detail-zoom-layer"><canvas class="board" id="wall-detail" width="3200" height="2400"></canvas></span><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
+        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
         <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" id="wall-detail-reset" type="button">复位</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
@@ -419,6 +430,12 @@
           <div class="axis"><label for="wall-scene-azimuth">绕转视角</label><output id="wall-scene-azimuth-value" for="wall-scene-azimuth">31°</output><input type="range" id="wall-scene-azimuth" min="-180" max="180" value="31"></div>
           <div class="axis"><label for="wall-scene-elevation">俯仰视角</label><output id="wall-scene-elevation-value" for="wall-scene-elevation">18°</output><input type="range" id="wall-scene-elevation" min="-40" max="80" value="18"></div>
         </div>
+        <details class="wall-lamp-panel" open><summary>光源位置</summary><div class="wall-lamp-controls" data-lamp-controls>
+<label class="axis" for="wall-scene-lamp-x"><span>左右</span><output data-lamp-value="x">57 cm</output><input id="wall-scene-lamp-x" data-lamp-axis="x" type="range" min="-90" max="100" value="57"></label>
+<label class="axis" for="wall-scene-lamp-y"><span>高度</span><output data-lamp-value="y">88 cm</output><input id="wall-scene-lamp-y" data-lamp-axis="y" type="range" min="20" max="140" value="88"></label>
+<label class="axis" for="wall-scene-lamp-z"><span>离板距离</span><output data-lamp-value="z">108 cm</output><input id="wall-scene-lamp-z" data-lamp-axis="z" type="range" min="55" max="180" value="108"></label>
+<button type="button" class="action" data-lamp-reset>复位光源</button>
+</div></details>
       </section>
     </div>
   </dialog>
@@ -1029,21 +1046,24 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const standHead = fixture.localToWorld(new THREE.Vector3(0, -0.098, -0.070));
       const stand = [standHead.x, standHead.z];
-      strut([stand[0], floorY + 0.044, stand[1]], [stand[0], standHead.y, stand[1]], 0.011, detailMetal);
-      strut([stand[0], floorY + 0.061, stand[1]], [stand[0], 0.34, stand[1]], 0.015, graphite);
+      const lampStand = new THREE.Group();
+      scene.add(lampStand);
+      const standBaseY=floorY+0.044;
+      const standStem=strut([stand[0], standBaseY, stand[1]], [stand[0], standHead.y, stand[1]], 0.011, detailMetal,lampStand);
+      strut([stand[0], floorY + 0.061, stand[1]], [stand[0], 0.34, stand[1]], 0.015, graphite,lampStand);
 
-      function tripod(x, z, radius, shoulder, bearing) {
+      function tripod(x, z, radius, shoulder, bearing, parent=scene) {
         for (let leg = 0; leg < 3; leg++) {
           const angle = bearing + leg * Math.PI * 2 / 3;
           const footX = x + radius * Math.cos(angle);
           const footZ = z + radius * Math.sin(angle);
-          strut([x, floorY + shoulder, z], [footX, floorY + 0.012, footZ], 0.008, graphite);
-          const foot = mesh(new THREE.SphereGeometry(0.013, 12, 8), rubber);
+          strut([x, floorY + shoulder, z], [footX, floorY + 0.012, footZ], 0.008, graphite,parent);
+          const foot = mesh(new THREE.SphereGeometry(0.013, 12, 8), rubber,parent);
           foot.scale.set(1.33, 0.64, 1);
           foot.position.set(footX, floorY + 0.009, footZ);
         }
       }
-      tripod(stand[0], stand[1], 0.19, 0.155, 0.75);
+      tripod(stand[0], stand[1], 0.19, 0.155, 0.75,lampStand);
 
       const eye = new THREE.Vector3(rig.eye.x, -rig.eye.y, rig.eye.z);
       const observer = new THREE.Group();
@@ -1108,6 +1128,29 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       beam.position.copy(lampCenter).multiplyScalar(0.5);
       beam.quaternion.setFromUnitVectors(up, beamDirection);
 
+      const movingLampBounds=[];
+      function setLampPosition(position){
+        if(lampCenter.x===position.x&&lampCenter.y===-position.y&&lampCenter.z===position.z)return;
+        lampCenter.set(position.x,-position.y,position.z);
+        fixture.position.copy(lampCenter);
+        fixture.lookAt(pivot);
+        key.position.copy(lampCenter);
+        beam.position.copy(lampCenter).multiplyScalar(.5);
+        beam.quaternion.setFromUnitVectors(up,lampCenter.clone().normalize());
+        beam.scale.setScalar(lampCenter.length()/beamLength);
+        const head=fixture.localToWorld(new THREE.Vector3(0,-.098,-.070));
+        lampStand.position.set(head.x-stand[0],0,head.z-stand[1]);
+        standStem.scale.y=(head.y-standBaseY)/(standHead.y-standBaseY);
+        standStem.position.y=(head.y+standBaseY)/2;
+        const box=new THREE.Box3().setFromObject(fixture).union(new THREE.Box3().setFromObject(lampStand));
+        movingLampBounds.length=0;
+        for(const x of [box.min.x,box.max.x]){
+          for(const y of [box.min.y,box.max.y]){
+            for(const z of [box.min.z,box.max.z])movingLampBounds.push(new THREE.Vector3(x,y,z));
+          }
+        }
+      }
+
       function floorBounds(x, z, radius) {
         return new THREE.Box3(
           new THREE.Vector3(x - radius, floorY, z - radius),
@@ -1164,7 +1207,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         camera.lookAt(target);
         camera.updateMatrixWorld();
         viewBounds.makeEmpty();
-        for (const point of framingPoints) {
+        for (const point of [...framingPoints,...movingLampBounds]) {
           viewPoint.copy(point).applyMatrix4(camera.matrixWorldInverse);
           viewBounds.expandByPoint(viewPoint);
         }
@@ -1181,7 +1224,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         renderer.render(scene, camera);
       }
 
-      return { render };
+      return { render, setLampPosition };
     }
 
     function startOverview() {
@@ -1427,6 +1470,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
     function startWall() {
       const canvas=document.getElementById("wall-canvas"),ctx=canvas.getContext("2d");
+      const mainView=document.getElementById("wall-view-canvas");
       const yaw=document.getElementById("wall-yaw"),pitch=document.getElementById("wall-pitch");
       const countInput=document.getElementById("wall-count"),countValue=document.getElementById("wall-count-value");
       const stage=document.getElementById("wall-stage"),status=document.getElementById("wall-status");
@@ -1443,10 +1487,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
       let selectedIndex=0;
 
-      const wallRig = {...rig,boardWidth:rig.boardHeight*4/3};
+      const homeLamp={...rig.lamp};
+      const lamp={...homeLamp};
+      const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace = .0053;
       const compassRadius = 42; // In board coordinates, independent of the region count.
+      const THRESHOLD_BEAM_EDGE=Math.cos(Math.PI/10),THRESHOLD_BEAM_INNER=Math.cos(Math.PI/10*.37);
       const background = document.createElement("canvas");
       background.width = canvas.width;
       background.height = canvas.height;
@@ -1454,14 +1501,15 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       // Work in the acrylic's local coordinates, with the fixed lamp and eye
       // transformed by the inverse of the plate's pitch and yaw.
-      function localRig({yaw,pitch}){
+      function localRig({yaw,pitch},light=lamp){
         const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
         const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
         function inverse({x,y,z}){
           const py=cp*y+sp*z, pz=cp*z-sp*y;
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
-        return {lamp:inverse(wallRig.lamp),eye:inverse(wallRig.eye)};
+        const lampDirection=inverse(light);
+        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection)};
       }
 
       function rays(tile,x,y,setup){
@@ -1470,9 +1518,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const lx=setup.lamp.x-px,ly=setup.lamp.y-py,lz=setup.lamp.z-plateFace;
         const ex=setup.eye.x-px,ey=setup.eye.y-py,ez=setup.eye.z-plateFace;
         const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
+        const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
+        const beamEdge=THRESHOLD_BEAM_EDGE;
+        const spot=Math.max(0,Math.min(1,(angleCos-beamEdge)/(THRESHOLD_BEAM_INNER-beamEdge)));
         return {
           azimuth:Math.atan2(ly/dl+ey/de,lx/dl+ex/de),
-          energy:lz>0&&ez>0?Math.min(1,lz/dl*2.15/(dl*dl)):0
+          energy:lz>0&&ez>0?spot*Math.min(1,lz/dl*2.15/(dl*dl)):0
         };
       }
 
@@ -1583,7 +1634,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const tile={i,...position,scale,targetPose,
             ox:position.x+(position.w-scale*boardWidth)/2,
             oy:position.y+(position.h-scale*boardHeight)/2};
-          const lampAtReveal=localRig(targetPose);
+          const lampAtReveal=localRig(targetPose,homeLamp);
           const localRadius=compassRadius/tile.scale;
           const points=sampleGlyphOutline(q);
           tile.arcs=points.map(({x,y},sample)=>{
@@ -1630,6 +1681,63 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.restore();
       }
 
+      function boardProjection(viewport,zoom,panX,panY){
+        const width=viewport.clientWidth,height=viewport.clientHeight;
+        const fit=Math.min(width/2000,height/1500)*.84;
+        const yaw=pose.yaw*radians*.40,pitch=pose.pitch*radians*.40;
+        const scale=fit*zoom;
+        return {a:scale*Math.cos(yaw),b:scale*Math.sin(yaw)*Math.sin(pitch),
+          d:scale*Math.cos(pitch),cx:width/2+panX,cy:height/2+panY,width,height};
+      }
+
+      function viewToBoard(transform,x,y){
+        const dx=(x-transform.cx)/transform.a;
+        return {x:1000+dx,y:750+(y-transform.cy-transform.b*dx)/transform.d};
+      }
+
+      function drawViewport(viewport,output,zoom,panX,panY){
+        const view=boardProjection(viewport,zoom,panX,panY);
+        if(!view.width||!view.height)return view;
+        const ratio=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+        const backingWidth=Math.round(view.width*ratio),backingHeight=Math.round(view.height*ratio);
+        if(output.width!==backingWidth||output.height!==backingHeight){
+          output.width=backingWidth;
+          output.height=backingHeight;
+        }
+        const surface=output.getContext("2d");
+        const sx=backingWidth/view.width,sy=backingHeight/view.height;
+        surface.setTransform(1,0,0,1,0,0);
+        surface.clearRect(0,0,backingWidth,backingHeight);
+        surface.setTransform(view.a*sx,view.b*sy,0,view.d*sy,
+          (view.cx-view.a*1000)*sx,(view.cy-view.b*1000-view.d*750)*sy);
+        const gradient=surface.createLinearGradient(0,0,2000,1500);
+        gradient.addColorStop(0,"#263947");
+        gradient.addColorStop(.5,"#0d1b25");
+        gradient.addColorStop(1,"#162a35");
+        surface.fillStyle=gradient;
+        surface.fillRect(0,0,2000,1500);
+        const corners=[[0,0],[view.width,0],[0,view.height],[view.width,view.height]]
+          .map(([x,y])=>viewToBoard(view,x,y));
+        const minX=Math.min(...corners.map(point=>point.x)),maxX=Math.max(...corners.map(point=>point.x));
+        const minY=Math.min(...corners.map(point=>point.y)),maxY=Math.max(...corners.map(point=>point.y));
+        for(const tile of tiles){
+          if(tile.x+tile.w<minX||tile.x>maxX||tile.y+tile.h<minY||tile.y>maxY)continue;
+          surface.save();
+          surface.translate(tile.ox,tile.oy);
+          surface.scale(tile.scale,tile.scale);
+          paintGrooves(surface,tile);
+          paintGlints(surface,tile.glints||[],tile.scale);
+          surface.restore();
+          surface.font="17px monospace";
+          surface.fillStyle=tile===selected?"#d8f3e6":"rgba(219,237,243,.76)";
+          surface.fillText(String(tile.i+1).padStart(3,"0"),tile.x+8,tile.y+23);
+        }
+        surface.strokeStyle="#a3cad0";
+        surface.lineWidth=5;
+        surface.strokeRect(6,6,1988,1488);
+        return view;
+      }
+
       function draw(){
         pending=0;
         ctx.setTransform(1,0,0,1,0,0);
@@ -1640,6 +1748,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         let visible=0;
         for(const tile of tiles){
           const points=tile.arcs.map(arc=>atAngle(arc,tile,setup)).filter(Boolean);
+          tile.glints=points;
           const clear=points.filter(hit=>hit.polish>.5&&hit.strength>.20).length>tile.glyphSize*.6;
           if(clear)visible++;
           ctx.save();
@@ -1663,21 +1772,22 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             if(focusDialog.open)drawFocused(tile,points);
           }
         }
-        status.textContent=visible===0?"当前没有清晰字形 · 光源固定":visible+" / "+tiles.length+" 处清晰显影 · 光源固定";
-        canvas.style.transform="rotateX("+pose.pitch*.28+"deg) rotateY("+pose.yaw*.28+"deg)";
+        status.textContent=visible===0?"当前没有清晰字形":visible+" / "+tiles.length+" 处清晰显影";
+        mainZoom.paint();
         if(dialog.open){
           drawDetail();
           updateOptics(true);
         }
       }
-      function attachZoom(viewport,layer,toolbar){
+      function attachZoom(viewport,output,toolbar){
         let zoom=1,panX=0,panY=0,drag=null,panned=false;
         const apply=()=>{
-          const limitX=viewport.clientWidth*Math.max(0,(zoom*.84-1)/2);
-          const limitY=viewport.clientHeight*Math.max(0,(zoom*.84-1)/2);
+          const view=boardProjection(viewport,zoom,0,0);
+          const limitX=Math.max(0,Math.abs(view.a)*1000-view.width/2);
+          const limitY=Math.max(0,Math.abs(view.b)*1000+Math.abs(view.d)*750-view.height/2);
           panX=Math.max(-limitX,Math.min(limitX,panX));
           panY=Math.max(-limitY,Math.min(limitY,panY));
-          layer.style.transform="translate("+panX+"px,"+panY+"px) scale("+zoom+")";
+          paint();
           viewport.querySelector(".wall-zoom-value").textContent=Math.round(zoom*100)+"%";
         };
         const resize=(next,clientX,clientY)=>{
@@ -1740,7 +1850,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
               bounds.left+bounds.width/2,bounds.top+bounds.height/2);
           }
         });
-        return reset;
+        function paint(){drawViewport(viewport,output,zoom,panX,panY);}
+        new ResizeObserver(paint).observe(viewport);
+        return {reset,paint,pointAt(clientX,clientY){
+          const bounds=viewport.getBoundingClientRect();
+          return viewToBoard(boardProjection(viewport,zoom,panX,panY),clientX-bounds.left,clientY-bounds.top);
+        }};
       }
 
       function schedule(){if(!pending)pending=requestAnimationFrame(draw)}
@@ -1748,10 +1863,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-yaw-value").value=yaw.value+"°";
         document.getElementById("wall-pitch-value").value=pitch.value+"°";schedule()}
       function drawDetail(){
-        const d=detail.getContext("2d");
-        d.clearRect(0,0,detail.width,detail.height);
-        d.drawImage(canvas,0,0,detail.width,detail.height);
-        detail.style.transform="rotateX("+pose.pitch*.32+"deg) rotateY("+pose.yaw*.32+"deg)";
+        detailZoom.paint();
         detailStatus.textContent="整块大板同步观察 · 当前角度 "+Math.round(pose.yaw)+"° / "+Math.round(pose.pitch)+"°";
       }
       async function updateOptics(textureChanged=false){
@@ -1772,6 +1884,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
+          studio.setLampPosition(lamp);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
@@ -1785,14 +1898,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       regionSelect.addEventListener("change",()=>selectRegion(Number(regionSelect.value)));
       stage.addEventListener("click",event=>{
         if(event.detail===0)return;
-        const bounds=canvas.getBoundingClientRect();
-        const x=(event.clientX-bounds.left)/bounds.width*canvas.width;
-        const y=(event.clientY-bounds.top)/bounds.height*canvas.height;
+        const {x,y}=mainZoom.pointAt(event.clientX,event.clientY);
         const tile=tiles.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
         if(tile)selectRegion(tile.i);
       });
-      const resetMainZoom=attachZoom(stage,document.getElementById("wall-zoom-layer"),document.getElementById("wall-zoom-toolbar"));
-      const resetDetailZoom=attachZoom(detailStage,document.getElementById("wall-detail-zoom-layer"),document.getElementById("wall-detail-zoom-toolbar"));
+      const mainZoom=attachZoom(stage,mainView,document.getElementById("wall-zoom-toolbar"));
+      const detailZoom=attachZoom(detailStage,detail,document.getElementById("wall-detail-zoom-toolbar"));
       connectRotation(stage,()=>pose,setPose,.22);
       connectRotation(detailStage,()=>pose,setPose,.3);
       connectRotation(focusStage,()=>pose,setPose,.3);
@@ -1805,7 +1916,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       document.getElementById("wall-focus").onclick=openFocus;
       stage.addEventListener("dblclick",openFocus);
       document.getElementById("wall-focus-close").onclick=()=>focusDialog.close();
-      document.getElementById("wall-focus-reveal").onclick=()=>setPose(selected.targetPose);
+      document.getElementById("wall-focus-reveal").onclick=reveal;
       document.getElementById("wall-focus-reset").onclick=()=>setPose(wallStartPose);
       yaw.addEventListener("input",()=>setPose({yaw:+yaw.value,pitch:pose.pitch}));
       pitch.addEventListener("input",()=>setPose({yaw:pose.yaw,pitch:+pitch.value}));
@@ -1816,8 +1927,64 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         drawDetail();
         updateOptics(true);
       };
-      const reveal=()=>setPose(selected.targetPose);
-      const reset=()=>{resetMainZoom();resetDetailZoom();setPose(wallStartPose);};
+      function lampSliders(){
+        for(const input of document.querySelectorAll("[data-lamp-axis]")){
+          const axis=input.dataset.lampAxis;
+          const cm=Math.round(lamp[axis]*(axis==="y"?-100:100));
+          input.value=cm;
+          input.parentElement.querySelector("output").value=cm+" cm";
+        }
+      }
+      function resetLamp(){
+        Object.assign(lamp,homeLamp);
+        lampSliders();
+        schedule();
+      }
+      for(const input of document.querySelectorAll("[data-lamp-axis]")){
+        input.addEventListener("input",()=>{
+          const axis=input.dataset.lampAxis;
+          lamp[axis]=Number(input.value)/(axis==="y"?-100:100);
+          lampSliders();
+          schedule();
+        });
+      }
+      for(const button of document.querySelectorAll("[data-lamp-reset]")){
+        button.onclick=resetLamp;
+      }
+      function reveal(){
+        if(Object.keys(homeLamp).every(axis=>lamp[axis]===homeLamp[axis])){
+          setPose(selected.targetPose);
+          return;
+        }
+        const samples=Array.from({length:7},(_,i)=>selected.arcs[Math.floor((i+.5)*selected.arcs.length/7)]);
+        function blendScore(candidate){
+          const rigAtPose=localRig(candidate);
+          let penalty=0;
+          for(const arc of samples){
+            const point=rays(selected,arc.x+arc.radius*Math.cos(arc.polish),
+              arc.y+arc.radius*Math.sin(arc.polish),rigAtPose);
+            penalty+=1-Math.cos(point.azimuth-arc.polish)+(point.energy===0?10:0);
+          }
+          return penalty;
+        }
+        let best=selected.targetPose,bestScore=blendScore(best);
+        function consider(candidate){
+          candidate=clampPose(candidate);
+          const score=blendScore(candidate);
+          if(score<bestScore){best=candidate;bestScore=score;}
+        }
+        for(let p=-34;p<=34;p+=8){
+          for(let y=-46;y<=46;y+=8)consider({yaw:y,pitch:p});
+        }
+        for(const step of [4,2,1,.5]){
+          const start=best;
+          for(const dx of [-step,0,step]){
+            for(const dy of [-step,0,step])consider({yaw:start.yaw+dx,pitch:start.pitch+dy});
+          }
+        }
+        setPose(best);
+      }
+      const reset=()=>{mainZoom.reset();detailZoom.reset();resetLamp();setPose(wallStartPose);};
       document.getElementById("wall-reveal").onclick=reveal;
       document.getElementById("wall-detail-reveal").onclick=reveal;
       document.getElementById("wall-reset").onclick=reset;
