@@ -377,7 +377,7 @@
           <a href="?deck=oracle">甲骨文</a>
           <a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a>
         </nav></div>
-      <p>找出目标字形在板上的位置，锁定后开灯验证。</p>
+      <p>拖动可见观察高光；找出目标字形的位置，锁定后开灯验证。</p>
     </header>
     <div class="simulator wall-simulator">
       <div>
@@ -1236,7 +1236,24 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         lensLight.visible=enabled;
         lensLight.intensity=.075*power;
       }
-      return { render, setLampPosition, setLampEnabled };
+      const observationFill=[];
+      function showObservationFill(positions,power){
+        while(observationFill.length<positions.length){
+          const fill=new THREE.SpotLight('#ffe5c5',21*power,4,Math.PI/10,.63,2);
+          const bulb=mesh(new THREE.SphereGeometry(.035,16,12),warmGlass,scene,false);
+          scene.add(fill,fill.target);
+          observationFill.push({fill,bulb});
+        }
+        observationFill.forEach(({fill,bulb},i)=>{
+          const p=positions[i];
+          fill.visible=bulb.visible=!!p;
+          if(p){
+            fill.position.set(p.x,-p.y,p.z);
+            bulb.position.copy(fill.position);
+          }
+        });
+      }
+      return { render, setLampPosition, setLampEnabled, showObservationFill };
     }
 
     function startOverview() {
@@ -1502,8 +1519,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const homeLamp={...rig.lamp};
       // A weaker, higher observation lamp makes incidental specular points.
       // The engraved glyphs are calibrated for the separate verification lamp.
-      const observationLamp={x:-.80,y:-1.80,z:1.08};
-      const observationPower=.42;
+      const observationLights=[
+        {x:-.209,y:-1.431,z:.559},
+        {x:.869,y:-1.193,z:.474},
+        {x:.661,y:-.373,z:1.351}
+      ];
+      const observationPower=.63;
       const lamp={...homeLamp};
       const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
@@ -1651,11 +1672,23 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function paintGlints(surface,points,scale){
         for(const hit of points){
-          const width=Math.max(1.25,1.15/scale);
-          surface.fillStyle="rgba(255,243,225,"+Math.min(.98,hit.strength*1.25)+")";
-          surface.beginPath();
-          surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
-          surface.fill();
+          if(hit.observation){
+            const radius=Math.max(2.2,4.2/scale);
+            surface.fillStyle="rgba(255,199,125,"+Math.min(.28,hit.strength*.41)+")";
+            surface.beginPath();
+            surface.ellipse(hit.x,hit.y,radius*2.7,radius*1.9,hit.angle+Math.PI/2,0,Math.PI*2);
+            surface.fill();
+            surface.fillStyle="rgba(255,248,224,"+Math.min(.99,.56+hit.strength*.9)+")";
+            surface.beginPath();
+            surface.ellipse(hit.x,hit.y,radius,radius*.8,hit.angle+Math.PI/2,0,Math.PI*2);
+            surface.fill();
+          } else {
+            const width=Math.max(1.25,1.15/scale);
+            surface.fillStyle="rgba(255,243,225,"+Math.min(.98,hit.strength*1.25)+")";
+            surface.beginPath();
+            surface.ellipse(hit.x,hit.y,width,width*.63,hit.angle+Math.PI/2,0,Math.PI*2);
+            surface.fill();
+          }
         }
       }
 
@@ -1966,17 +1999,34 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
         yawValue.value=Math.round(pose.yaw)+"°";
         pitchValue.value=Math.round(pose.pitch)+"°";
-        const setup=locked?localRig(pose):localRig(pose,observationLamp,observationPower);
-        let visible=0;
+        const setup=locked?localRig(pose):null;
+        const observation=locked?[]:observationLights.map(light=>localRig(pose,light,observationPower));
+        let visible=0,observationCount=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          for(let i=0;i<tile.arcs.length;i+=stride){
-            const arc=tile.arcs[i];
-            const hit=atAngle(arc,tile,setup);
-            if(!hit)continue;
-            points.push(hit);
-            if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+          if(locked){
+            for(let i=0;i<tile.arcs.length;i+=stride){
+              const arc=tile.arcs[i];
+              const hit=atAngle(arc,tile,setup);
+              if(!hit)continue;
+              points.push(hit);
+              if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+            }
+          } else {
+            // Show the strongest measured reflection per light and area.
+            // Positions still come from the actual engraved circular grooves.
+            for(const light of observation){
+              let best=null;
+              for(let i=tile.i%4;i<tile.arcs.length;i+=turning?6:4){
+                const hit=atAngle(tile.arcs[i],tile,light);
+                if(hit?.strength>.11&&(!best||hit.strength>best.strength))best=hit;
+              }
+              if(best){
+                points.push({...best,observation:true});
+                observationCount++;
+              }
+            }
           }
           tile.glints=points;
           const clear=locked&&aligned>Math.ceil(tile.glyphSize/stride)*.6;
@@ -2004,6 +2054,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
         const message=!locked?"观察灯开启 · 验证灯关闭 · "+targets.length+" 个有效字形":turning?"正在转动板面":visible+" / "+targets.length+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
+        mainView.dataset.observationPoints=String(observationCount);
         if(dialog.open){
           drawDetail();
           updateOptics(updateTexture);
@@ -2121,8 +2172,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
-          studio.setLampPosition(locked?lamp:observationLamp);
+          studio.setLampPosition(locked?lamp:observationLights[0]);
           studio.setLampEnabled(true,locked?1:observationPower);
+          studio.showObservationFill(locked?[]:observationLights.slice(1),observationPower);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
