@@ -309,6 +309,10 @@
     .wall-head h1 { margin:0;font-size:clamp(28px,4vw,44px) }
     .wall-head p { color:#a7c6d2;line-height:1.55 }
     .wall-nav a { color:#baf4fa;margin-left:15px }
+    .wall-nav a[aria-current="page"] { color:#ffd47e;font-weight:700 }
+    .wall-lens { margin:12px auto;max-width:620px;border:1px solid #527a8b;border-radius:9px;background:#07131d;padding:10px }
+    .wall-lens canvas { display:block;width:100%;height:auto;background:#0c1922 }
+    .wall-lens p { color:#b7d4df;margin:7px 0 0;font-size:14px }
     .wall-frame { margin:20px auto 10px;max-width:1280px;padding:12px;background:linear-gradient(135deg,#607f93,#142737 20%,#7e9aa4 50%,#0f2532 80%,#688a9d);box-shadow:0 20px 55px #0009;border-radius:8px;perspective:900px }
     #wall-stage { display:block;width:100%;padding:0;border:0;background:#09131a;cursor:grab;touch-action:none }
     #wall-stage:active { cursor:grabbing }
@@ -371,9 +375,10 @@
 
 
   <main id="wall-view" hidden>
-    <header class="wall-head"><div><h1>百字大板</h1><p>一整块亚克力板 · 100处甲骨字划痕 · 拖动板面观察模拟灯光反射</p></div><nav class="wall-nav"><a href="?deck=oracle">返回甲骨文题库</a></nav></header>
+    <header class="wall-head"><div><h1>百字大板</h1><p>一整块亚克力板 · 30～100处甲骨字划痕 · 拖动板面寻找显影角度</p></div><nav class="wall-nav"><a href="?deck=marine">海洋图案</a><a href="?deck=oracle">甲骨文</a><a href="?deck=oracle&amp;view=wall" aria-current="page">百字大板</a></nav></header>
     <div class="wall-frame"><button id="wall-stage" type="button" aria-label="拖动百字亚克力板改变观察角度，单击选择区域"><canvas id="wall-canvas" width="2000" height="1500"></canvas></button></div>
     <div class="wall-controls"><label>划痕数量 <output id="wall-count-value">100</output><input id="wall-count" type="range" min="30" max="100" step="1" value="100"></label><label>左右角度 <output id="wall-yaw-value">-33°</output><input id="wall-yaw" type="range" min="-46" max="46" value="-33"></label><label>前后角度 <output id="wall-pitch-value">30°</output><input id="wall-pitch" type="range" min="-34" max="34" value="30"></label><button id="wall-optics-toggle" type="button">光路视角</button><button id="wall-reveal" type="button">看显影</button><button id="wall-reset" type="button">复位</button><span id="wall-status" role="status">当前角度仅见划痕 · 光源固定</span></div>
+    <div class="wall-lens"><canvas id="wall-selected-preview" width="660" height="566" aria-label="当前选中区域的放大显影"></canvas><p id="wall-selected-label">已选 001 号区域 · 在大板上单击其他区域可切换。放大图与整板使用同一固定灯光和板面角度。</p></div>
     <p class="wall-note">100处区域刻在同一块板面上，没有拼接缝。字形沿用原程序的甲骨文数据源；画面为几何光学模拟，不代表实物打样效果。</p>
   </main>
   <dialog id="wall-dialog" aria-label="百字大板局部放大">
@@ -1944,13 +1949,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const countInput=document.getElementById("wall-count"),countValue=document.getElementById("wall-count-value");
       const stage=document.getElementById("wall-stage"),status=document.getElementById("wall-status");
       const dialog=document.getElementById("wall-dialog"),detail=document.getElementById("wall-detail");
+      const preview=document.getElementById("wall-selected-preview"),previewLabel=document.getElementById("wall-selected-label");
       const detailStage=document.getElementById("wall-detail-stage"),detailStatus=document.getElementById("wall-detail-status");
       const optics=document.getElementById("wall-optics"),opticsCanvas=document.getElementById("wall-optical-scene");
       const field={x:60,y:60,w:1880,h:1380};
       const source=document.createElement("canvas");source.width=boardWidth;source.height=boardHeight;
       const wallStartPose={yaw:-33,pitch:30};
       let pose={...wallStartPose},pending=0,tiles=[],selected=null,studio=null,studioLoad=null,textureDirty=true;
-      let selectedIndex=0,detailOpen=false,opticOpen=false;
+      let selectedIndex=0,detailOpen=false,opticOpen=false,showAnswer=false;
 
       // A fixed light and fixed eye define the reflection half-vector. Each region is
       // engraved for a different board orientation, so only a small angular cohort
@@ -2007,6 +2013,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         countValue.value=String(count);
         if(selectedIndex>=count)selectedIndex=count-1;
         selected=tiles[selectedIndex];
+        showAnswer=false;
         schedule();
       }
       function drawTile(target,base,scratches,p){
@@ -2027,6 +2034,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.fillStyle="rgba(219,237,243,.67)";ctx.font="17px monospace";
           ctx.fillText(String(t.i+1).padStart(3,"0"),t.x+8,t.y+23);
         }
+        const selectedGlints=drawTile(source,selected.base,selected.scratches,pose);
+        const pc=preview.getContext("2d");pc.clearRect(0,0,preview.width,preview.height);
+        pc.fillStyle="#101e28";pc.fillRect(0,0,preview.width,preview.height);
+        pc.drawImage(source,0,0,preview.width,preview.height);
+        const selectedClear=selectedGlints>selected.scratches.length*.6;
+        previewLabel.textContent="已选 "+String(selectedIndex+1).padStart(3,"0")+" 号区域 · "+(selectedClear?"高光已组成字形"+(showAnswer?"："+selected.q.name:""):"当前角度只见划痕")+
+          "。放大图与整板使用同一固定灯光和板面角度。";
         ctx.strokeStyle="#a3cad0";ctx.lineWidth=5;ctx.strokeRect(6,6,canvas.width-12,canvas.height-12);
         status.textContent=visible===0?"当前角度仅见划痕 · 光源固定":visible+" / "+tiles.length+" 处形成较完整高光 · 光源固定";
         canvas.style.transform="rotateX("+pose.pitch*.16+"deg) rotateY("+pose.yaw*.16+"deg)";
@@ -2062,9 +2076,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function showOptics(){opticOpen=!opticOpen;optics.hidden=!opticOpen;
         if(opticOpen){document.getElementById("wall-dialog-title").textContent="百字大板 · 整板光路";if(!dialog.open)dialog.showModal();detailOpen=true;drawDetail();updateOptics(true)}
       }
-      function openRegion(index){selectedIndex=index;selected=tiles[index];detailOpen=true;
+      function openRegion(index){selectedIndex=index;selected=tiles[index];detailOpen=true;showAnswer=false;
         document.getElementById("wall-dialog-title").textContent="百字大板 · 已选 "+String(index+1).padStart(3,"0")+" 号区域";
-        if(!dialog.open)dialog.showModal();drawDetail();updateOptics(true)}
+        if(!dialog.open)dialog.showModal();schedule();drawDetail();updateOptics(true)}
       stage.addEventListener("click",event=>{
         if(event.detail===0)return;
         const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*canvas.width,y=(event.clientY-r.top)/r.height*canvas.height;
@@ -2079,10 +2093,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       countInput.addEventListener("change",()=>{makeTiles(+countInput.value);setPose(wallStartPose)});
       document.getElementById("wall-optics-toggle").onclick=showOptics;
       document.getElementById("wall-detail-optics").onclick=showOptics;
-      document.getElementById("wall-reveal").onclick=()=>setPose((selected||tiles[0]).targetPose);
-      document.getElementById("wall-detail-reveal").onclick=()=>setPose(selected.targetPose);
-      document.getElementById("wall-reset").onclick=()=>setPose(wallStartPose);
-      document.getElementById("wall-detail-reset").onclick=()=>setPose(wallStartPose);
+      document.getElementById("wall-reveal").onclick=()=>{showAnswer=true;setPose((selected||tiles[0]).targetPose)};
+      document.getElementById("wall-detail-reveal").onclick=()=>{showAnswer=true;setPose(selected.targetPose)};
+      document.getElementById("wall-reset").onclick=()=>{showAnswer=false;setPose(wallStartPose)};
+      document.getElementById("wall-detail-reset").onclick=()=>{showAnswer=false;setPose(wallStartPose)};
       document.getElementById("wall-dialog-close").onclick=()=>dialog.close();
       document.getElementById("wall-scene-azimuth").addEventListener("input",()=>updateOptics());
       document.getElementById("wall-scene-elevation").addEventListener("input",()=>updateOptics());
