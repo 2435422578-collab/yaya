@@ -1229,10 +1229,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         renderer.render(scene, camera);
       }
 
-      function setLampEnabled(enabled){
+      function setLampEnabled(enabled,power=1){
         key.visible=enabled;
-        beam.visible=enabled;
+        key.intensity=21*power;
+        beam.visible=enabled&&power>.5;
         lensLight.visible=enabled;
+        lensLight.intensity=.075*power;
       }
       return { render, setLampPosition, setLampEnabled };
     }
@@ -1498,6 +1500,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       let selectedIndex=0;
 
       const homeLamp={...rig.lamp};
+      // A weaker, higher observation lamp makes incidental specular points.
+      // The engraved glyphs are calibrated for the separate verification lamp.
+      const observationLamp={x:-.80,y:-1.80,z:1.08};
+      const observationPower=.42;
       const lamp={...homeLamp};
       const wallRig = {...rig,lamp,boardWidth:rig.boardHeight*4/3};
       const unitPerPixel = wallRig.boardWidth / 2000;
@@ -1511,7 +1517,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       // Work in the acrylic's local coordinates, with the fixed lamp and eye
       // transformed by the inverse of the plate's pitch and yaw.
-      function localRig({yaw,pitch},light=lamp){
+      function localRig({yaw,pitch},light=lamp,power=1){
         const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
         const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
         function inverse({x,y,z}){
@@ -1519,7 +1525,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
         const lampDirection=inverse(light);
-        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection)};
+        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection),power};
       }
 
       function rays(tile,x,y,setup){
@@ -1536,7 +1542,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return {
           azimuth:Math.atan2(half.y,half.x),half,
           ux,uy,uz,
-          energy:lz>0&&ez>0?spot/(dl*dl):0
+          energy:lz>0&&ez>0?spot*setup.power/(dl*dl):0
         };
       }
 
@@ -1688,7 +1694,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const recordButton=document.getElementById("wall-record");
       const matchStatus=document.getElementById("wall-match-status");
       const verifyPose={yaw:13,pitch:-13};
-      const roundControls=[yaw,pitch,...document.querySelectorAll("[data-lamp-axis]")];
+      const roundControls=[...document.querySelectorAll("[data-lamp-axis]")];
 
       function makeRandom(seed){
         return ()=>{
@@ -1960,12 +1966,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         }
         yawValue.value=Math.round(pose.yaw)+"°";
         pitchValue.value=Math.round(pose.pitch)+"°";
-        const setup=localRig(pose);
+        const setup=locked?localRig(pose):localRig(pose,observationLamp,observationPower);
         let visible=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
-          for(let i=0;locked&&i<tile.arcs.length;i+=stride){
+          for(let i=0;i<tile.arcs.length;i+=stride){
             const arc=tile.arcs[i];
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
@@ -1973,7 +1979,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           tile.glints=points;
-          const clear=aligned>Math.ceil(tile.glyphSize/stride)*.6;
+          const clear=locked&&aligned>Math.ceil(tile.glyphSize/stride)*.6;
           if(clear)visible++;
           if(updateTexture){
             ctx.save();
@@ -1992,11 +1998,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             paintGrooves(surface,tile);
             paintGlints(surface,points,1);
             surface.restore();
-            previewLabel.textContent=!locked?"验证灯尚未开启":clear?"所选区域已显影":"所选区域当前没有完整字形";
+            previewLabel.textContent=!locked?"观察灯 · 转动板面看弧线反光":clear?"所选区域已显影":"所选区域当前没有完整字形";
             if(focusDialog.open)drawFocused(tile,points);
           }
         }
-        const message=!locked?"验证灯关闭 · "+targets.length+" 个有效字形":turning?"正在转动板面":visible+" / "+targets.length+" 个有效字形已显影";
+        const message=!locked?"观察灯开启 · 验证灯关闭 · "+targets.length+" 个有效字形":turning?"正在转动板面":visible+" / "+targets.length+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
         if(dialog.open){
           drawDetail();
@@ -2115,8 +2121,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
-          studio.setLampPosition(lamp);
-          studio.setLampEnabled(locked);
+          studio.setLampPosition(locked?lamp:observationLamp);
+          studio.setLampEnabled(true,locked?1:observationPower);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
