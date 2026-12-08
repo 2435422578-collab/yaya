@@ -1603,20 +1603,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function paintGlints(surface,points,scale){
         surface.lineCap="round";
-        for(const {arc,angle,strength,accent} of points){
-          const halfAngle=(accent?5.8:2.35)/(scale*arc.radius);
+        for(const {arc,angle,strength} of points){
+          const halfAngle=(arc.valid?4.8:1.75)/(scale*arc.radius);
           surface.beginPath();
           surface.arc(arc.x,arc.y,arc.radius,Math.max(arc.start,angle-halfAngle),Math.min(arc.end,angle+halfAngle));
-          if(accent){
-            const fade=Math.min(1,Math.max(0,(strength-.06)/.16));
-            surface.strokeStyle="rgba(255,202,133,"+.32*fade+")";
+          if(arc.valid){
+            surface.strokeStyle="rgba(255,219,157,"+Math.min(.24,strength*.34)+")";
             surface.lineWidth=6/scale;
             surface.stroke();
-            surface.strokeStyle="rgba(255,248,229,"+.99*fade+")";
-            surface.lineWidth=3.3/scale;
+            surface.strokeStyle="rgba(255,250,233,"+Math.min(.99,strength*1.5)+")";
+            surface.lineWidth=3.8/scale;
           } else {
-            surface.strokeStyle="rgba(255,243,225,"+Math.min(.98,strength*1.25)+")";
-            surface.lineWidth=2.3/scale;
+            surface.strokeStyle="rgba(244,232,213,"+Math.min(.60,strength*.85)+")";
+            surface.lineWidth=1.65/scale;
           }
           surface.stroke();
         }
@@ -1860,13 +1859,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const arc=tile.arcs[i];
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
-            points.push(!arc.valid&&hit.strength>.11?{...hit,accent:true}:hit);
+            points.push(hit);
             if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           for(const fill of fills){
             for(const arc of tile.fillArcs){
               const hit=atAngle(arc,tile,fill);
-              if(hit&&hit.strength>.072)points.push({...hit,accent:true});
+              if(hit&&hit.strength>.072)points.push(hit);
             }
           }
           glintCount+=points.filter(hit=>hit.strength>.11).length;
