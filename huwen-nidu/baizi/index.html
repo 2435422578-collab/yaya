@@ -1536,36 +1536,51 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const beamFocus=1-Math.cos(6.2*radians);
       const beamCore=1-Math.cos(3.25*radians);
 
-      // The mount stays fixed, and the head pans and tilts with the drag.
-      // Convert the aimed point on the acrylic into world coordinates for 3D.
-      function localRig({yaw,pitch}){
+      function lampBeamDirection({yaw,pitch}){
+        const home=unitVector({x:-lamp.x,y:-lamp.y,z:plateFace-lamp.z});
+        const right=unitVector({x:-home.z,y:0,z:home.x});
+        const down={
+          x:-right.z*home.y,
+          y:right.z*home.x-right.x*home.z,
+          z:right.x*home.y
+        };
+        // Pan and tilt the fixed-position lamp in world space.
+        const pan=(yaw-verifyPose.yaw)*radians*.145;
+        const tilt=(verifyPose.pitch-pitch)*radians*.132;
+        const f=Math.cos(pan)*Math.cos(tilt);
+        const r=Math.sin(pan)*Math.cos(tilt);
+        const d=Math.sin(tilt);
+        return {x:home.x*f+right.x*r+down.x*d,
+          y:home.y*f+right.y*r+down.y*d,
+          z:home.z*f+right.z*r+down.z*d};
+      }
+
+      function localRig(pose){
+        const {yaw,pitch}=pose;
         const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
         const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
         function inverse({x,y,z}){
           const py=cp*y+sp*z, pz=cp*z-sp*y;
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
-        const turnX=(yaw-verifyPose.yaw)/(yaw<verifyPose.yaw?46+verifyPose.yaw:46-verifyPose.yaw);
-        const turnY=(verifyPose.pitch-pitch)/(pitch<verifyPose.pitch?34+verifyPose.pitch:34-verifyPose.pitch);
-        const targetX=turnX*wallRig.boardWidth*.37;
-        const targetY=turnY*wallRig.boardHeight*0.41;
-        const rotatedZ=-sy*targetX+cy*plateFace;
-        const target={
-          x:cy*targetX+sy*plateFace,
-          y:cp*targetY-sp*rotatedZ,
-          z:sp*targetY+cp*rotatedZ
-        };
+        const direction=lampBeamDirection(pose);
         const light=inverse(lamp);
-        const aim=unitVector({x:light.x-targetX,y:light.y-targetY,z:light.z-plateFace});
+        const {x,y,z}=direction;
+        const aim=inverse({x:-x,y:-y,z:-z});
+        const crossing=(light.z-plateFace)/aim.z;
+        // The diagram uses the same ray, even if it passes beyond the sheet.
+        const length=crossing>0?Math.min(2.3,crossing):1.5;
+        const target={x:lamp.x+x*length,y:lamp.y+y*length,z:lamp.z+z*length};
         return {lamp:light,eye:inverse(wallRig.eye),aim,target};
       }
 
       function beamProfile(angleCos){
-        const edge=Math.max(0,Math.min(1,
+        const extent=Math.max(0,Math.min(1,
           (angleCos-THRESHOLD_BEAM_EDGE)/(THRESHOLD_BEAM_INNER-THRESHOLD_BEAM_EDGE)));
-        const shoulder=1.55*Math.exp((angleCos-1)/beamFocus);
-        const core=1.53*Math.exp((angleCos-1)/beamCore);
-        return edge*(1+shoulder+core);
+        const edge=extent*extent*(3-2*extent);
+        const shoulder=.76*Math.exp((angleCos-1)/beamFocus);
+        const core=2.65*Math.exp((angleCos-1)/beamCore);
+        return edge*(.22+shoulder+core);
       }
 
       function updateSpotlight(setup){
@@ -1580,9 +1595,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const dl=Math.hypot(lx,ly,lz);
             const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
             const irradiance=lz>0&&ez>0?beamProfile(angleCos)*lz/(dl*dl*dl):0;
-            // The entire cone footprint lights the sheet, with a soft falloff.
-            const focus=Math.exp((angleCos-1)/beamCore);
-            const exposure=irradiance*(.075+.42*focus);
+            // The dark backing has one diffuse response across the whole sheet.
+            const exposure=irradiance*.49;
             const response=exposure/(1+exposure);
             const index=4*(y*width+x);
             pixels[index]=180;
