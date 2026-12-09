@@ -397,7 +397,7 @@
       <div>
         <button class="stage" id="wall-stage" type="button" aria-label="拖动整块亚克力板，滚轮缩放">
           <span class="stage-tag">观察者视角</span>
-          <canvas id="wall-view-canvas" role="img" aria-label="整块亚克力板上的划痕、反光与照射点"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span>
+          <canvas id="wall-view-canvas" role="img" aria-label="整块亚克力板上的划痕、反光与移动光斑"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span>
         </button>
         <canvas id="wall-canvas" width="3200" height="2400" hidden style="display:none"></canvas>
       </div>
@@ -420,7 +420,7 @@
     <header class="inspection-header"><h2 id="wall-dialog-title">百字大板 · 整板光路</h2><button class="action" id="wall-dialog-close" type="button" autofocus>关闭</button></header>
     <div class="inspection-layout">
       <div>
-        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角与照射点"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
+        <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角与移动光斑"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
         <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" data-wall-decoy-glints aria-controls="wall-detail" type="button">显示干扰光点</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
@@ -1151,15 +1151,20 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       beam.quaternion.setFromUnitVectors(up, beamDirection);
 
       const movingLampBounds=[];
-      function setLampPosition(position){
-        if(lampCenter.x===position.x&&lampCenter.y===-position.y&&lampCenter.z===position.z)return;
+      function setLampPosition(position,target){
+        const moved=lampCenter.x!==position.x||lampCenter.y!==-position.y||lampCenter.z!==position.z;
+        const aimed=target&&(beamTarget.x!==target.x||beamTarget.y!==-target.y||beamTarget.z!==target.z);
+        if(!moved&&!aimed)return;
+        if(aimed)beamTarget.set(target.x,-target.y,target.z);
         lampCenter.set(position.x,-position.y,position.z);
         fixture.position.copy(lampCenter);
         fixture.lookAt(beamTarget);
         key.position.copy(lampCenter);
+        key.target.position.copy(beamTarget);
         beam.position.copy(lampCenter).lerp(beamTarget,.5);
         beam.quaternion.setFromUnitVectors(up,lampCenter.clone().sub(beamTarget).normalize());
         beam.scale.setScalar(lampCenter.distanceTo(beamTarget)/beamLength);
+        if(!moved)return;
         const head=fixture.localToWorld(new THREE.Vector3(0,-.098,-.070));
         lampStand.position.set(head.x-stand[0],0,head.z-stand[1]);
         standStem.scale.y=(head.y-standBaseY)/(standHead.y-standBaseY);
@@ -1509,10 +1514,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const spotTarget={x:-.014,y:.085,z:0};
-      const wallRig={...rig,lamp,spotTarget,boardWidth:rig.boardHeight*4/3,computedFace:true};
+      const wallRig={...rig,lamp,boardWidth:rig.boardHeight*4/3,computedFace:true};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace=.0053;
+      let activeBeamTarget={x:0,y:0,z:plateFace};
       const grooveHalfWidth=.00014;
       const grooveWidthUnits=2*grooveHalfWidth/unitPerPixel;
       const indirectScratchLight=.07; // Dim room light on acrylic over a black backing.
@@ -1528,22 +1533,31 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       spotlight.height=84;
       const spotSurface=spotlight.getContext("2d");
       const spotFrame=spotSurface.createImageData(spotlight.width,spotlight.height);
-      const beamFocus=1-Math.cos(4.7*radians);
-      const beamCore=1-Math.cos(2.2*radians);
-      const beamCenterGlow=1-Math.cos(.92*radians);
-      let beamCenterOnBoard=null;
+      const beamFocus=1-Math.cos(6.2*radians);
+      const beamCore=1-Math.cos(3.25*radians);
 
-      // Work in the acrylic's local coordinates, with the fixed lamp and eye
-      // transformed by the inverse of the plate's pitch and yaw.
-      function localRig({yaw,pitch},light=lamp){
+      // The mount stays fixed, and the head pans and tilts with the drag.
+      // Convert the aimed point on the acrylic into world coordinates for 3D.
+      function localRig({yaw,pitch}){
         const sy=Math.sin(yaw*radians),cy=Math.cos(yaw*radians);
         const sp=Math.sin(pitch*radians),cp=Math.cos(pitch*radians);
         function inverse({x,y,z}){
           const py=cp*y+sp*z, pz=cp*z-sp*y;
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
-        const lampAxis=inverse({x:light.x-spotTarget.x,y:light.y-spotTarget.y,z:light.z-spotTarget.z});
-        return {lamp:inverse(light),eye:inverse(wallRig.eye),aim:unitVector(lampAxis)};
+        const turnX=(yaw-verifyPose.yaw)/(yaw<verifyPose.yaw?46+verifyPose.yaw:46-verifyPose.yaw);
+        const turnY=(verifyPose.pitch-pitch)/(pitch<verifyPose.pitch?34+verifyPose.pitch:34-verifyPose.pitch);
+        const targetX=turnX*wallRig.boardWidth*.37;
+        const targetY=turnY*wallRig.boardHeight*0.41;
+        const rotatedZ=-sy*targetX+cy*plateFace;
+        const target={
+          x:cy*targetX+sy*plateFace,
+          y:cp*targetY-sp*rotatedZ,
+          z:sp*targetY+cp*rotatedZ
+        };
+        const light=inverse(lamp);
+        const aim=unitVector({x:light.x-targetX,y:light.y-targetY,z:light.z-plateFace});
+        return {lamp:light,eye:inverse(wallRig.eye),aim,target};
       }
 
       function beamProfile(angleCos){
@@ -1554,19 +1568,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return edge*(1+shoulder+core);
       }
 
-      function beamAxisOnAcrylic(setup){
-        const distance=setup.lamp.z-plateFace;
-        if(distance<=0||setup.aim.z<=0)return null;
-        const travel=distance/setup.aim.z;
-        const x=1000+(setup.lamp.x-travel*setup.aim.x)/unitPerPixel;
-        const y=750+(setup.lamp.y-travel*setup.aim.y)/unitPerPixel;
-        return x>7&&x<1993&&y>7&&y<1493?{x,y}:null;
-      }
-
       function updateSpotlight(setup){
         const {width,height}=spotlight;
         const lz=setup.lamp.z-plateFace,ez=setup.eye.z-plateFace;
-        beamCenterOnBoard=ez>0?beamAxisOnAcrylic(setup):null;
         const pixels=spotFrame.data;
         for(let y=0;y<height;y++){
           const py=((y+.5)*1500/height-750)*unitPerPixel;
@@ -1576,15 +1580,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const dl=Math.hypot(lx,ly,lz);
             const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
             const irradiance=lz>0&&ez>0?beamProfile(angleCos)*lz/(dl*dl*dl):0;
-            // Keep the visible beam footprint soft so the bright dots stay readable.
-            const center=Math.exp((angleCos-1)/beamCore);
-            const core=Math.exp((angleCos-1)/beamCenterGlow);
-            const exposure=irradiance*(.11+.25*center+.31*core);
+            // The entire cone footprint lights the sheet, with a soft falloff.
+            const focus=Math.exp((angleCos-1)/beamCore);
+            const exposure=irradiance*(.075+.42*focus);
             const response=exposure/(1+exposure);
             const index=4*(y*width+x);
-            pixels[index]=152+60*core;
-            pixels[index+1]=209+31*core;
-            pixels[index+2]=237+14*core;
+            pixels[index]=180;
+            pixels[index+1]=223;
+            pixels[index+2]=244;
             pixels[index+3]=255*response;
           }
         }
@@ -1935,30 +1938,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.restore();
       }
 
-      function paintBeamCenter(surface,view,sx,sy){
-        if(!beamCenterOnBoard)return;
-        const dx=beamCenterOnBoard.x-1000,dy=beamCenterOnBoard.y-750;
-        const x=view.cx+view.a*dx,y=view.cy+view.b*dx+view.d*dy;
-        if(x<8||x>view.width-8||y<8||y>view.height-8)return;
-        surface.save();
-        surface.setTransform(sx,0,0,sy,0,0);
-        surface.strokeStyle="rgba(222,251,255,.9)";
-        surface.lineWidth=1.4;
-        surface.beginPath();
-        surface.arc(x,y,7,0,2*Math.PI);
-        surface.stroke();
-        surface.fillStyle="#e6fbff";
-        surface.fillRect(x-1.5,y-1.5,3,3);
-        surface.font="600 12px system-ui, sans-serif";
-        const label="照射点",width=surface.measureText(label).width+13;
-        const labelX=x+12+width<=view.width-6?x+12:x-12-width;
-        surface.fillStyle="rgba(15,39,52,.86)";
-        surface.fillRect(labelX,y-10,width,20);
-        surface.fillStyle="#e6fbff";
-        surface.fillText(label,labelX+6,y+4);
-        surface.restore();
-      }
-
       function drawViewport(viewport,output,zoom,panX,panY){
         const view=boardProjection(viewport,zoom,panX,panY);
         if(!view.width||!view.height)return view;
@@ -2004,7 +1983,6 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           surface.restore();
         }
         if(output===mainView&&selectedMatch)paintRegionMarker(surface,view,sx,sy,selectedMatch);
-        paintBeamCenter(surface,view,sx,sy);
         surface.restore();
         surface.strokeStyle="#a3cad0";
         surface.lineWidth=5;
@@ -2018,6 +1996,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const turning=[stage,detailStage].some(surface=>surface.hasAttribute("data-dragging"));
         const updateTexture=dialog.open&&(!turning||time-lastTextureFrame>=42);
         const setup=localRig(pose);
+        activeBeamTarget=setup.target;
         updateSpotlight(setup);
         const light=unitVector(lamp);
         const angle=reflectionAngle(pose,{
@@ -2165,7 +2144,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const engine=document.getElementById("three-engine").textContent;
           const sourceUrl=URL.createObjectURL(new Blob([engine],{type:"text/javascript"}));
           studioLoad=import(sourceUrl).then(THREE=>{
-            studio=createOpticalStudio(THREE,opticsCanvas,canvas,wallRig);
+            studio=createOpticalStudio(THREE,opticsCanvas,canvas,{...wallRig,spotTarget:activeBeamTarget});
             document.getElementById("wall-optical-status").hidden=true;
             updateOptics(true);
           }).catch(e=>{document.getElementById("wall-optical-status").textContent="当前浏览器无法开启三维光路";console.warn(e)})
@@ -2176,7 +2155,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         document.getElementById("wall-scene-azimuth-value").value=azimuth+"°";
         document.getElementById("wall-scene-elevation-value").value=elevation+"°";
         if(studio){
-          studio.setLampPosition(lamp);
+          studio.setLampPosition(lamp,activeBeamTarget);
           studio.render(pose,{azimuth:+azimuth,elevation:+elevation},textureDirty);
           textureDirty=false;
         }
