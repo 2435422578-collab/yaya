@@ -1497,17 +1497,19 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const spotFrame=spotSurface.createImageData(spotlight.width,spotlight.height);
       const beamFocus=1-Math.cos(Math.PI/59);
 
-      // Cache the cool glint palette used by the single-character preview.
-      const glintHalo=document.createElement("canvas");
-      glintHalo.width=glintHalo.height=32;
-      const haloSurface=glintHalo.getContext("2d");
-      const halo=haloSurface.createRadialGradient(16,16,0,16,16,16);
+      // Reuse the single-character preview's white core and cyan falloff.
+      const glintSpot=document.createElement("canvas");
+      glintSpot.width=glintSpot.height=48;
+      const glintSurface=glintSpot.getContext("2d");
+      const glow=glintSurface.createRadialGradient(24,24,0,24,24,24);
       const [glowColor,edgeColor,coreColor]=lightStyles;
-      halo.addColorStop(0,"rgba("+edgeColor.color+","+edgeColor.opacity+")");
-      halo.addColorStop(.56,"rgba("+glowColor.color+","+glowColor.opacity+")");
-      halo.addColorStop(1,"rgba("+glowColor.color+",0)");
-      haloSurface.fillStyle=halo;
-      haloSurface.fillRect(0,0,32,32);
+      glow.addColorStop(0,"rgba("+coreColor.color+",1)");
+      glow.addColorStop(.28,"rgba("+coreColor.color+","+coreColor.opacity+")");
+      glow.addColorStop(.45,"rgba("+edgeColor.color+","+edgeColor.opacity+")");
+      glow.addColorStop(.75,"rgba("+glowColor.color+","+glowColor.opacity+")");
+      glow.addColorStop(1,"rgba("+glowColor.color+",0)");
+      glintSurface.fillStyle=glow;
+      glintSurface.fillRect(0,0,48,48);
 
       // Work in the acrylic's local coordinates, with the fixed lamp and eye
       // transformed by the inverse of the plate's pitch and yaw.
@@ -1522,10 +1524,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return {lamp:inverse(light),eye:inverse(wallRig.eye),aim:unitVector(lampAxis)};
       }
 
-      function beamProfile(angleCos){
+      function beamProfile(angleCos,focus=Math.exp((angleCos-1)/beamFocus)){
         const edge=Math.max(0,Math.min(1,
           (angleCos-THRESHOLD_BEAM_EDGE)/(THRESHOLD_BEAM_INNER-THRESHOLD_BEAM_EDGE)));
-        return edge*(1+1.65*Math.exp((angleCos-1)/beamFocus));
+        return edge*(1+1.65*focus);
       }
 
       function updateSpotlight(setup){
@@ -1540,14 +1542,15 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const ex=setup.eye.x-px,ey=setup.eye.y-py;
             const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
             const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
-            const irradiance=lz>0&&ez>0?beamProfile(angleCos)*lz/(dl*dl*dl):0;
+            const focus=Math.exp((angleCos-1)/beamFocus);
+            const irradiance=lz>0&&ez>0?beamProfile(angleCos,focus)*lz/(dl*dl*dl):0;
             // A broad glow comes from scattered light. The narrower lobe
             // is visible only where the face reflects toward the observer.
             const qx=lx/dl+ex/de,qy=ly/dl+ey/de,qz=lz/dl+ez/de;
             const roughness=.05;
             const mirror=qz>0?Math.exp(-(qx*qx+qy*qy)/(roughness*roughness*qz*qz)):0;
             // Tone-map the brightest face reflections without losing the beam footprint.
-            const exposure=irradiance*(.39+.72*mirror);
+            const exposure=irradiance*(.10+.65*focus+.42*mirror);
             const response=exposure/(1+exposure);
             const index=4*(y*width+x);
             pixels[index]=152;
@@ -1739,37 +1742,20 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function paintGlints(surface,points,scale){
         surface.save();
-        // Screen blending keeps overlapping reflections from clipping to white.
         surface.globalCompositeOperation="screen";
-        surface.lineCap="butt";
-        surface.lineWidth=grooveWidthUnits*1.55/scale;
-        const haloRadius=grooveWidthUnits*3.1/scale;
-        const haloDiameter=2*haloRadius;
-        const pointHalfLength=grooveWidthUnits*1.7/scale;
+        const radius=grooveWidthUnits*4.15/scale;
+        const diameter=2*radius;
+        const compactLength=grooveWidthUnits*3.65;
         for(const {arc,angle,strength,start,end} of points){
+          // Show the peak of the reflection as a single point. A broad
+          // footprint spreads the same light, reducing the point's contrast.
           const center=Math.max(start,Math.min(end,angle));
-          const halfAngle=pointHalfLength/arc.radius;
-          const from=Math.max(start,center-halfAngle);
-          const to=Math.min(end,center+halfAngle);
-          const concentration=Math.sqrt(Math.min(1,2*halfAngle/(end-start)));
-          const brightness=strength*(.72+.28*concentration);
-          if(from>start||to<end){
-            // When a larger section catches the light, keep its outline
-            // faint and reserve the bright core for the specular maximum.
-            surface.strokeStyle="rgba("+edgeColor.color+","+strength*.13+")";
-            surface.beginPath();
-            surface.arc(arc.x,arc.y,arc.radius,start,end);
-            surface.stroke();
-          }
+          const length=(end-start)*arc.radius*scale;
+          const concentration=Math.min(1,compactLength/length);
           const x=arc.x+arc.radius*Math.cos(center);
           const y=arc.y+arc.radius*Math.sin(center);
-          surface.globalAlpha=brightness;
-          surface.drawImage(glintHalo,x-haloRadius,y-haloRadius,haloDiameter,haloDiameter);
-          surface.globalAlpha=1;
-          surface.strokeStyle="rgba("+coreColor.color+","+brightness*coreColor.opacity+")";
-          surface.beginPath();
-          surface.arc(arc.x,arc.y,arc.radius,from,to);
-          surface.stroke();
+          surface.globalAlpha=1-Math.exp(-4.6*strength*concentration);
+          surface.drawImage(glintSpot,x-radius,y-radius,diameter,diameter);
         }
         surface.restore();
       }
