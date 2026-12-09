@@ -1544,7 +1544,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const qx=lx/dl+ex/de,qy=ly/dl+ey/de,qz=lz/dl+ez/de;
             const roughness=.05;
             const mirror=qz>0?Math.exp(-(qx*qx+qy*qy)/(roughness*roughness*qz*qz)):0;
-            const response=1-Math.exp(-irradiance*(.38+1.4*mirror));
+            // Tone-map the brightest face reflections without losing the beam footprint.
+            const exposure=irradiance*(.39+.72*mirror);
+            const response=exposure/(1+exposure);
             const index=4*(y*width+x);
             pixels[index]=152;
             pixels[index+1]=209;
@@ -1735,22 +1737,36 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       function paintGlints(surface,points,scale){
         surface.save();
-        surface.globalCompositeOperation="lighter";
+        // Screen blending keeps overlapping reflections from clipping to white.
+        surface.globalCompositeOperation="screen";
         surface.lineCap="butt";
         surface.lineWidth=grooveWidthUnits*1.55/scale;
         const haloRadius=grooveWidthUnits*3.1/scale;
         const haloDiameter=2*haloRadius;
-        for(const {arc,strength,start,end} of points){
-          // Center the display halo on the part of the groove that reflects.
-          const middle=(start+end)/2;
-          const x=arc.x+arc.radius*Math.cos(middle);
-          const y=arc.y+arc.radius*Math.sin(middle);
-          surface.globalAlpha=strength;
+        const pointHalfLength=grooveWidthUnits*1.7/scale;
+        for(const {arc,angle,strength,start,end} of points){
+          const center=Math.max(start,Math.min(end,angle));
+          const halfAngle=pointHalfLength/arc.radius;
+          const from=Math.max(start,center-halfAngle);
+          const to=Math.min(end,center+halfAngle);
+          const concentration=Math.sqrt(Math.min(1,2*halfAngle/(end-start)));
+          const brightness=strength*(.72+.28*concentration);
+          if(from>start||to<end){
+            // When a larger section catches the light, keep its outline
+            // faint and reserve the bright core for the specular maximum.
+            surface.strokeStyle="rgba("+edgeColor.color+","+strength*.13+")";
+            surface.beginPath();
+            surface.arc(arc.x,arc.y,arc.radius,start,end);
+            surface.stroke();
+          }
+          const x=arc.x+arc.radius*Math.cos(center);
+          const y=arc.y+arc.radius*Math.sin(center);
+          surface.globalAlpha=brightness;
           surface.drawImage(glintHalo,x-haloRadius,y-haloRadius,haloDiameter,haloDiameter);
           surface.globalAlpha=1;
-          surface.strokeStyle="rgba("+coreColor.color+","+strength*coreColor.opacity+")";
+          surface.strokeStyle="rgba("+coreColor.color+","+brightness*coreColor.opacity+")";
           surface.beginPath();
-          surface.arc(arc.x,arc.y,arc.radius,start,end);
+          surface.arc(arc.x,arc.y,arc.radius,from,to);
           surface.stroke();
         }
         surface.restore();
