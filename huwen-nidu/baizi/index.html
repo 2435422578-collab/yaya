@@ -391,6 +391,7 @@
         <div class="control-heading"><h2>百字大板</h2></div>
         <div class="axis"><label for="wall-count">有效字形数量</label><output id="wall-count-value" for="wall-count">20</output><input type="range" id="wall-count" min="10" max="30" step="1" value="20"></div>
         <div class="actions"><button class="action primary" id="wall-optics-toggle" type="button">光路视角</button><button class="action" id="wall-reveal" type="button">看显影</button></div>
+        <div class="actions"><button class="action" data-wall-decoy-glints aria-controls="wall-view-canvas" type="button">显示干扰光点</button></div>
         <p class="input-note" id="wall-status" role="status">灯光已开启</p>
       </section>
     </div>
@@ -401,7 +402,7 @@
     <div class="inspection-layout">
       <div>
         <button class="stage wall-detail-stage" id="wall-detail-stage" type="button" aria-label="拖动整块亚克力板"><span class="stage-tag">观察者视角</span><canvas id="wall-detail" role="img" aria-label="整板观察者视角"></canvas><span class="wall-zoom-value" aria-hidden="true">100%</span></button>
-        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button></div>
+        <div class="actions"><button class="action" id="wall-detail-reveal" type="button">看显影</button><button class="action" data-wall-decoy-glints aria-controls="wall-detail" type="button">显示干扰光点</button></div>
         <p class="input-note" id="wall-detail-status"></p>
       </div>
       <section>
@@ -1465,6 +1466,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const opticsCanvas=document.getElementById("wall-optical-scene");
       const verifyPose={yaw:13,pitch:-13};
       let pose={...verifyPose},pending=0,tiles=[],studio=null,studioLoad=null,textureDirty=true;
+      let showDecoyGlints=false;
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
@@ -2008,11 +2010,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const points=[];
           let aligned=0;
           for(const arc of tile.arcs){
-            if(!arc.valid)continue;
+            if(!arc.valid&&!showDecoyGlints)continue;
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
             points.push(hit);
-            if(hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+            if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           glintCount+=points.filter(hit=>hit.strength>.11).length;
           tile.glints=points;
@@ -2176,6 +2178,15 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       }
       document.getElementById("wall-reveal").onclick=turnToReveal;
       document.getElementById("wall-detail-reveal").onclick=turnToReveal;
+      const decoyGlintButtons=document.querySelectorAll("[data-wall-decoy-glints]");
+      for(const button of decoyGlintButtons){
+        button.addEventListener("click",()=>{
+          showDecoyGlints=!showDecoyGlints;
+          const label=showDecoyGlints?"隐藏干扰光点":"显示干扰光点";
+          for(const control of decoyGlintButtons)control.textContent=label;
+          schedule();
+        });
+      }
       document.getElementById("wall-dialog-close").onclick=()=>dialog.close();
       document.getElementById("wall-scene-azimuth").addEventListener("input",()=>updateOptics());
       document.getElementById("wall-scene-elevation").addEventListener("input",()=>updateOptics());
