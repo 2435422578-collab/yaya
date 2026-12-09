@@ -1492,7 +1492,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const spotTarget={x:-.012,y:.045,z:0};
+      const spotTarget={x:-.014,y:.085,z:0};
       const wallRig={...rig,lamp,spotTarget,boardWidth:rig.boardHeight*4/3,computedFace:true};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace=.0053;
@@ -1507,6 +1507,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const acrylicIndex=1.49;
       const normalReflectance=((acrylicIndex-1)/(acrylicIndex+1))**2;
       const compassRadius = 245; // In board coordinates, independent of the region count.
+      const glyphArcHalfSpan=.16;
+      const glintRadius=grooveWidthUnits*4.15;
+      const glyphClearance=2*compassRadius*Math.sin(glyphArcHalfSpan/2)+glintRadius+4;
       const THRESHOLD_BEAM_EDGE=Math.cos(Math.PI/10),THRESHOLD_BEAM_INNER=Math.cos(Math.PI/10*.37);
       const background = document.createElement("canvas");
       background.width = canvas.width;
@@ -1518,6 +1521,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const spotSurface=spotlight.getContext("2d");
       const spotFrame=spotSurface.createImageData(spotlight.width,spotlight.height);
       const beamFocus=1-Math.cos(4.7*radians);
+      const beamCore=1-Math.cos(2.2*radians);
 
       // Reuse the single-character preview's white core and cyan falloff.
       const glintSpot=document.createElement("canvas");
@@ -1549,7 +1553,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function beamProfile(angleCos){
         const edge=Math.max(0,Math.min(1,
           (angleCos-THRESHOLD_BEAM_EDGE)/(THRESHOLD_BEAM_INNER-THRESHOLD_BEAM_EDGE)));
-        return edge*(1+2.4*Math.exp((angleCos-1)/beamFocus));
+        const shoulder=1.55*Math.exp((angleCos-1)/beamFocus);
+        const core=1.53*Math.exp((angleCos-1)/beamCore);
+        return edge*(1+shoulder+core);
       }
 
       function updateSpotlight(setup){
@@ -1568,10 +1574,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             // A broad glow comes from scattered light. The narrower lobe
             // is visible only where the face reflects toward the observer.
             const qx=lx/dl+ex/de,qy=ly/dl+ey/de,qz=lz/dl+ez/de;
-            const roughness=.05;
+            const roughness=.033;
             const mirror=qz>0?Math.exp(-(qx*qx+qy*qy)/(roughness*roughness*qz*qz)):0;
             // Tone-map the brightest face reflections without losing the beam footprint.
-            const exposure=irradiance*(.33+.42*mirror);
+            const exposure=irradiance*(.33+.41*mirror);
             const response=exposure/(1+exposure);
             const index=4*(y*width+x);
             pixels[index]=152;
@@ -1764,7 +1770,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function paintGlints(surface,points,scale){
         surface.save();
         surface.globalCompositeOperation="screen";
-        const radius=grooveWidthUnits*4.15/scale;
+        const radius=glintRadius/scale;
         const diameter=2*radius;
         const compactLength=grooveWidthUnits*3.65;
         for(const {arc,angle,strength,start,end} of points){
@@ -1775,7 +1781,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const concentration=Math.min(1,compactLength/length);
           const x=arc.x+arc.radius*Math.cos(center);
           const y=arc.y+arc.radius*Math.sin(center);
-          surface.globalAlpha=1-Math.exp(-4.6*strength*concentration);
+          // A cut becomes shallower at its ends, so an exiting glint fades.
+          const tip=Math.min(center-arc.start,arc.end-center);
+          const falloff=Math.max(0,Math.min(1,tip/.045));
+          surface.globalAlpha=(1-Math.exp(-4.6*strength*concentration))
+            *falloff*falloff*(3-2*falloff);
           surface.drawImage(glintSpot,x-radius,y-radius,diameter,diameter);
         }
         surface.restore();
@@ -1852,11 +1862,75 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const radius=compassRadius/tile.scale;
         return {
           x:x-radius*Math.cos(angle),y:y-radius*Math.sin(angle),radius,
-          start:Math.max(-2.43,angle-.46-random()*.40),
-          end:Math.min(-.71,angle+.43+random()*.43),
+          start:valid?angle-glyphArcHalfSpan:Math.max(-2.43,angle-.46-random()*.40),
+          end:valid?angle+glyphArcHalfSpan:Math.min(-.71,angle+.43+random()*.43),
           designAngle:angle,
           valid
         };
+      }
+
+      function layoutGlyphs(winningSlots,eligible,positions,count,random){
+        const plans=winningSlots.map((slot,index)=>{
+          const target=eligible[index];
+          const rotate=(random()-.5)*.36,size=.86+random()*.19;
+          const c=Math.cos(rotate)*size,d=Math.sin(rotate)*size;
+          const points=target.points.map(p=>{
+            const x=p.x-boardWidth/2,y=p.y-boardHeight/2;
+            return {x:c*x-d*y,y:d*x+c*y};
+          });
+          const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x));
+          const top=Math.min(...points.map(p=>p.y)),bottom=Math.max(...points.map(p=>p.y));
+          const halfWidth=(right-left)/2,halfHeight=(bottom-top)/2;
+          const centerX=(left+right)/2,centerY=(top+bottom)/2;
+          const {x,y}=positions[slot];
+          const scale=Math.min(1.29+(30-count)*.044+random()*.12,
+            (Math.min(x,2000-x)-glyphClearance)/Math.max(1,halfWidth),
+            (Math.min(y,1500-y)-glyphClearance)/Math.max(1,halfHeight));
+          return {slot,target,x,y,halfWidth,halfHeight,scale,
+            points:points.map(p=>({x:p.x-centerX,y:p.y-centerY}))};
+        });
+        // Gently separate irregularly placed glyphs before fitting their
+        // final bounds. The margin includes the full travel of each glint.
+        function fitOnPlate(plan){
+          const edgeX=plan.scale*plan.halfWidth+glyphClearance;
+          const edgeY=plan.scale*plan.halfHeight+glyphClearance;
+          plan.x=Math.max(edgeX,Math.min(2000-edgeX,plan.x));
+          plan.y=Math.max(edgeY,Math.min(1500-edgeY,plan.y));
+        }
+        for(let pass=0;pass<28;pass++){
+          for(let i=0;i<plans.length;i++){
+            const first=plans[i];
+            for(let j=i+1;j<plans.length;j++){
+              const second=plans[j];
+              const dx=first.x-second.x,dy=first.y-second.y;
+              const overlapX=first.scale*first.halfWidth+second.scale*second.halfWidth+2*glyphClearance+8-Math.abs(dx);
+              const overlapY=first.scale*first.halfHeight+second.scale*second.halfHeight+2*glyphClearance+8-Math.abs(dy);
+              if(overlapX<=0||overlapY<=0)continue;
+              if(overlapX<overlapY){
+                const shift=(dx<0?-1:1)*overlapX*.52;
+                first.x+=shift;second.x-=shift;
+              }else{
+                const shift=(dy<0?-1:1)*overlapY*.52;
+                first.y+=shift;second.y-=shift;
+              }
+              fitOnPlate(first);fitOnPlate(second);
+            }
+          }
+        }
+
+        // Bound every placed glyph against its immediate neighbors.
+        for(const [index,first] of plans.entries()){
+          for(const second of plans.slice(index+1)){
+            const freeWidth=Math.abs(first.x-second.x)-2*glyphClearance;
+            const freeHeight=Math.abs(first.y-second.y)-2*glyphClearance;
+            const limit=Math.max(
+              freeWidth/Math.max(1,first.halfWidth+second.halfWidth),
+              freeHeight/Math.max(1,first.halfHeight+second.halfHeight));
+            first.scale=Math.min(first.scale,limit);
+            second.scale=Math.min(second.scale,limit);
+          }
+        }
+        return new Map(plans.map(plan=>[plan.slot,plan]));
       }
 
       function makeTiles(count){
@@ -1872,7 +1946,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           let bestIndex=0,bestScore=-1;
           for(const [index,p] of available.entries()){
             const spacing=winningSlots.length?
-              Math.min(...winningSlots.map(i=>Math.hypot(p.x-positions[i].x,p.y-positions[i].y))):0;
+              Math.min(...winningSlots.map(i=>Math.max(
+                Math.abs(p.x-positions[i].x),1.18*Math.abs(p.y-positions[i].y)))):0;
             const score=spacing+random()*29;
             if(score>bestScore){bestScore=score;bestIndex=index;}
           }
@@ -1881,28 +1956,21 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         if(winningSlots.length<count){
           throw new Error("Not enough engraving positions for the chosen glyph count.");
         }
-        const atSlot=new Map(winningSlots.map((slot,i)=>[slot,eligible[i]]));
+        const atSlot=layoutGlyphs(winningSlots,eligible,positions,count,random);
         const designLight=localRig(verifyPose,homeLamp);
 
-        tiles=positions.map(({x,y},i)=>{
-          const target=atSlot.get(i);
-          const scale=target?1.75+(30-count)*.023+random()*.15:1.03+random()*.16;
+        tiles=positions.map((position,i)=>{
+          const plan=atSlot.get(i),target=plan?.target;
+          const {x,y}=plan??position;
+          const scale=plan?.scale??(1.03+random()*.16);
           const tile={i,scale,cx:x,cy:y,ox:x-scale*boardWidth/2,oy:y-scale*boardHeight/2,
             x:x-405,y:y-330,w:810,h:660,target,arcs:[]};
-          if(target){
-            const rotate=(random()-.5)*.36;
-            const size=.86+random()*.19;
-            const c=Math.cos(rotate)*size,d=Math.sin(rotate)*size;
-            let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
-            for(const p of target.points){
-              const dx=p.x-boardWidth/2,dy=p.y-boardHeight/2;
-              const localX=boardWidth/2+c*dx-d*dy,localY=boardHeight/2+d*dx+c*dy;
-              tile.arcs.push(grooveFromPoint(tile,localX,localY,designLight,random,true));
-              const px=tile.ox+scale*localX,py=tile.oy+scale*localY;
-              left=Math.min(left,px);right=Math.max(right,px);
-              top=Math.min(top,py);bottom=Math.max(bottom,py);
+          if(plan){
+            for(const p of plan.points){
+              tile.arcs.push(grooveFromPoint(tile,boardWidth/2+p.x,boardHeight/2+p.y,designLight,random,true));
             }
-            tile.glyphBounds={left,right,top,bottom};
+            const w=scale*plan.halfWidth,h=scale*plan.halfHeight;
+            tile.glyphBounds={left:x-w,right:x+w,top:y-h,bottom:y+h};
           }
           tile.glyphSize=tile.arcs.length;
 
