@@ -319,6 +319,20 @@
     .wall-zoom-value { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 3px 7px; border-radius: 4px; background: #10201bdd; color: #d8f3e6; font-size: 12px; }
 
     .wall-controls .actions { flex-wrap: wrap; }
+    .wall-matches { margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+    .wall-matches h2 { margin: 0; font-size: 18px; }
+    .wall-matches .input-note { margin: 7px 0 12px; }
+    .wall-match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); gap: 9px; }
+    .wall-match-card { display: grid; grid-template-columns: 34px 1fr 32px; gap: 8px; align-items: center;
+      min-height: 60px; padding: 8px; text-align: left; color: var(--text); background: #fafbf8;
+      border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font: inherit; }
+    .wall-match-card:hover, .wall-match-card[aria-pressed="true"] { background: #e5efe7; border-color: var(--accent); }
+    .wall-match-card svg { width: 34px; height: 34px; color: var(--accent); }
+    .wall-match-name { display: block; font-size: 15px; font-weight: 700; }
+    .wall-match-region { display: block; font-size: 12px; color: var(--muted); }
+    .wall-match-map { position: relative; width: 32px; height: 24px; background: #1d2d36; border-radius: 3px; }
+    .wall-match-map::after { content: ""; position: absolute; left: var(--match-x); top: var(--match-y);
+      width: 4px; height: 4px; background: #89e0c1; border-radius: 50%; transform: translate(-50%,-50%); }
     .wall-region-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
     #wall-region { padding: 6px; font: inherit; }
     .wall-lens { margin-top: 12px; }
@@ -395,6 +409,11 @@
         <p class="input-note" id="wall-status" role="status">灯光已开启</p>
       </section>
     </div>
+    <section class="wall-matches" aria-labelledby="wall-matches-heading">
+      <h2 id="wall-matches-heading">已显影的甲骨文</h2>
+      <p class="input-note" id="wall-match-note">点击字形，在大板上查看对应区域。</p>
+      <div class="wall-match-grid" id="wall-match-grid"></div>
+    </section>
     <footer class="glyph-credit">甲骨字形由 Qing-sheng Li 与 Yu-lin Bian 提供。<a href="https://github.com/aylqs2025/oracle-bone-jgw-1203/tree/v0.3">字形数据来源</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
   </main>
   <dialog class="inspection with-optics" id="wall-dialog" aria-labelledby="wall-dialog-title">
@@ -1467,10 +1486,13 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const verifyPose={yaw:13,pitch:-13};
       let pose={...verifyPose},pending=0,tiles=[],studio=null,studioLoad=null,textureDirty=true;
       let showDecoyGlints=false;
+      let selectedMatch=null,visibleMatches=null;
+      const matchGrid=document.getElementById("wall-match-grid");
+      const matchNote=document.getElementById("wall-match-note");
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const spotTarget={x:-.074,y:.032,z:0};
+      const spotTarget={x:-.012,y:.045,z:0};
       const wallRig={...rig,lamp,spotTarget,boardWidth:rig.boardHeight*4/3,computedFace:true};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace=.0053;
@@ -1495,7 +1517,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       spotlight.height=84;
       const spotSurface=spotlight.getContext("2d");
       const spotFrame=spotSurface.createImageData(spotlight.width,spotlight.height);
-      const beamFocus=1-Math.cos(Math.PI/59);
+      const beamFocus=1-Math.cos(4.7*radians);
 
       // Reuse the single-character preview's white core and cyan falloff.
       const glintSpot=document.createElement("canvas");
@@ -1524,10 +1546,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         return {lamp:inverse(light),eye:inverse(wallRig.eye),aim:unitVector(lampAxis)};
       }
 
-      function beamProfile(angleCos,focus=Math.exp((angleCos-1)/beamFocus)){
+      function beamProfile(angleCos){
         const edge=Math.max(0,Math.min(1,
           (angleCos-THRESHOLD_BEAM_EDGE)/(THRESHOLD_BEAM_INNER-THRESHOLD_BEAM_EDGE)));
-        return edge*(1+1.65*focus);
+        return edge*(1+2.4*Math.exp((angleCos-1)/beamFocus));
       }
 
       function updateSpotlight(setup){
@@ -1542,15 +1564,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             const ex=setup.eye.x-px,ey=setup.eye.y-py;
             const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
             const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
-            const focus=Math.exp((angleCos-1)/beamFocus);
-            const irradiance=lz>0&&ez>0?beamProfile(angleCos,focus)*lz/(dl*dl*dl):0;
+            const irradiance=lz>0&&ez>0?beamProfile(angleCos)*lz/(dl*dl*dl):0;
             // A broad glow comes from scattered light. The narrower lobe
             // is visible only where the face reflects toward the observer.
             const qx=lx/dl+ex/de,qy=ly/dl+ey/de,qz=lz/dl+ez/de;
             const roughness=.05;
             const mirror=qz>0?Math.exp(-(qx*qx+qy*qy)/(roughness*roughness*qz*qz)):0;
             // Tone-map the brightest face reflections without losing the beam footprint.
-            const exposure=irradiance*(.10+.65*focus+.42*mirror);
+            const exposure=irradiance*(.33+.42*mirror);
             const response=exposure/(1+exposure);
             const index=4*(y*width+x);
             pixels[index]=152;
@@ -1767,11 +1788,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const centerX=bounds.x+bounds.width/2,centerY=bounds.y+bounds.height/2;
         const length=outline.getTotalLength();
         const count=Math.max(2,Math.ceil(length*scale/2.7));
-        return Array.from({length:count},(_,i)=>{
+        const points=Array.from({length:count},(_,i)=>{
           const point=outline.getPointAtLength((i+.5)*length/count);
           return {x:boardWidth/2+(point.x-centerX)*scale,
             y:boardHeight/2+(point.y-centerY)*scale};
         });
+        const margin=Math.max(bounds.width,bounds.height)*.12||1;
+        const viewBox=[bounds.x-margin,bounds.y-margin,bounds.width+2*margin,bounds.height+2*margin];
+        return {points,glyph:question,viewBox:viewBox.join(" ")};
       }
 
       function findHorizontalPose(tile,angle,pitch){
@@ -1838,7 +1862,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function makeTiles(count){
         const random=makeRandom(roundSeed);
         const glyphs=JSON.parse(document.getElementById("wall-oracle-bank").textContent);
-        const templates=glyphs.map(q=>({points:sampleGlyphOutline(q)}));
+        const templates=glyphs.map(sampleGlyphOutline);
         const eligible=shuffled(templates,random).slice(0,count);
         const positions=makePositions(makeRandom(roundSeed^0x4db21c17));
         const available=shuffled(positions.map((p,i)=>({...p,i})),random)
@@ -1864,15 +1888,21 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const target=atSlot.get(i);
           const scale=target?1.75+(30-count)*.023+random()*.15:1.03+random()*.16;
           const tile={i,scale,cx:x,cy:y,ox:x-scale*boardWidth/2,oy:y-scale*boardHeight/2,
-            x:x-405,y:y-330,w:810,h:660,arcs:[]};
+            x:x-405,y:y-330,w:810,h:660,target,arcs:[]};
           if(target){
             const rotate=(random()-.5)*.36;
             const size=.86+random()*.19;
             const c=Math.cos(rotate)*size,d=Math.sin(rotate)*size;
+            let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
             for(const p of target.points){
               const dx=p.x-boardWidth/2,dy=p.y-boardHeight/2;
-              tile.arcs.push(grooveFromPoint(tile,boardWidth/2+c*dx-d*dy,boardHeight/2+d*dx+c*dy,designLight,random,true));
+              const localX=boardWidth/2+c*dx-d*dy,localY=boardHeight/2+d*dx+c*dy;
+              tile.arcs.push(grooveFromPoint(tile,localX,localY,designLight,random,true));
+              const px=tile.ox+scale*localX,py=tile.oy+scale*localY;
+              left=Math.min(left,px);right=Math.max(right,px);
+              top=Math.min(top,py);bottom=Math.max(bottom,py);
             }
+            tile.glyphBounds={left,right,top,bottom};
           }
           tile.glyphSize=tile.arcs.length;
 
@@ -1902,6 +1932,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         });
 
         activeCount=count;
+        selectedMatch=null;
+        visibleMatches=null;
         countValue.value=String(count);
         paintScratches();
         turnToReveal();
@@ -1919,6 +1951,88 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       function viewToBoard(transform,x,y){
         const dx=(x-transform.cx)/transform.a;
         return {x:1000+dx,y:750+(y-transform.cy-transform.b*dx)/transform.d};
+      }
+
+      function regionLabel(tile){
+        return "区域 "+String(tile.i+1).padStart(3,"0");
+      }
+
+      function updateMatches(matches){
+        const key=matches.map(tile=>tile.i).join(",");
+        if(visibleMatches===key)return;
+        visibleMatches=key;
+        if(!matches.includes(selectedMatch))selectedMatch=null;
+        matchNote.textContent=matches.length
+          ?"点击字形，在大板上查看对应区域。"
+          :"当前角度没有完整显影的字形。";
+        const svgNamespace="http://www.w3.org/2000/svg";
+        const cards=matches.map(tile=>{
+          const button=document.createElement("button");
+          button.type="button";
+          button.className="wall-match-card";
+          button.setAttribute("aria-controls","wall-view-canvas");
+          button.setAttribute("aria-pressed",String(tile===selectedMatch));
+          const vector=document.createElementNS(svgNamespace,"svg");
+          vector.setAttribute("viewBox",tile.target.viewBox);
+          vector.setAttribute("aria-hidden","true");
+          const path=document.createElementNS(svgNamespace,"path");
+          path.setAttribute("d",tile.target.glyph.outline);
+          path.setAttribute("fill","none");
+          path.setAttribute("stroke","currentColor");
+          path.setAttribute("stroke-width","1.5");
+          path.setAttribute("stroke-linecap","round");
+          path.setAttribute("stroke-linejoin","round");
+          path.setAttribute("vector-effect","non-scaling-stroke");
+          vector.append(path);
+          const label=document.createElement("span");
+          const name=document.createElement("span"),region=document.createElement("span");
+          name.className="wall-match-name";
+          region.className="wall-match-region";
+          name.textContent=tile.target.glyph.name;
+          region.textContent=regionLabel(tile);
+          label.append(name,region);
+          const location=document.createElement("span");
+          location.className="wall-match-map";
+          location.setAttribute("aria-hidden","true");
+          location.style.setProperty("--match-x",tile.cx/20+"%");
+          location.style.setProperty("--match-y",tile.cy/15+"%");
+          button.append(vector,label,location);
+          button.addEventListener("click",()=>{
+            selectedMatch=selectedMatch===tile?null:tile;
+            for(const other of matchGrid.querySelectorAll("button")){
+              other.setAttribute("aria-pressed",String(other===button&&selectedMatch===tile));
+            }
+            if(selectedMatch){
+              mainZoom.focusArea(tile);
+              stage.scrollIntoView({block:"start",behavior:"smooth"});
+            }else{
+              mainZoom.paint();
+            }
+          });
+          return button;
+        });
+        matchGrid.replaceChildren(...cards);
+      }
+
+      function paintRegionMarker(surface,view,sx,sy,tile){
+        const bounds=tile.glyphBounds;
+        const left=Math.max(10,bounds.left-20),top=Math.max(10,bounds.top-20);
+        const right=Math.min(1990,bounds.right+20),bottom=Math.min(1490,bounds.bottom+20);
+        surface.save();
+        surface.strokeStyle="#92e2c7";
+        surface.lineWidth=2/view.a;
+        surface.strokeRect(left,top,right-left,bottom-top);
+        const x=view.cx+view.a*(left-1000);
+        const y=view.cy+view.b*(left-1000)+view.d*(top-750);
+        surface.setTransform(sx,0,0,sy,0,0);
+        surface.font="600 12px system-ui, sans-serif";
+        const label=regionLabel(tile),width=surface.measureText(label).width+14;
+        const bx=Math.max(10,Math.min(view.width-width-10,x)),by=Math.max(10,Math.min(view.height-32,y-23));
+        surface.fillStyle="#12382e";
+        surface.fillRect(bx,by,width,22);
+        surface.fillStyle="#d9f7e9";
+        surface.fillText(label,bx+7,by+15);
+        surface.restore();
       }
 
       function drawViewport(viewport,output,zoom,panX,panY){
@@ -1965,6 +2079,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           paintGlints(surface,tile.glints||[],tile.scale);
           surface.restore();
         }
+        if(output===mainView&&selectedMatch)paintRegionMarker(surface,view,sx,sy,selectedMatch);
         surface.restore();
         surface.strokeStyle="#a3cad0";
         surface.lineWidth=5;
@@ -1991,7 +2106,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.clip();
           paintSpotlight(ctx);
         }
-        let visible=0,glintCount=0;
+        const matches=[];
+        let glintCount=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
@@ -2005,7 +2121,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           glintCount+=points.filter(hit=>hit.strength>.11).length;
           tile.glints=points;
           const clear=aligned>tile.glyphSize*.6;
-          if(clear)visible++;
+          if(clear)matches.push(tile);
           if(updateTexture){
             ctx.save();
             ctx.translate(tile.ox,tile.oy);
@@ -2014,7 +2130,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             ctx.restore();
           }
         }
-        const message=turning?"灯光已开启 · 正在转动":visible+" / "+activeCount+" 个有效字形已显影";
+        if(!turning)updateMatches(matches);
+        const message=turning?"灯光已开启 · 正在转动":matches.length+" / "+activeCount+" 个有效字形已显影";
         if(status.textContent!==message)status.textContent=message;
         mainView.dataset.reflections=String(glintCount);
         if(updateTexture)ctx.restore();
@@ -2085,8 +2202,14 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           event.stopImmediatePropagation();
         },true);
         function paint(){drawViewport(viewport,output,zoom,panX,panY);}
+        function focusArea(tile){
+          const view=boardProjection(viewport,zoom,0,0);
+          panX=-view.a*(tile.cx-1000);
+          panY=-view.b*(tile.cx-1000)-view.d*(tile.cy-750);
+          apply();
+        }
         new ResizeObserver(paint).observe(viewport);
-        return {paint};
+        return {paint,focusArea};
       }
 
       function schedule(){if(!pending)pending=requestAnimationFrame(draw);}
