@@ -901,6 +901,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const floorY = -0.236;
       const lampCenter = new THREE.Vector3(rig.lamp.x, -rig.lamp.y, rig.lamp.z);
       const pivot = new THREE.Vector3(0, 0, 0);
+      const beamTarget=rig.spotTarget
+        ? new THREE.Vector3(rig.spotTarget.x,-rig.spotTarget.y,rig.spotTarget.z)
+        : pivot;
       const up = new THREE.Vector3(0, 1, 0);
       const thickness = 0.010;
 
@@ -1010,7 +1013,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const fixture = new THREE.Group();
       fixture.position.copy(lampCenter);
-      fixture.lookAt(pivot);
+      fixture.lookAt(beamTarget);
       scene.add(fixture);
       cylinder(0.075, 0.069, 0.117, -0.078, graphite, fixture, false);
       cylinder(0.076, 0.076, 0.016, -0.026, detailMetal, fixture, false);
@@ -1081,7 +1084,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const key = new THREE.SpotLight('#ffe5c5', 21, 4, Math.PI / 10, 0.63, 2);
       key.position.copy(lampCenter);
-      key.target.position.copy(pivot);
+      key.target.position.copy(beamTarget);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       key.shadow.camera.near = 0.07;
@@ -1095,8 +1098,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       fixture.add(lensLight);
 
       // A small amount of haze makes the spotlight's direction visible in the side view.
-      const beamDirection = lampCenter.clone().normalize();
-      const beamLength = lampCenter.length();
+      const beamDirection=lampCenter.clone().sub(beamTarget).normalize();
+      const beamLength=lampCenter.distanceTo(beamTarget);
       const beam = mesh(
         new THREE.CylinderGeometry(0.033, beamLength * Math.tan(key.angle), beamLength, 52, 1, true),
         new THREE.ShaderMaterial({
@@ -1109,7 +1112,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         scene,
         false,
       );
-      beam.position.copy(lampCenter).multiplyScalar(0.5);
+      beam.position.copy(lampCenter).lerp(beamTarget,.5);
       beam.quaternion.setFromUnitVectors(up, beamDirection);
 
       const movingLampBounds=[];
@@ -1117,11 +1120,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         if(lampCenter.x===position.x&&lampCenter.y===-position.y&&lampCenter.z===position.z)return;
         lampCenter.set(position.x,-position.y,position.z);
         fixture.position.copy(lampCenter);
-        fixture.lookAt(pivot);
+        fixture.lookAt(beamTarget);
         key.position.copy(lampCenter);
-        beam.position.copy(lampCenter).multiplyScalar(.5);
-        beam.quaternion.setFromUnitVectors(up,lampCenter.clone().normalize());
-        beam.scale.setScalar(lampCenter.length()/beamLength);
+        beam.position.copy(lampCenter).lerp(beamTarget,.5);
+        beam.quaternion.setFromUnitVectors(up,lampCenter.clone().sub(beamTarget).normalize());
+        beam.scale.setScalar(lampCenter.distanceTo(beamTarget)/beamLength);
         const head=fixture.localToWorld(new THREE.Vector3(0,-.098,-.070));
         lampStand.position.set(head.x-stand[0],0,head.z-stand[1]);
         standStem.scale.y=(head.y-standBaseY)/(standHead.y-standBaseY);
@@ -1465,7 +1468,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       const homeLamp={...rig.lamp};
       const lamp={...homeLamp};
-      const wallRig={...rig,lamp,boardWidth:rig.boardHeight*4/3,computedFace:true};
+      const spotTarget={x:-.074,y:.032,z:0};
+      const wallRig={...rig,lamp,spotTarget,boardWidth:rig.boardHeight*4/3,computedFace:true};
       const unitPerPixel = wallRig.boardWidth / 2000;
       const plateFace=.0053;
       // One rounded groove profile and one LED aperture for the whole sheet.
@@ -1484,6 +1488,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       background.width = canvas.width;
       background.height = canvas.height;
       const bg = background.getContext("2d");
+      const spotlight=document.createElement("canvas");
+      spotlight.width=112;
+      spotlight.height=84;
+      const spotSurface=spotlight.getContext("2d");
+      const spotFrame=spotSurface.createImageData(spotlight.width,spotlight.height);
+      const beamFocus=1-Math.cos(Math.PI/59);
 
       // Cache the cool glint palette used by the single-character preview.
       const glintHalo=document.createElement("canvas");
@@ -1506,8 +1516,50 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           const py=cp*y+sp*z, pz=cp*z-sp*y;
           return {x:cy*x-sy*pz,y:py,z:sy*x+cy*pz};
         }
-        const lampDirection=inverse(light);
-        return {lamp:lampDirection,eye:inverse(wallRig.eye),aim:unitVector(lampDirection)};
+        const lampAxis=inverse({x:light.x-spotTarget.x,y:light.y-spotTarget.y,z:light.z-spotTarget.z});
+        return {lamp:inverse(light),eye:inverse(wallRig.eye),aim:unitVector(lampAxis)};
+      }
+
+      function beamProfile(angleCos){
+        const edge=Math.max(0,Math.min(1,
+          (angleCos-THRESHOLD_BEAM_EDGE)/(THRESHOLD_BEAM_INNER-THRESHOLD_BEAM_EDGE)));
+        return edge*(1+1.65*Math.exp((angleCos-1)/beamFocus));
+      }
+
+      function updateSpotlight(setup){
+        const {width,height}=spotlight;
+        const lz=setup.lamp.z-plateFace,ez=setup.eye.z-plateFace;
+        const pixels=spotFrame.data;
+        for(let y=0;y<height;y++){
+          const py=((y+.5)*1500/height-750)*unitPerPixel;
+          for(let x=0;x<width;x++){
+            const px=((x+.5)*2000/width-1000)*unitPerPixel;
+            const lx=setup.lamp.x-px,ly=setup.lamp.y-py;
+            const ex=setup.eye.x-px,ey=setup.eye.y-py;
+            const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
+            const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
+            const irradiance=lz>0&&ez>0?beamProfile(angleCos)*lz/(dl*dl*dl):0;
+            // A broad glow comes from scattered light. The narrower lobe
+            // is visible only where the face reflects toward the observer.
+            const qx=lx/dl+ex/de,qy=ly/dl+ey/de,qz=lz/dl+ez/de;
+            const roughness=.05;
+            const mirror=qz>0?Math.exp(-(qx*qx+qy*qy)/(roughness*roughness*qz*qz)):0;
+            const response=1-Math.exp(-irradiance*(.38+1.4*mirror));
+            const index=4*(y*width+x);
+            pixels[index]=152;
+            pixels[index+1]=209;
+            pixels[index+2]=237;
+            pixels[index+3]=255*response;
+          }
+        }
+        spotSurface.putImageData(spotFrame,0,0);
+      }
+
+      function paintSpotlight(surface){
+        surface.save();
+        surface.globalCompositeOperation="lighter";
+        surface.drawImage(spotlight,0,0,2000,1500);
+        surface.restore();
       }
 
       function rays(tile,x,y,setup){
@@ -1517,8 +1569,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const ex=setup.eye.x-px,ey=setup.eye.y-py,ez=setup.eye.z-plateFace;
         const dl=Math.hypot(lx,ly,lz),de=Math.hypot(ex,ey,ez);
         const angleCos=(lx*setup.aim.x+ly*setup.aim.y+lz*setup.aim.z)/dl;
-        const beamEdge=THRESHOLD_BEAM_EDGE;
-        const spot=Math.max(0,Math.min(1,(angleCos-beamEdge)/(THRESHOLD_BEAM_INNER-beamEdge)));
+        const spot=beamProfile(angleCos);
         const ux=lx/dl,uy=ly/dl,uz=lz/dl,vx=ex/de,vy=ey/de,vz=ez/de;
         const qx=ux+vx,qy=uy+vy,qz=uz+vz;
         const halfLength=Math.hypot(qx,qy,qz);
@@ -1585,7 +1636,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const cosIncidence=Math.max(0,Math.min(1,
           hit.ux*hit.half.x+hit.uy*hit.half.y+hit.uz*hit.half.z));
         const fresnel=normalReflectance+(1-normalReflectance)*(1-cosIncidence)**5;
-        const strength=(1-Math.exp(-58*hit.energy*cosIncidence*fresnel*projectedWall))
+        const strength=(1-Math.exp(-82*hit.energy*cosIncidence*fresnel*projectedWall))
           *profileCoverage;
 
         // The LED aperture sets how much of the neighboring arc can glint.
@@ -1600,7 +1651,30 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         const azimuthRate=(hit.qx*dqy-hit.qy*dqx)/qSquared;
         const angularUncertainty=Math.hypot(emitterAngle,microSlope)/Math.sqrt(qSquared);
         const halfAngle=angularUncertainty/Math.max(.2,Math.abs(1-azimuthRate));
-        const start=Math.max(arc.start,angle-halfAngle),end=Math.min(arc.end,angle+halfAngle);
+        let first=angle-halfAngle,last=angle+halfAngle;
+        if(halfAngle>.026){
+          // Near head-on, the linearized solution can overestimate the
+          // visible arc. Check the finite-aperture condition along the groove.
+          const allowed=Math.hypot(emitterAngle,microSlope);
+          const refine=(edge)=>{
+            const within=theta=>{
+              const sin=Math.sin(theta),cos=Math.cos(theta);
+              const ray=rays(tile,arc.x+arc.radius*cos,arc.y+arc.radius*sin,setup);
+              return Math.abs(cos*ray.qy-sin*ray.qx)<=allowed;
+            };
+            if(within(edge))return edge;
+            let inside=angle,outside=edge;
+            for(let i=0;i<9;i++){
+              const test=(inside+outside)/2;
+              if(within(test))inside=test;
+              else outside=test;
+            }
+            return inside;
+          };
+          first=refine(first);
+          last=refine(last);
+        }
+        const start=Math.max(arc.start,first),end=Math.min(arc.end,last);
         if(end<=start)return null;
         // The source disk can overlap an engraving beyond the central ray.
         // Average its circular aperture profile over the portion on the arc.
@@ -1664,7 +1738,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.globalCompositeOperation="lighter";
         surface.lineCap="butt";
         surface.lineWidth=grooveWidthUnits*1.55/scale;
-        const haloRadius=grooveWidthUnits*2.7/scale;
+        const haloRadius=grooveWidthUnits*3.1/scale;
         const haloDiameter=2*haloRadius;
         for(const {arc,strength,start,end} of points){
           // Center the display halo on the part of the groove that reflects.
@@ -1877,6 +1951,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         surface.beginPath();
         surface.rect(7,7,1986,1486);
         surface.clip();
+        paintSpotlight(surface);
         for(const tile of tiles){
           if(tile.x+tile.w<minX||tile.x>maxX||tile.y+tile.h<minY||tile.y>maxY)continue;
           surface.save();
@@ -1898,6 +1973,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
         pending=0;
         const turning=[stage,detailStage].some(surface=>surface.hasAttribute("data-dragging"));
         const updateTexture=dialog.open&&(!turning||time-lastTextureFrame>=42);
+        const setup=localRig(pose);
+        updateSpotlight(setup);
         if(updateTexture){
           lastTextureFrame=time;
           ctx.setTransform(1,0,0,1,0,0);
@@ -1908,17 +1985,18 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
           ctx.beginPath();
           ctx.rect(7,7,1986,1486);
           ctx.clip();
+          paintSpotlight(ctx);
         }
-        const setup=localRig(pose);
         let visible=0,glintCount=0;
         for(const tile of tiles){
           const points=[];
           let aligned=0;
           for(const arc of tile.arcs){
+            if(!arc.valid)continue;
             const hit=atAngle(arc,tile,setup);
             if(!hit)continue;
             points.push(hit);
-            if(arc.valid&&hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
+            if(hit.strength>.2&&Math.abs(hit.angle-arc.designAngle)<.075)aligned++;
           }
           glintCount+=points.filter(hit=>hit.strength>.11).length;
           tile.glints=points;
