@@ -1,0 +1,596 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#060c18"><title>幻光迷阵 · 交错灯阵试玩</title>
+<style>
+:root{color-scheme:dark;--bg:#060c18;--panel:#0e192b;--line:#24334a;--text:#edf6ff;--muted:#a5b5cc;--accent:#43dde1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 'Microsoft YaHei',system-ui,sans-serif}button,input,select{font:inherit}button,select{border:1px solid var(--line);background:#122239;color:var(--text);border-radius:9px;padding:9px 15px;cursor:pointer}button:hover{border-color:#5e849d;background:#1b3049}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.primary{background:#43dde1;color:#052029;border:0;font-weight:700}.primary:hover{background:#75edf0}.soft{background:transparent}.active{border-color:var(--accent)!important;background:#183b49!important}input{color:var(--text);background:#081323;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b3c4d7 50%),linear-gradient(135deg,#b3c4d7 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}header{padding:18px 26px;display:flex;gap:20px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}h1{font-size:25px;margin:0}h1 small{font-size:15px;color:var(--muted);font-weight:400;margin-left:12px}.actions{display:flex;flex-wrap:wrap;gap:8px}.game{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:16px;padding:16px 22px;max-width:1900px;margin:auto}.arena{background:radial-gradient(ellipse at 50% 45%,#112641,#081220 75%);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}.hud{padding:15px 20px;display:flex;justify-content:space-between;gap:15px;align-items:center}.hud-title{font-size:17px;font-weight:700}.muted{color:var(--muted)}.small{font-size:14px}.badge{padding:5px 10px;border:1px solid #304b62;border-radius:7px;font-size:14px}.canvas-wrap{height:clamp(370px,58vh,720px);min-height:330px;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.hint-overlay{position:absolute;left:20px;top:5px;color:#ffd83d;font-size:14px;max-width:calc(100% - 40px);pointer-events:none}.viewbar{display:flex;gap:7px;align-items:center;padding:0 20px 14px;flex-wrap:wrap}.viewbar button{padding:6px 11px;font-size:14px}.viewbar span{font-size:14px;color:var(--muted);margin-right:4px}.controls{padding:15px 20px;background:#0c1829;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.controls label{display:flex;gap:8px;align-items:center;font-size:14px}.controls input[type=checkbox]{accent-color:var(--accent)}.timeline{display:flex;align-items:center;gap:12px;width:100%;margin-top:3px}.timeline input{padding:0;flex:1;accent-color:var(--accent)}.legend{display:flex;gap:6px;flex-wrap:wrap}.legend button{font-size:14px;padding:5px 11px}.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}h2{font-size:20px;margin:0}p{margin:0}.answer-row{display:grid;grid-template-columns:48px minmax(0,1fr) 32px;align-items:center;gap:10px;margin-bottom:10px}.answer-row input{width:100%;letter-spacing:6px;font-size:20px}.color-chip{width:42px;height:35px;display:flex;align-items:center;justify-content:center;border-radius:7px;color:#071224;font-weight:700}.judgement{font-size:20px}.result{padding:12px;border:1px solid var(--line);border-radius:9px;min-height:74px;font-size:15px}.good{color:#4de397}.bad{color:#ff8694}.separate{border-top:1px solid var(--line);padding-top:15px}.sidebar .actions{display:grid;grid-template-columns:1fr 1fr}.sidebar .primary{width:100%}.reveal-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;gap:10px;font-size:15px}.reveal-row button{padding:3px 8px;font-size:14px}.editor{border-top:1px solid var(--line);padding:17px 20px;background:#101e31}.editor-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.editor p{margin:8px 0}.palette{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.palette button{min-width:62px;font-weight:700;color:#06101e;border-color:transparent}.palette .off{background:#283950;color:#fff}.frame-cells{display:flex;gap:5px;overflow-x:auto;padding:12px 0 4px}.frame-cells button{flex:0 0 36px;padding:7px 0;font-size:14px}.edit-info{display:flex;justify-content:space-between;gap:16px;margin-top:12px;flex-wrap:wrap}.notice{background:#182d38;padding:10px 14px;border-radius:8px;color:#c6e7e9;font-size:14px}.footer{padding:0 25px 20px;color:var(--muted);font-size:14px}dialog{color:var(--text);background:#0f1c2f;border:1px solid #35516d;border-radius:18px;width:min(620px,calc(100vw - 28px));padding:25px;box-shadow:0 20px 100px #0009}dialog::backdrop{background:#020710bb}dialog h2{margin-bottom:16px}dialog ol{padding-left:24px}dialog li{margin:10px 0;color:#c3d2e5}dialog .actions{justify-content:flex-end;margin-top:24px}[hidden]{display:none!important}.toaster{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e4f7fa;color:#062029;padding:11px 20px;border-radius:10px;z-index:10;max-width:90vw;box-shadow:0 8px 30px #0008;font-size:15px}
+.cumulative-board{margin:0 auto 20px;padding:0 22px;max-width:1900px}.cumulative-shell{border:1px solid var(--line);border-radius:16px;background:#0b1627;padding:20px}.cumulative-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.cumulative-head .actions{align-items:center}.cumulative-head label{font-size:14px;display:flex;align-items:center;gap:8px}.cumulative-scope-note{margin:10px 0 18px;font-size:14px;color:#ffd83d}.cumulative-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cumulative-card{background:radial-gradient(ellipse at 50% 45%,#14243c,#091422 80%);border:1px solid var(--line);border-radius:12px;overflow:hidden}.mini-head{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:10px}.mini-head strong{font-size:18px}.mini-count{font-size:14px;color:var(--muted)}.cumulative-canvas{display:block;width:100%;height:270px;touch-action:none;cursor:grab}.cumulative-canvas:active{cursor:grabbing}.mini-controls{padding:9px 12px 12px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.mini-controls button{font-size:14px;padding:4px 9px}.mini-controls .mini-reset{margin-left:auto}.mini-tip{padding:0 13px 12px;font-size:14px;color:var(--muted)}
+.main-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 20px 10px;font-size:14px}.main-filter button{font-size:14px;padding:5px 11px}.main-filter>span:first-child{color:var(--muted)}
+@media(max-width:1050px){header{padding:15px 18px;align-items:flex-start}h1 small{display:block;margin:3px 0 0}.game{padding:12px;grid-template-columns:minmax(0,1fr) 285px;gap:12px}.sidebar{padding:15px}.controls{padding:12px}.canvas-wrap{height:51vh;min-height:350px}.cumulative-board{padding:0 12px}.cumulative-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cumulative-grid{grid-template-columns:minmax(0,1fr)}.cumulative-shell{padding:14px}.cumulative-canvas{height:280px}.cumulative-head .actions{margin-top:0}.cumulative-head label{width:100%}}
+@media(max-width:760px){header{display:block}.actions{margin-top:10px}.game{display:flex;flex-direction:column}.canvas-wrap{height:47vh;min-height:330px}.hud{padding:12px;align-items:flex-start}.viewbar{padding:0 12px 12px;gap:5px}.viewbar button{padding:5px 8px}.sidebar{padding:18px}#answer-form{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}.answer-row{grid-template-columns:35px minmax(0,1fr) 20px;gap:6px}.answer-row input{font-size:18px;letter-spacing:3px}.color-chip{width:32px}.sidebar .actions{display:flex}.editor{padding:14px}.footer{padding:0 16px 18px}.small{font-size:14px}.controls button{padding:8px 12px}}
+</style></head><body>
+<header><h1>幻光迷阵<small>共享灯管 · 高低视点观察</small></h1><div class="actions"><button id="rules-btn" class="soft">玩法规则</button><button id="cumulative-toggle" class="active" aria-expanded="true">六色累计</button><button id="all-answer-colors" aria-pressed="false">三种答案色全显</button><button id="demo-btn">连体示例题</button><button id="random-btn">随机出题</button><button id="editor-btn">出题后台</button></div></header>
+<main class="game"><section class="arena"><div class="hud"><div><div class="hud-title" id="question-title">连体方案预览 · 100根灯管</div><div class="small muted" id="group-status">第1 / 24组 · 尚未开始</div></div><span class="badge" id="clock">观察用时 00:00</span></div><div class="main-filter"><span>单色全显</span><div class="actions" id="main-color-filter" style="margin:0" aria-label="整轮单色累计显示"></div><span id="filter-status" class="small muted"></span></div><div class="canvas-wrap"><canvas id="stage" aria-label="可360°上下左右拖动的三维交错灯阵"></canvas><div class="hint-overlay" id="mode-hint"></div></div><div class="viewbar"><span>规定视点</span><div class="actions" id="view-buttons" style="margin:0"></div><button id="structure-check" title="提高未亮管的可见度，核对全部实体接头">结构核对</button><button id="front-view" title="从灯阵中心高度水平观察">正视角</button><button id="reset-view">回到初始视角</button><button id="zoom-out" aria-label="缩小灯阵">缩小</button><button id="zoom-in" aria-label="放大灯阵">放大</button><span id="drag-tip">360°自由旋转 · 滚轮缩放</span></div><div class="controls"><button class="primary" id="play-btn">开始观察</button><button id="restart-btn">从头重播</button><label>每组保持<select id="speed"><option value="250">0.25秒</option><option value="500" selected>0.5秒</option><option value="1000">1秒</option></select></label><label><input type="checkbox" id="loop">循环播放</label><span class="small muted" id="lap-status"></span><div class="timeline"><button id="prev-btn" aria-label="上一组">上一组</button><input type="range" id="frame-range" min="0" max="23" value="0" aria-label="选择灯光组"><button id="next-btn" aria-label="下一组">下一组</button></div></div>
+<div class="editor" id="editor" hidden><div class="editor-top"><h2>出题与比赛控制</h2><div class="actions"><button id="reset-competition" type="button" style="color:#ffb2ba;border-color:#8d4758">重置比赛</button><button id="add-frame">新增一组</button><button id="copy-frame">复制本组</button><button id="delete-frame">删除本组</button></div></div><p class="small muted">轻点灯管选色可修改当前题面。“重置比赛”清零计时、播放进度和作答结果，保留当前题目。</p><div id="selected-rod" class="notice">尚未选择灯管</div><div class="palette" id="palette"></div><div class="frame-cells" id="frame-cells"></div><div class="edit-info"><span class="small" id="edit-audit"></span><div class="actions"><button id="export-btn">导出题目</button><button id="import-btn">导入题目</button><button id="save-btn">保存到本机</button></div></div></div>
+</section><aside class="sidebar"><div><h2>提交三个视角的答案</h2><p class="small muted">A黄、B蓝、C红、D青，各填两个数字，组内顺序不限。</p></div><form id="answer-form"></form><button class="primary" id="submit-btn">提交答案</button><div class="result" id="result" role="status" aria-live="polite">观察混闪，上下左右调整角度，寻找完整数字。</div><div class="actions"><button id="memory-btn">累计回放</button><button id="reveal-btn">查看答案</button></div><div id="memory-panel" class="separate" hidden><p class="small muted">讲解辅助：只累计选中颜色。</p><div class="legend" id="memory-colors"></div><label class="small"><input type="checkbox" id="full-memory">显示完整一轮累计</label></div><div id="reveal-panel" class="separate" hidden></div><div class="separate small muted">A—C的成像视点高度不同，需要同时调整水平角度与俯仰角。同一根灯管可跨组变色，分别计入对应颜色的累计图；同色线条需要跨帧记忆。<div id="question-health" style="margin-top:9px"></div></div></aside></main>
+<section class="cumulative-board" id="cumulative-board" aria-label="六种颜色累计观察区"><div class="cumulative-shell"><div class="cumulative-head"><div><h2>六色累计观察</h2><p class="small muted">六色图默认跟随主灯阵。拖动任一张图可独立旋转，点“同步主视角”可恢复跟随。</p></div><div class="actions"><label>累计范围<select id="cumulative-scope"><option value="current">截至当前组</option><option value="all">完整一轮</option></select></label><button id="cumulative-sync">同步主视角</button><button id="cumulative-reset">全部复位</button></div></div><div id="cumulative-scope-note" class="cumulative-scope-note">讲解辅助：累计记忆不是单组实际亮灯。</div><div class="cumulative-grid" id="cumulative-grid"></div></div></section>
+<div class="footer">100根管组成连体灯阵。三个60°观察区覆盖正面180°，成像方向为左60°、中间0°、右60°；视高分别为0.75米（仰视约14°）、1.65米（平视）、2米（俯视约18°）。地面网格为真实水平面。共享结构：灯管1、2参与三组答案，在不同组中切换颜色。灯阵支持上下左右360°旋转。A—C成像视点分别离地1.4米、3.5米、2.0米、4.2米，水平方位相邻约26.67°。尺寸上限6×5.5×5.5米。自由出题支持修改每组亮灯；答案按四个预设观察方向的数字区域识别。实体舞台的视野与遮挡仍需现场标定。青、紫、绿为干扰色，按实际灯光组参与混闪。</div>
+<dialog id="rules-dialog"><h2>怎么玩</h2><ol><li>点击“开始观察”，多根灯管同时混色闪亮，默认每组0.5秒。</li><li>分别记住六种颜色亮过的位置。同一根实体灯管可在不同组中变换颜色，参与不同答案；同色跨帧累计，重复亮起只计一次。</li><li>拖动灯阵可上下左右旋转一整圈。按 A—C 可切换至不同高度的规定成像视点；也可上下左右自由拖动寻找数字。</li><li>按颜色填写两个数字，例如“27”与“72”等效。三种颜色全部正确即完成。</li><li>练习时可暂停、逐组检查。“累计回放”和“查看答案”属于提示，会标记为辅助练习。</li><li>主灯阵上方“单色全显”会一次显示所选颜色整轮亮过的全部灯管，可拖动观察；点“返回混闪”恢复当前组画面。此功能属于讲解辅助。</li><li>自由出题时轻点灯管选色，修改立即显示。改变题目后会重新核验，三色各有两个完整数字才可判分。</li><li>青、紫、绿为干扰色，与答案色按组混闪。四根独立支撑同样参与干扰灯光。</li></ol><div class="actions"><button id="close-rules" class="primary">开始试玩</button></div></dialog>
+<input id="import-file" type="file" accept="application/json,.json" hidden><div class="toaster" id="toast" hidden role="status"></div>
+<script>(function(root){
+'use strict';
+const COLORS=['#FFD83D','#459DFF','#FF5975'],NAMES=['黄','蓝','红'];
+const LIGHT_COLORS=[...COLORS,'#43DDE1','#AD75FF','#20D83B'],LIGHT_NAMES=[...NAMES,'青','紫','绿'];
+const VIEW_COUNT=3,FRONT_CENTER=1.55,FRONT_HALF=60*Math.PI/180;
+const frontViews=()=>Array.from({length:VIEW_COUNT},(_,i)=>({yaw:FRONT_CENTER-FRONT_HALF+i*2*FRONT_HALF/(VIEW_COUNT-1),elev:0}));
+const wrapAngle = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+function orbitDrag(view, dx, dy) {
+ const radiansPerPixel = .006;
+ view.yaw = wrapAngle(view.yaw - dx * radiansPerPixel);
+ view.elev = wrapAngle(view.elev + dy * radiansPerPixel);
+}
+function advanceView(view, fraction) {
+ const yawDelta = wrapAngle(view.target.yaw - view.yaw);
+ const pitchDelta = wrapAngle(view.target.elev - view.elev);
+ const originDelta=view.target.originY===undefined?0:view.target.originY-(view.orbitOriginY||0);
+ if (Math.max(Math.abs(yawDelta), Math.abs(pitchDelta),Math.abs(originDelta)) < .00001) {
+  view.yaw = view.target.yaw;
+  view.elev = view.target.elev;
+  if(view.target.originY!==undefined)view.orbitOriginY=view.target.originY;
+  view.target = null;
+ } else {
+  view.yaw = wrapAngle(view.yaw + fraction * yawDelta);
+  view.elev = wrapAngle(view.elev + fraction * pitchDelta);
+  if(view.target.originY!==undefined)view.orbitOriginY=(view.orbitOriginY||0)+fraction*originDelta;
+ }
+}
+const GLYPH={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abfgcd'},SEG={a:[[0,1],[1,1]],b:[[1,1],[1,0]],c:[[1,0],[1,-1]],d:[[0,-1],[1,-1]],e:[[0,0],[0,-1]],f:[[0,1],[0,0]],g:[[0,0],[1,0]]};
+const basis=(yaw,elev)=>({r:[Math.cos(yaw),0,-Math.sin(yaw)],u:[-Math.sin(elev)*Math.sin(yaw),Math.cos(elev),-Math.sin(elev)*Math.cos(yaw)],n:[Math.sin(yaw)*Math.cos(elev),Math.sin(elev),Math.cos(yaw)*Math.cos(elev)]});
+function cameraAxes(q,yaw,elev,fixedOriginY){
+ const axes=basis(yaw,elev),views=q.views;
+ if(Number.isFinite(fixedOriginY)){axes.origin=[0,fixedOriginY,0];return axes;}
+ let angle=FRONT_CENTER+Math.atan2(Math.sin(yaw-FRONT_CENTER),Math.cos(yaw-FRONT_CENTER));
+ let y=views[0].targetOffsetY||0;
+ if(angle<views[0].yaw)angle+=2*Math.PI;
+ if(angle>views.at(-1).yaw){const t=(angle-views.at(-1).yaw)/(views[0].yaw+2*Math.PI-views.at(-1).yaw);y=(views.at(-1).targetOffsetY||0)*(1-t)+(views[0].targetOffsetY||0)*t;}
+ else for(let i=1;i<views.length;i++)if(angle>=views[i-1].yaw&&angle<=views[i].yaw){const t=(angle-views[i-1].yaw)/(views[i].yaw-views[i-1].yaw);y=(views[i-1].targetOffsetY||0)*(1-t)+(views[i].targetOffsetY||0)*t;break;}
+ axes.origin=[0,y,0];return axes;
+}
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),key=e=>e.map(p=>p.map(v=>Math.round(v*1e5)/1e5).join(',')).sort().join(';');
+// Model units. All four cameras orbit at the same distance from the origin.
+const DEFAULT_DISTANCE = 6.5;
+const TUBE_RADIUS = .027;
+function projectPoint(point, axes, distance) {
+ point=point.map((v,i)=>v-(axes.origin?.[i]||0));
+ const depth = distance - dot(point, axes.n);
+ const factor = distance / depth;
+ return [dot(point, axes.r) * factor, dot(point, axes.u) * factor, depth];
+}
+function pointOnRay(x, y, z, axes, distance) {
+ const factor = (distance - z) / distance;
+ return axes.r.map((right, i) => (x * right + y * axes.u[i]) * factor + z * axes.n[i]);
+}
+const standards=Object.entries(GLYPH).map(([d,ss])=>[+d,[...ss].map(s=>key(SEG[s])).sort().join('|')]);
+function validate(q){
+ if(!q||!Array.isArray(q.rods)||q.rods.length<2||q.rods.length>400||!Array.isArray(q.frames)||q.frames.length<1||q.frames.length>200||!Array.isArray(q.views)||q.views.length!==VIEW_COUNT)throw Error('题目格式不正确，需包含灯管、灯光组与三个观察方向。');
+ q.rods.forEach((r,i)=>{if(r.id!==i||!Array.isArray(r.edge)||r.edge.length!==2||r.edge.some(p=>!Array.isArray(p)||p.length!==3||p.some(v=>!Number.isFinite(v)||Math.abs(v)>20)))throw Error('灯管坐标不正确。');});
+ if(q.version>=5 && (!Number.isFinite(q.cameraDistance) || q.cameraDistance<=Math.max(...q.rods.flatMap(r=>r.edge.map(p=>Math.hypot(...p))))+TUBE_RADIUS))throw Error('观察位置必须位于灯阵外侧。');
+ q.views.forEach(v=>{if(!Number.isFinite(v.yaw)||!Number.isFinite(v.elev))throw Error('观察方向不正确。');});
+ if(q.version===6){
+  if(!Number.isFinite(q.metersPerUnit)||q.metersPerUnit<=0||!Number.isFinite(q.targetHeightM)||!Number.isFinite(q.eyeHeightM))throw Error('实物相机标定缺失。');
+  if(q.views.some(v=>Math.abs(q.targetHeightM+q.cameraDistance*q.metersPerUnit*Math.sin(v.elev)-q.eyeHeightM)>1e-6))throw Error('相机视高与俯仰角不一致。');
+ }
+ if(q.version>=7){
+  if(!Number.isFinite(q.metersPerUnit)||q.metersPerUnit<=0||!Number.isFinite(q.targetHeightM))throw Error('实物相机标定缺失。');
+  if(q.views.some(v=>!Number.isFinite(v.eyeHeightM)||v.eyeHeightM<0||Math.abs(q.targetHeightM+(v.targetOffsetY||0)*q.metersPerUnit+q.cameraDistance*q.metersPerUnit*Math.sin(v.elev)-v.eyeHeightM)>1e-6))throw Error('各视点视高与俯仰角不一致。');
+ }
+ if(q.version>=8&&(!Array.isArray(q.readouts)||q.readouts.length!==VIEW_COUNT||q.readouts.some(v=>!Number.isFinite(v.width)||v.width<=0||!Number.isFinite(v.top)||!Number.isFinite(v.bottom)||v.top<=(v.middle||0)||v.bottom>=(v.middle||0)||!Array.isArray(v.offsets)||v.offsets.length!==2||v.offsets.some(x=>!Number.isFinite(x)))))throw Error('共享灯管的成像区域标定缺失。');
+ q.frames.forEach(f=>{if(!Array.isArray(f)||f.length>400)throw Error('灯光组格式不正确。');let used=new Set();f.forEach(e=>{if(!Number.isInteger(e.id)||e.id<0||e.id>=q.rods.length||!Number.isInteger(e.color)||e.color<0||e.color>=LIGHT_COLORS.length||used.has(e.id))throw Error('同组灯管重复、颜色或编号不正确。');used.add(e.id);});});return q;
+}
+function cumulative(q,color,last=q.frames.length-1){return new Set(q.frames.slice(0,last+1).flat().filter(e=>e.color===color).map(e=>e.id));}
+function readout(q,view){return q.readouts?.[view]||{width:1.02,top:1.13,bottom:-1.13,offsets:[-1.4,.35]};}
+function normalized(p,region,offset){const middle=region.middle||0;return [(p[0]-offset)/region.width,(p[1]-middle)/(p[1]>=middle?region.top-middle:middle-region.bottom)];}
+function colorHits(q,color){
+ const hits=[],ids=cumulative(q,color);
+ for(let view=0;view<q.views.length;view++){
+  const axes=cameraAxes(q,q.views[view].yaw,q.views[view].elev);
+  if(q.version>=8){
+   const region=readout(q,view);
+   // Do not silently discard scattered same-color strokes outside the readout
+   // and mistake the two shared verticals alone for a complete answer digit.
+   const fits=[...ids].every(id=>{
+    const points=q.rods[id].edge.map(p=>projectPoint(p,axes,q.cameraDistance));
+    return region.offsets.some(offset=>points.every(p=>p[0]>=offset-1e-5&&p[0]<=offset+region.width+1e-5&&p[1]>=region.bottom-1e-5&&p[1]<=region.top+1e-5));
+   });
+   if(!fits)continue;
+  }
+  for(let half=0;half<2;half++){
+   const region=readout(q,view),offset=region.offsets[half],lines=[];
+   for(const id of ids){
+    const points=q.rods[id].edge.map(p=>q.version>=5?projectPoint(p,axes,q.cameraDistance):[dot(p,axes.r),dot(p,axes.u)]);
+    if(points.every(p=>p[0]>=offset-1e-5&&p[0]<=offset+region.width+1e-5&&p[1]>=region.bottom-1e-5&&p[1]<=region.top+1e-5)){
+     lines.push(key(points.map(p=>normalized(p,region,offset))));
+    }
+   }
+   const signature=[...new Set(lines)].sort().join('|');
+   for(const [digit,standard] of standards)if(signature===standard)hits.push({view,half,digit});
+  }
+ }
+ return hits;
+}
+function solve(q){
+ validate(q);
+ const hits=COLORS.map((_,color)=>colorHits(q,color));
+ const distractorHits=LIGHT_COLORS.slice(VIEW_COUNT).map((_,i)=>colorHits(q,VIEW_COUNT+i));
+ const valid=hits.every((h,c)=>h.length===2&&h.every(x=>x.view===c)&&h[0].half!==h[1].half)&&distractorHits.every(h=>h.length===0);
+ return {hits,distractorHits,valid,answers:hits.map(h=>h.map(x=>x.digit))};
+}
+function addDistractors(q,random=Math.random){
+ const rods=q.rods.filter(r=>Number.isInteger(r.distractorColor)&&r.distractorColor>=VIEW_COUNT&&r.distractorColor<LIGHT_COLORS.length);
+ const upper=rods.filter(r=>r.role==='upper-distractor');
+ rods.forEach((r,i)=>{
+  const frame=q.frames[(i*7)%q.frames.length];
+  if(!frame.some(e=>e.id===r.id))frame.push({id:r.id,color:r.distractorColor});
+ });
+ for(const frame of q.frames){
+  const available=rods.filter(r=>!frame.some(e=>e.id===r.id));
+  const count=Math.min(2+Math.floor(random()*2),available.length);
+  for(let i=0;i<count;i++){
+   const rod=available.splice(Math.floor(random()*available.length),1)[0];
+   frame.push({id:rod.id,color:rod.distractorColor});
+  }
+  const visibleUpper=frame.filter(e=>upper.some(r=>r.id===e.id)).length;
+  const remainingUpper=upper.filter(r=>!frame.some(e=>e.id===r.id));
+  for(let i=visibleUpper;i<Math.min(2,upper.length);i++){
+   const rod=remainingUpper.splice(Math.floor(random()*remainingUpper.length),1)[0];
+   frame.push({id:rod.id,color:rod.distractorColor});
+  }
+ }
+ return q;
+}
+function create(seed=Date.now()){let state=(+seed||1)>>>0;const rnd=()=>((state=(state*1664525+1013904223)>>>0)/4294967296);const views=frontViews(),rods=[],pairs=[];
+ for(let c=0;c<VIEW_COUNT;c++){let ds=[Math.floor(rnd()*10),Math.floor(rnd()*10)];pairs.push(ds);const b=basis(views[c].yaw,0);ds.forEach((d,h)=>{for(const s of GLYPH[d]){const edge=SEG[s].map(p=>{const x=p[0]*1.02+(h?.35:-1.4),y=p[1]*1.13,z=(rnd()-.5)*3.6;return pointOnRay(x,y,z,b,DEFAULT_DISTANCE);});rods.push({id:rods.length,edge,color:c});}});}
+ const count=rods.length;for(let i=0;i<30;i++)rods.push({id:rods.length,color:-1,edge:Array.from({length:2},()=>[(rnd()-.5)*5.5,(rnd()-.5)*3.7,(rnd()-.5)*4.6])});
+ const frames=Array.from({length:24},()=>[]),release=new Map();for(let c=0;c<VIEW_COUNT;c++){const own=rods.filter(r=>r.color===c);own.forEach((r,i)=>{const g=i===own.length-1?18+c:(i===0||(c<2&&i===1)?0:1+Math.floor(rnd()*17));release.set(r.id,g);frames[g].push({id:r.id,color:c});});}
+ for(let g=0;g<frames.length;g++){
+  const available=rods.filter(r=>release.has(r.id) && release.get(r.id)<=g && !frames[g].some(e=>e.id===r.id));
+  while(frames[g].length<8 && available.length){
+   const rod=available.splice(Math.floor(rnd()*available.length),1)[0];
+   frames[g].push({id:rod.id,color:rod.color});
+  }
+ }
+ const q={version:5,cameraDistance:DEFAULT_DISTANCE,horizontalOnly:true,frontOnly:true,title:'随机题 · 左右滑动',seed:+seed,rods,frames,views};const solved=solve(q);if(!solved.valid)throw Error('随机题投影核验失败，请重新生成。');return q;
+}
+// Select digit strokes available on the fixed physical installation.
+function connectedRandom(template,seed=Date.now()){
+ const q=fromDemo(template);
+ let state=seed>>>0;
+ const random=()=>((state=(1664525*state+1013904223)>>>0)/4294967296);
+ const pick=list=>list[Math.floor(random()*list.length)];
+ const active=[],expectedAnswers=[],expectedTubeIds=[];
+ for(let color=0;color<VIEW_COUNT;color++){
+  expectedAnswers[color]=[];expectedTubeIds[color]=[];
+  const axes=cameraAxes(q,q.views[color].yaw,q.views[color].elev);
+  const region=readout(q,color);
+  for(const offset of region.offsets){
+   const segments=new Map();
+   for(const rod of q.rods.filter(r=>(r.answerColors||[r.color]).includes(color))){
+    const points=rod.edge.map(p=>projectPoint(p,axes,q.cameraDistance));
+    const signature=key(points.map(p=>normalized(p,region,offset)));
+    for(const [name,ends] of Object.entries(SEG)){
+     if(key(ends)===signature)segments.set(name,rod.id);
+    }
+   }
+   const options=Object.entries(GLYPH).filter(([,strokes])=>[...strokes].every(s=>segments.has(s))&&(q.version<8||offset!==region.offsets[0]||['b','c','g'].every(s=>strokes.includes(s))));
+   if(!options.length)throw Error('该实体灯阵缺少可用于随机出题的完整笔画。');
+   const [digit,strokes]=pick(options);expectedAnswers[color].push(+digit);
+   for(const stroke of strokes){const id=segments.get(stroke);active.push({id,color});expectedTubeIds[color].push(id);}
+  }
+ }
+ const deck=active.slice();
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ q.frames=Array.from({length:24},()=>[]);
+ deck.forEach((entry,i)=>{let index=i%24;while(q.frames[index].some(e=>e.id===entry.id))index=(index+1)%24;q.frames[index].push(entry);});
+ for(const frame of q.frames){
+  const target=4+Math.floor(random()*4);
+  while(frame.length<target){
+   const next=pick(active);
+   if(!frame.some(e=>e.id===next.id))frame.push(next);
+  }
+ }
+ q.id='connected-random-'+seed;q.title='连体灯阵 · 随机题';
+ addDistractors(q,random);
+ if(q.lightUnusedTubesAsDistractors){
+   const litIds=new Set(q.frames.flat().map(entry=>entry.id));
+   const distractorCounts=LIGHT_COLORS.slice(VIEW_COUNT).map((_,i)=>cumulative(q,VIEW_COUNT+i).size);
+   for(const rod of q.rods){
+     if(litIds.has(rod.id)) continue;
+     const slot=distractorCounts.indexOf(Math.min(...distractorCounts));
+     distractorCounts[slot]++;
+     const frame=q.frames.reduce((shortest,candidate)=>candidate.length<shortest.length?candidate:shortest);
+     frame.push({id:rod.id,color:VIEW_COUNT+slot});
+   }
+ }
+ const result=solve(q);
+ if(!result.valid||JSON.stringify(result.answers)!==JSON.stringify(expectedAnswers))throw Error('随机题目标数字与实际投影不一致，题目未加载。');
+ for(let color=0;color<VIEW_COUNT;color++)if(JSON.stringify([...cumulative(q,color)].sort((a,b)=>a-b))!==JSON.stringify([...new Set(expectedTubeIds[color])].sort((a,b)=>a-b)))throw Error('随机题实际亮管与目标笔画不一致，题目未加载。');
+ q.generationAudit={seed,expectedAnswers,expectedTubeIds:expectedTubeIds.map(ids=>[...new Set(ids)].sort((a,b)=>a-b))};
+ return q;
+}
+function horizontal(q){
+ validate(q);
+ const expected=frontViews();
+ if(![10].includes(q.version)||!q.views.every((v,i)=>Math.abs(v.yaw-expected[i].yaw)<1e-8&&(q.version>=6||Math.abs(v.elev)<1e-8)))throw Error('请导入使用A至C三个规定视角的三组题。');
+ return JSON.parse(JSON.stringify(q));
+}
+function fromDemo(d){return horizontal(d);}
+function nearestView(q,yaw,threshold=.1){let best=null,distance=threshold;for(let i=0;i<q.views.length;i++){const d=Math.abs(Math.atan2(Math.sin(q.views[i].yaw-yaw),Math.cos(q.views[i].yaw-yaw)));if(d<distance){best=i;distance=d;}}return best;}
+function grade(answer,expected){const str=String(answer).normalize('NFKC').replace(/[\s,，、]/g,'');if(!/^\d{2}$/.test(str))return null;return str.split('').sort().join('')===expected.map(String).sort().join('');}
+const api={TUBE_RADIUS,projectPoint,cameraAxes,VIEW_COUNT,FRONT_CENTER,FRONT_HALF,frontViews,orbitDrag,advanceView,COLORS,NAMES,LIGHT_COLORS,LIGHT_NAMES,GLYPH,SEG,basis,dot,key,create,connectedRandom,addDistractors,solve,validate,cumulative,fromDemo,horizontal,nearestView,grade};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PuzzleCore=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>const DEMO_DATA={"version":10,"id":"three-view-100-upright-v17","title":"100根灯阵 · 新增6根落地竖柱","metersPerUnit":1,"targetHeightM":1.65,"cameraDistance":5.5,"envelopeM":[6,5.5,5.5],"displaySpan":[7.2,7.2],"rods":[{"id":0,"edge":[[0,1,0],[0,0,0]],"role":"shared-answer","answerColors":[0,1,2]},{"id":1,"edge":[[0,0,0],[0,-1,0]],"role":"shared-answer","answerColors":[0,1,2]},{"id":2,"edge":[[-1.4117770984799314,1.3278514227327027,-0.27355557043433554],[0.03150135096195893,0.9767045120846649,0.05728071287200263]],"role":"answer","color":0,"answerColors":[0]},{"id":3,"edge":[[-1.0324862961818349,-1.0083808152236404,0.057854270368096386],[0.22584062132012137,-0.9912099551554772,0.41065895238253297]],"role":"answer","color":0,"answerColors":[0]},{"id":4,"edge":[[-1.3176868119598444,0.14139141418501894,-0.23127859805468742],[-0.8967524790685901,-1.0042964433274109,0.23173497216708636]],"role":"answer","color":0,"answerColors":[0]},{"id":5,"edge":[[-1.1693812527803487,1.192203455087138,0.027557926231460028],[-0.5733028154930058,-0.05804318129760501,0.7077115586526476]],"role":"answer","color":0,"answerColors":[0]},{"id":6,"edge":[[-1.4036878050091772,0.16443271187721303,-0.3397630446893174],[0.1855585494570906,-0.06499987315525403,0.33741175117322475]],"role":"answer","color":0,"answerColors":[0]},{"id":7,"edge":[[0.3829848284012943,1.203681742028972,-0.8629206994877795],[1.5096252298857011,0.8527283158790843,-0.35856994285953114]],"role":"answer","color":0,"answerColors":[0]},{"id":8,"edge":[[1.2296304438566077,1.315856575379611,-1.687775477491561],[1.3666633701921718,-0.005913369061757233,-0.7116124657719649]],"role":"answer","color":0,"answerColors":[0]},{"id":9,"edge":[[1.2662066765263584,0.06877143980937261,-1.1613048187755222],[1.391989269524772,-0.9925215637414245,-0.31047004700960734]],"role":"answer","color":0,"answerColors":[0]},{"id":10,"edge":[[0.339941117745466,-1.01001362956694,-0.796261923476753],[1.416677930905908,-0.9905813132499551,-0.20598655201795169]],"role":"answer","color":0,"answerColors":[0]},{"id":11,"edge":[[0.30642693690116546,0.11802042126659507,-0.9664454625813246],[0.7164065020933463,-0.9914357565494594,0.12713413139581942]],"role":"answer","color":0,"answerColors":[0]},{"id":12,"edge":[[0.3562924879736115,1.2293654927416575,-0.9304946252631356],[0.7340002629017118,-0.07433802923344701,0.09893247544923434]],"role":"answer","color":0,"answerColors":[0]},{"id":13,"edge":[[0.25908171655078377,0.13932028417050984,-1.084414826349418],[1.4492465987228411,-0.06731010046615549,-0.3419303171624369]],"role":"answer","color":0,"answerColors":[0]},{"id":14,"edge":[[-0.27210310340962574,1.0458453286333347,0.9567262436374342],[0.8032717828806816,0.8539189969866791,0.016707511166307695]],"role":"answer","color":1,"answerColors":[1]},{"id":15,"edge":[[-0.52708463557828,-1.0920548637693916,0.9939447668857362],[0.8497495669341004,-0.8454666630978781,0.017674217718942918]],"role":"answer","color":1,"answerColors":[1]},{"id":16,"edge":[[-1.0260086562300634,0,1.066770493140618],[0.2576400791071149,-0.9498415671161968,0.8794019810273572]],"role":"answer","color":1,"answerColors":[1]},{"id":17,"edge":[[0.0028959373124989307,0.9960080807097256,0.9165858534557356],[1.0909500991561891,0,0.7577674136512176]],"role":"answer","color":1,"answerColors":[1]},{"id":18,"edge":[[-1.163594996109282,0,1.086853360891434],[-0.26270778760023206,0,-0.005464144749447573]],"role":"answer","color":1,"answerColors":[1]},{"id":19,"edge":[[-0.09364200970789376,1.019583554155278,-0.6774659081292947],[0.688150510040832,0.8801214476983824,-1.3786923301326446]],"role":"answer","color":1,"answerColors":[1]},{"id":20,"edge":[[-0.5336115743972952,1.103645656717179,-1.7578853657596756],[0.30297127465084217,0,-1.4982387503304846]],"role":"answer","color":1,"answerColors":[1]},{"id":21,"edge":[[-0.13333603181920314,0,-1.6336535697244874],[0.8565691227843588,-0.8493088716027242,-1.3264209707282633]],"role":"answer","color":1,"answerColors":[1]},{"id":22,"edge":[[-0.8784821619316142,-1.1626710602907802,-0.7885917173913456],[-0.2592149953296191,-1.0534441657110372,-1.6727220814282622]],"role":"answer","color":1,"answerColors":[1]},{"id":23,"edge":[[0.17940875333726333,0,-0.638804548963302],[0.9479014439623302,-0.8296953904378991,-0.5299933828733462]],"role":"answer","color":1,"answerColors":[1]},{"id":24,"edge":[[-1.463530227384064,1.2693336315389554,-0.8714288907270805],[-0.3351823124677244,0,-0.7116656894956483]],"role":"answer","color":1,"answerColors":[1]},{"id":25,"edge":[[-1.2613201058507038,0,-0.8427978843588347],[0.14706237169932074,0,-1.5466275249900419]],"role":"answer","color":1,"answerColors":[1]},{"id":26,"edge":[[0.06588340885517052,1.1980204985210388,1.9026814939974797],[0.07097202747847148,0.9829707313084932,-0.11722779853436294]],"role":"answer","color":2,"answerColors":[2]},{"id":27,"edge":[[0.44234082249986806,-1.229373701155286,1.3067120067356157],[0.16495388345669218,-0.917796228720071,-0.2724620009367438]],"role":"answer","color":2,"answerColors":[2]},{"id":28,"edge":[[0.5810393417150314,-0.025831791703769424,0.8030615653720127],[1.2484995233202616,-0.6676477033349197,-0.7494682878054661]],"role":"answer","color":2,"answerColors":[2]},{"id":29,"edge":[[-0.051508327263109166,1.2356849892615989,2.1859230367506743],[0.6553196448641855,-0.012712534923000382,0.6188351269460974]],"role":"answer","color":2,"answerColors":[2]},{"id":30,"edge":[[0.27878722617436424,-0.07921502990012466,1.5526927379985516],[-0.07355903392849536,-0.009503848190647465,0.1215008774036751]],"role":"answer","color":2,"answerColors":[2]},{"id":31,"edge":[[-1.818060417370613,1.2693289217851418,1.4329085813379396],[-1.8938910111954463,1.1203337603269117,-0.014609940615842504]],"role":"answer","color":2,"answerColors":[2]},{"id":32,"edge":[[-2.388315988357942,1.2030805687309727,0.46446112345974544],[-1.2002327083648467,0.004482767766110979,-0.8049598637654032]],"role":"answer","color":2,"answerColors":[2]},{"id":33,"edge":[[-1.696761260725584,-0.039403180655785436,-0.338867881707136],[-0.9913050639002801,-0.8877054379228893,-1.108775278057268]],"role":"answer","color":2,"answerColors":[2]},{"id":34,"edge":[[-0.845456724979267,-1.1199103325598858,0.03125773698147455],[-0.8921549910814468,-0.8545407394711805,-1.1989618626887113]],"role":"answer","color":2,"answerColors":[2]},{"id":35,"edge":[[-1.1909834866361657,-0.07225250540191872,0.5412271701741839],[-0.464427066507325,-0.9623380694166852,-0.4517567966640702]],"role":"answer","color":2,"answerColors":[2]},{"id":36,"edge":[[-1.382410123541216,1.1808590704852995,0.864417047855893],[-0.6895600549883527,-0.017962839140164083,-0.10365730890279103]],"role":"answer","color":2,"answerColors":[2]},{"id":37,"edge":[[-1.456690265008393,-0.10102087044203911,0.8829546734037238],[-1.7760262974037215,-0.046409064395557156,-0.2644616912119855]],"role":"answer","color":2,"answerColors":[2]},{"id":38,"edge":[[-0.8624279137637927,0,0.7216910264042946],[-1.0878304996234986,-0.48422537551117556,0.021555593639429382]],"role":"connecting-distractor","distractorColor":5,"mounts":[18,4]},{"id":39,"edge":[[-0.21499105112003059,-0.6001160689759821,0.948389850692346],[0.279864024729619,-1.0468701191436542,0.3817256437379024]],"role":"connecting-distractor","distractorColor":3,"mounts":[16,27]},{"id":40,"edge":[[0.3922228748600528,0.45196822085638855,1.2021393871626982],[0.3255026460232784,0.939188310023506,0.43434041683310265]],"role":"connecting-distractor","distractorColor":4,"mounts":[29,14]},{"id":41,"edge":[[-1.1022596978752288,0.12091684687187156,-0.21132511161366443],[-0.8362108703615778,0.49339416438755035,0.40772105853420754]],"role":"connecting-distractor","distractorColor":5,"mounts":[6,5]},{"id":42,"edge":[[0.3795838662581812,0.11839931270129374,-1.0092395453260121],[0.3752456426350182,-0.2114333243636766,-0.6110759309193411]],"role":"connecting-distractor","distractorColor":3,"mounts":[13,23]},{"id":43,"edge":[[0.3866645325893157,-0.09911258678368742,-0.7524196799225769],[1.3588201473960375,-0.7126564694545562,-0.5348368833367411]],"role":"connecting-distractor","distractorColor":4,"mounts":[11,9]},{"id":44,"edge":[[0.7605695134510314,1.0860624566692985,-0.6938915031753042],[0.09832760059424024,0.9853385523777606,-0.8496524660267902]],"role":"connecting-distractor","distractorColor":5,"mounts":[7,19]},{"id":45,"edge":[[-0.735313215813093,0.06794237899816054,-0.05496992578323556],[-0.8833997009946841,-1.0063464114225364,0.09965457526186494]],"role":"connecting-distractor","distractorColor":3,"mounts":[6,3]},{"id":46,"edge":[[-0.6567832012610133,-0.7266875212272195,-0.18886385064960953],[0.6223037842000584,-0.886201739414525,0.17894898762969236]],"role":"connecting-distractor","distractorColor":4,"mounts":[35,15]},{"id":47,"edge":[[-1.5256552901517075,-0.24515597115206364,-0.5256062687215716],[-1.0827750171821777,0.8410035151769529,-0.8175176188017804]],"role":"connecting-distractor","distractorColor":5,"mounts":[33,24]},{"id":48,"edge":[[0.6253582466901078,0.30065287265229346,-0.19716689869138881],[0.06887995235311967,1.071383776577391,0.7132140756164624]],"role":"connecting-distractor","distractorColor":3,"mounts":[12,26]},{"id":49,"edge":[[-0.7645659251319539,0,-1.091047434513373],[-0.3718981795324161,1.0748508531075944,-0.03518876272218291]],"role":"connecting-distractor","distractorColor":4,"mounts":[25,2]},{"id":50,"edge":[[-0.7937638974352172,-1.1477283773193867,-0.9095443434457396],[-0.9704247694464025,-0.8037771653173771,0.1506979373404247]],"role":"connecting-distractor","distractorColor":5,"mounts":[22,4]},{"id":51,"edge":[[0.4242798337273044,0.39534931263418105,1.13106682828422],[-0.1853729426165419,-0.6220321195445839,0.9440666267689024]],"role":"connecting-distractor","distractorColor":3,"mounts":[29,16]},{"id":52,"edge":[[0,-0.8334245201402016,0],[1.3155485332327048,0.4871218233897222,-1.0757323493955826]],"role":"connecting-distractor","distractorColor":4,"mounts":[1,8]},{"id":53,"edge":[[0.5245454548340984,-1.0066819984497088,-0.6950604113560177],[-1.666379145496946,-0.06516056246035731,0.12951494677538866]],"role":"connecting-distractor","distractorColor":5,"mounts":[10,37]},{"id":54,"edge":[[-0.8685846155313269,-0.9884827782397534,-0.5780236481970393],[-0.34539324532800625,0.8553422858935527,-1.699468853682978]],"role":"connecting-distractor","distractorColor":3,"mounts":[34,20]},{"id":55,"edge":[[-1.882590232060911,1.1425380096519713,0.20110889112027408],[0.03358201722600085,-0.14321066945194819,-1.5818479338117468]],"role":"connecting-distractor","distractorColor":4,"mounts":[31,21]},{"id":56,"edge":[[0,0.12,0],[0.4443449149736646,0.5513590910188677,0.09896521457830282]],"role":"connector","distractorColor":5,"mounts":[0,48]},{"id":57,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":3,"mounts":[0,56]},{"id":58,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":4,"mounts":[0,56]},{"id":59,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":5,"mounts":[0,56]},{"id":60,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":3,"mounts":[0,56]},{"id":61,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":4,"mounts":[0,56]},{"id":62,"edge":[[0,0.12,0],[0.35961743604234253,0.4691077428779725,0.08009457411285745]],"role":"connector","distractorColor":5,"mounts":[0,56]},{"id":63,"edge":[[1.3,-1.65,-1.3],[0.5266715515606366,-0.4084696036203327,-1.3870533550667714]],"role":"support","distractorColor":3,"mounts":[null,null]},{"id":64,"edge":[[1.3,-1.65,1.3],[0.05908728807300295,-1.0120739938946595,1.0454109038958104]],"role":"support","distractorColor":4,"mounts":[null,null]},{"id":65,"edge":[[-1.3,-1.65,-1.3],[-0.980280965722123,-0.4168896210991605,-0.8952660621520449]],"role":"support","distractorColor":5,"mounts":[null,null]},{"id":66,"edge":[[-1.3,-1.65,1.3],[-0.5856875863250084,0.14765623164621658,0.9531166657752912]],"role":"support","distractorColor":3,"mounts":[null,null]},{"id":67,"edge":[[0,0.6,0],[-0.6,1.25,-0.7]],"role":"upper-distractor","distractorColor":3,"mounts":[0,null]},{"id":68,"edge":[[0,0.6,0],[0.72,1.37,-0.35]],"role":"upper-distractor","distractorColor":4,"mounts":[0,null]},{"id":69,"edge":[[0,0.6,0],[-0.84,1.49,0]],"role":"upper-distractor","distractorColor":5,"mounts":[0,null]},{"id":70,"edge":[[0,0.6,0],[0.96,1.6099999999999999,0.35]],"role":"upper-distractor","distractorColor":3,"mounts":[0,null]},{"id":71,"edge":[[0,0.6,0],[-1.08,1.73,0.7]],"role":"upper-distractor","distractorColor":4,"mounts":[0,null]},{"id":72,"edge":[[1.029335043046223,-1.2154643612671163,-1.33046867427337],[1.3768953583649624,-0.8651664033153288,-0.4125702196215171]],"role":"lower-brace","distractorColor":3,"mounts":[63,9]},{"id":73,"edge":[[0.8656805508255511,-1.4267258978631308,1.2108938163635337],[0.0753247514795159,-0.8149365329460704,0.9060137407188058]],"role":"lower-brace","distractorColor":4,"mounts":[64,16]},{"id":74,"edge":[[-1.188098338002743,-1.2184113673847061,-1.1583431217532159],[-0.9142005267019732,-0.9132433771371471,-0.18673569289238945]],"role":"lower-brace","distractorColor":5,"mounts":[65,50]},{"id":75,"edge":[[-1.049990655213753,-1.0208203189238243,1.178590833021352],[-0.0802013851497424,-0.6998542793070645,0.9287152010270212]],"role":"lower-brace","distractorColor":3,"mounts":[66,16]},{"id":76,"edge":[[0.5451463754376616,0.5775137317541053,-0.4157810749069506],[0.014527531097219493,-0.026931643618016768,0.4792988425523943]],"role":"central-distractor","distractorColor":4,"mounts":[12,30]},{"id":77,"edge":[[0,0.25,0],[-0.6460661715395352,-0.7398166784129936,-0.20351080495450669]],"role":"central-distractor","distractorColor":5,"mounts":[0,35]},{"id":78,"edge":[[0,-0.75,0],[0.6395733191696867,0.2515878512603291,-0.15842429972885808]],"role":"central-distractor","distractorColor":3,"mounts":[1,12]},{"id":79,"edge":[[-0.8627725721265685,0.28174263826620183,0.13836128028688],[0.33325868623024846,0.4435193182641508,0.07422391093372711]],"role":"central-distractor","distractorColor":4,"mounts":[36,56]},{"id":80,"edge":[[0.014235819067060434,-1.65,1.2288890834029043],[0.05736995293618735,0.1343595654641296,0.5747942856715726]],"role":"support","distractorColor":4,"mounts":[null,null]},{"id":81,"edge":[[0.4360086437396027,-1.65,-1.0379993602755968],[0.5984794296659383,0.6049475168900988,-0.2440457716761133]],"role":"support","distractorColor":5,"mounts":[null,null]},{"id":82,"edge":[[-0.6030059643751591,-1.65,1.0634208826385103],[-0.6030059643751591,-0.8078841533913723,1.0634208826385103]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":3},{"id":83,"edge":[[-0.044940852328060055,-1.65,0.7536634232116373],[-0.044940852328060055,-0.6886370062154186,0.7536634232116373]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":4},{"id":84,"edge":[[-0.8533422733625609,-1.65,-0.17647923025514511],[-0.8533422733625609,-0.35955261513464504,-0.17647923025514511]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":5},{"id":85,"edge":[[0.18608483100331627,-1.65,-0.15216274229745072],[0.18608483100331627,-0.5916327470051045,-0.15216274229745072]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":3},{"id":86,"edge":[[0.2855354984343481,-1.65,-0.6051067359235006],[0.2855354984343481,-0.8389705690690523,-0.6051067359235006]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":4},{"id":87,"edge":[[1.2778406684991217,-1.65,-0.6741712791972951],[1.2778406684991217,-0.9000013213315883,-0.6741712791972951]],"role":"support","reinforcement":"新增落地竖柱","distractorColor":5},{"id":88,"edge":[[-0.7045414268414326,-0.4103636422355934,-0.9296453643148246],[-0.7045414268414326,0.16430527823571264,-0.9296453643148246]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":3},{"id":89,"edge":[[0.35006928136365323,-0.20178272951025988,-0.08671324943420172],[0.35006928136365323,0.3552949986432733,-0.08671324943420167]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":4},{"id":90,"edge":[[-1.054712502214114,-0.32801637057142663,-0.1006916250827975],[-1.0547125022141142,0.18748452191391382,-0.10069162508279736]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":5},{"id":91,"edge":[[1.0176152615386598,-0.4973162839258981,-0.6112035803375697],[1.0176152615386596,0.00762754099814042,-0.6112035803375697]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":3},{"id":92,"edge":[[-0.9420913259504093,-0.3764138606459785,-0.14307767832113938],[-0.9420913259504093,0.09779403554190982,-0.14307767832113927]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":4},{"id":93,"edge":[[0.5575364451237953,0.15999187021727446,0.8356274387076006],[0.5575364451237952,0.4882884771810565,0.8356274387076008]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":5},{"id":94,"edge":[[-0.7163139172843853,0,0.5445291412469436],[-0.7163139172843853,0.24191591434429494,0.5445291412469435]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":3},{"id":95,"edge":[[0.6923896504506526,-0.5538346569978351,-0.5661713928152858],[0.6923896504506527,-0.1384044596079027,-0.5661713928152858]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":4},{"id":96,"edge":[[-1.030109256262646,-0.6090701785288528,-0.9583439464333102],[-1.030109256262646,0,-0.9583439464333103]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":5},{"id":97,"edge":[[0.20393933322734495,-0.9615869996308792,-0.05051640693151005],[0.20393933322734498,-0.43062589161814746,-0.05051640693150992]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":3},{"id":98,"edge":[[-0.9569510775337874,0.44469745464339006,0.2699507830966519],[-0.9569510775337874,0.7466411004458721,0.26995078309665177]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":4},{"id":99,"edge":[[0.8055150460813221,-0.3634562436967471,-0.6586747437323734],[0.8055150460813221,-0.02484929703752914,-0.6586747437323733]],"role":"central-distractor","reinforcement":"内部竖向干扰管","distractorColor":5}],"frames":[[{"id":2,"color":0},{"id":31,"color":2},{"id":24,"color":1},{"id":19,"color":1},{"id":1,"color":0},{"id":38,"color":5},{"id":62,"color":5},{"id":58,"color":4},{"id":56,"color":5},{"id":69,"color":5},{"id":68,"color":4},{"id":72,"color":3},{"id":75,"color":3},{"id":80,"color":4},{"id":4,"color":5},{"id":82,"color":3},{"id":83,"color":4},{"id":84,"color":5},{"id":85,"color":3},{"id":86,"color":4},{"id":87,"color":5}],[{"id":0,"color":0},{"id":32,"color":2},{"id":31,"color":2},{"id":19,"color":1},{"id":20,"color":1},{"id":45,"color":3},{"id":69,"color":5},{"id":50,"color":5},{"id":49,"color":4},{"id":61,"color":4},{"id":68,"color":4},{"id":73,"color":4},{"id":76,"color":4},{"id":81,"color":5},{"id":15,"color":3},{"id":89,"color":4}],[{"id":1,"color":0},{"id":34,"color":2},{"id":37,"color":2},{"id":35,"color":2},{"id":24,"color":1},{"id":52,"color":4},{"id":66,"color":3},{"id":50,"color":5},{"id":57,"color":3},{"id":70,"color":3},{"id":71,"color":4},{"id":74,"color":5},{"id":77,"color":5},{"id":80,"color":4},{"id":91,"color":3},{"id":96,"color":5}],[{"id":3,"color":0},{"id":35,"color":2},{"id":9,"color":0},{"id":37,"color":2},{"id":18,"color":1},{"id":59,"color":5},{"id":65,"color":5},{"id":50,"color":5},{"id":64,"color":4},{"id":69,"color":5},{"id":67,"color":3},{"id":75,"color":3},{"id":78,"color":3},{"id":81,"color":5},{"id":98,"color":4}],[{"id":6,"color":0},{"id":37,"color":2},{"id":1,"color":2},{"id":29,"color":2},{"id":21,"color":1},{"id":42,"color":3},{"id":66,"color":3},{"id":46,"color":4},{"id":68,"color":4},{"id":67,"color":3},{"id":76,"color":4},{"id":79,"color":4},{"id":80,"color":4},{"id":12,"color":3}],[{"id":7,"color":0},{"id":27,"color":2},{"id":9,"color":0},{"id":20,"color":1},{"id":8,"color":0},{"id":49,"color":4},{"id":61,"color":4},{"id":58,"color":4},{"id":55,"color":4},{"id":71,"color":4},{"id":69,"color":5},{"id":77,"color":5},{"id":72,"color":3},{"id":81,"color":5},{"id":33,"color":4},{"id":82,"color":3},{"id":88,"color":3},{"id":93,"color":5}],[{"id":8,"color":0},{"id":25,"color":1},{"id":34,"color":2},{"id":1,"color":0},{"id":29,"color":2},{"id":56,"color":5},{"id":42,"color":3},{"id":58,"color":4},{"id":68,"color":4},{"id":69,"color":5},{"id":78,"color":3},{"id":73,"color":4},{"id":80,"color":4},{"id":95,"color":4}],[{"id":9,"color":0},{"id":8,"color":0},{"id":1,"color":0},{"id":7,"color":0},{"id":26,"color":2},{"id":39,"color":3},{"id":63,"color":3},{"id":68,"color":4},{"id":65,"color":5},{"id":67,"color":3},{"id":79,"color":4},{"id":74,"color":5},{"id":81,"color":5},{"id":5,"color":3}],[{"id":0,"color":1},{"id":22,"color":1},{"id":1,"color":0},{"id":18,"color":1},{"id":2,"color":0},{"id":46,"color":4},{"id":70,"color":3},{"id":45,"color":3},{"id":50,"color":5},{"id":67,"color":3},{"id":72,"color":3},{"id":75,"color":3},{"id":80,"color":4},{"id":16,"color":4},{"id":83,"color":4},{"id":90,"color":5}],[{"id":1,"color":1},{"id":19,"color":1},{"id":29,"color":2},{"id":32,"color":2},{"id":25,"color":1},{"id":53,"color":5},{"id":45,"color":3},{"id":59,"color":5},{"id":68,"color":4},{"id":67,"color":3},{"id":73,"color":4},{"id":76,"color":4},{"id":81,"color":5},{"id":92,"color":4},{"id":97,"color":3}],[{"id":17,"color":1},{"id":27,"color":2},{"id":21,"color":1},{"id":26,"color":2},{"id":25,"color":1},{"id":60,"color":3},{"id":47,"color":5},{"id":64,"color":4},{"id":69,"color":5},{"id":67,"color":3},{"id":74,"color":5},{"id":77,"color":5},{"id":80,"color":4},{"id":99,"color":5}],[{"id":18,"color":1},{"id":29,"color":2},{"id":17,"color":1},{"id":6,"color":0},{"id":9,"color":0},{"id":43,"color":4},{"id":67,"color":3},{"id":68,"color":4},{"id":38,"color":5},{"id":55,"color":4},{"id":75,"color":3},{"id":78,"color":3},{"id":81,"color":5},{"id":13,"color":4},{"id":84,"color":5}],[{"id":19,"color":1},{"id":0,"color":1},{"id":27,"color":2},{"id":35,"color":2},{"id":6,"color":0},{"id":50,"color":5},{"id":47,"color":5},{"id":61,"color":4},{"id":71,"color":4},{"id":68,"color":4},{"id":76,"color":4},{"id":79,"color":4},{"id":80,"color":4},{"id":36,"color":5},{"id":89,"color":4},{"id":94,"color":3}],[{"id":20,"color":1},{"id":7,"color":0},{"id":2,"color":0},{"id":18,"color":1},{"id":0,"color":0},{"id":57,"color":3},{"id":71,"color":4},{"id":49,"color":4},{"id":39,"color":3},{"id":70,"color":3},{"id":77,"color":5},{"id":72,"color":3},{"id":81,"color":5},{"id":96,"color":5}],[{"id":21,"color":1},{"id":17,"color":1},{"id":34,"color":2},{"id":31,"color":2},{"id":35,"color":2},{"id":40,"color":4},{"id":64,"color":4},{"id":53,"color":5},{"id":63,"color":3},{"id":46,"color":4},{"id":68,"color":4},{"id":71,"color":4},{"id":78,"color":3},{"id":73,"color":4},{"id":80,"color":4},{"id":10,"color":4},{"id":85,"color":3}],[{"id":22,"color":1},{"id":31,"color":2},{"id":0,"color":0},{"id":19,"color":1},{"id":1,"color":2},{"id":47,"color":5},{"id":71,"color":4},{"id":55,"color":4},{"id":66,"color":3},{"id":40,"color":4},{"id":68,"color":4},{"id":79,"color":4},{"id":74,"color":5},{"id":81,"color":5},{"id":23,"color":5},{"id":91,"color":3}],[{"id":24,"color":1},{"id":2,"color":0},{"id":25,"color":1},{"id":7,"color":0},{"id":6,"color":0},{"id":54,"color":3},{"id":55,"color":4},{"id":53,"color":5},{"id":67,"color":3},{"id":70,"color":3},{"id":72,"color":3},{"id":75,"color":3},{"id":80,"color":4},{"id":93,"color":5},{"id":98,"color":4}],[{"id":25,"color":1},{"id":0,"color":1},{"id":3,"color":0},{"id":21,"color":1},{"id":34,"color":2},{"id":61,"color":4},{"id":65,"color":5},{"id":55,"color":4},{"id":42,"color":3},{"id":67,"color":3},{"id":71,"color":4},{"id":73,"color":4},{"id":76,"color":4},{"id":81,"color":5},{"id":86,"color":4}],[{"id":26,"color":2},{"id":18,"color":1},{"id":37,"color":2},{"id":24,"color":1},{"id":29,"color":2},{"id":44,"color":5},{"id":68,"color":4},{"id":42,"color":3},{"id":49,"color":4},{"id":71,"color":4},{"id":74,"color":5},{"id":77,"color":5},{"id":80,"color":4},{"id":14,"color":5},{"id":88,"color":3}],[{"id":0,"color":2},{"id":9,"color":0},{"id":24,"color":1},{"id":21,"color":1},{"id":30,"color":2},{"id":51,"color":3},{"id":48,"color":3},{"id":67,"color":3},{"id":40,"color":4},{"id":68,"color":4},{"id":75,"color":3},{"id":78,"color":3},{"id":81,"color":5},{"id":90,"color":5},{"id":95,"color":4}],[{"id":1,"color":2},{"id":24,"color":1},{"id":30,"color":2},{"id":9,"color":0},{"id":18,"color":1},{"id":58,"color":4},{"id":39,"color":3},{"id":48,"color":3},{"id":69,"color":5},{"id":71,"color":4},{"id":76,"color":4},{"id":79,"color":4},{"id":80,"color":4},{"id":87,"color":5},{"id":97,"color":3}],[{"id":27,"color":2},{"id":21,"color":1},{"id":30,"color":2},{"id":20,"color":1},{"id":0,"color":1},{"id":41,"color":5},{"id":65,"color":5},{"id":68,"color":4},{"id":57,"color":3},{"id":69,"color":5},{"id":77,"color":5},{"id":72,"color":3},{"id":81,"color":5},{"id":11,"color":5}],[{"id":29,"color":2},{"id":8,"color":0},{"id":27,"color":2},{"id":24,"color":1},{"id":32,"color":2},{"id":48,"color":3},{"id":47,"color":5},{"id":61,"color":4},{"id":70,"color":3},{"id":69,"color":5},{"id":78,"color":3},{"id":73,"color":4},{"id":80,"color":4},{"id":28,"color":3},{"id":92,"color":4}],[{"id":30,"color":2},{"id":37,"color":2},{"id":9,"color":0},{"id":0,"color":1},{"id":6,"color":0},{"id":55,"color":4},{"id":44,"color":5},{"id":48,"color":3},{"id":71,"color":4},{"id":67,"color":3},{"id":79,"color":4},{"id":74,"color":5},{"id":81,"color":5},{"id":94,"color":3},{"id":99,"color":5}]],"views":[{"yaw":0.5028024488034024,"elev":-0.24798855440061535,"eyeHeightM":0.75,"targetOffsetY":0.45},{"yaw":1.55,"elev":0,"eyeHeightM":1.65,"targetOffsetY":0},{"yaw":2.5971975511965977,"elev":0.31423698487201646,"eyeHeightM":2,"targetOffsetY":-1.35}],"readouts":[{"width":0.92,"top":0.5204009769763536,"bottom":-1.5028952134415623,"middle":-0.44517391494232555,"offsets":[-0.92,0.6624]},{"width":0.92,"top":1,"bottom":-1,"middle":0,"offsets":[-0.92,0.6624]},{"width":0.92,"top":2.574996100335778,"bottom":0.33953992782259174,"middle":1.3892967121068647,"offsets":[-0.92,0.6624]}],"groundY":-1.65,"physicalContacts":[{"a":0,"b":1,"aFraction":1,"bFraction":0,"centerlineGapM":0},{"a":0,"b":56,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":57,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":58,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":59,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":60,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":61,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":62,"aFraction":0.88,"bFraction":0,"centerlineGapM":0},{"a":0,"b":67,"aFraction":0.4,"bFraction":0,"centerlineGapM":0},{"a":0,"b":68,"aFraction":0.4,"bFraction":0,"centerlineGapM":0},{"a":0,"b":69,"aFraction":0.4,"bFraction":0,"centerlineGapM":0},{"a":0,"b":70,"aFraction":0.4,"bFraction":0,"centerlineGapM":0},{"a":0,"b":71,"aFraction":0.4,"bFraction":0,"centerlineGapM":0},{"a":0,"b":77,"aFraction":0.75,"bFraction":0,"centerlineGapM":0},{"a":1,"b":46,"aFraction":0.8085945846705562,"bFraction":0.513478136144324,"centerlineGapM":1.6939998869943826e-16},{"a":1,"b":52,"aFraction":0.8334245201402016,"bFraction":0,"centerlineGapM":0},{"a":1,"b":78,"aFraction":0.75,"bFraction":0,"centerlineGapM":0},{"a":2,"b":49,"aFraction":0.7204977801405071,"bFraction":1,"centerlineGapM":2.220446049250313e-16},{"a":3,"b":45,"aFraction":0.11848001748473994,"bFraction":1,"centerlineGapM":0},{"a":4,"b":38,"aFraction":0.5460621630873896,"bFraction":1,"centerlineGapM":0},{"a":4,"b":50,"aFraction":0.8249791365988547,"bFraction":1,"centerlineGapM":0},{"a":4,"b":53,"aFraction":0.36940212725507765,"bFraction":0.7698750694270142,"centerlineGapM":5.438959822042073e-16},{"a":5,"b":41,"aFraction":0.5589371491694543,"bFraction":1,"centerlineGapM":2.7194799110210365e-16},{"a":6,"b":41,"aFraction":0.1896673264575019,"bFraction":0,"centerlineGapM":3.1031676915590914e-17},{"a":6,"b":45,"aFraction":0.42056071880721796,"bFraction":0,"centerlineGapM":0},{"a":7,"b":44,"aFraction":0.33514214877457776,"bFraction":0,"centerlineGapM":0},{"a":8,"b":52,"aFraction":0.62698864917839,"bFraction":1,"centerlineGapM":4.440892098500626e-16},{"a":9,"b":43,"aFraction":0.7362979937203807,"bFraction":1,"centerlineGapM":0},{"a":9,"b":72,"aFraction":0.88,"bFraction":1,"centerlineGapM":0},{"a":10,"b":53,"aFraction":0.1714479665154023,"bFraction":0,"centerlineGapM":0},{"a":11,"b":42,"aFraction":0.17229572799573922,"bFraction":0.5806989052849791,"centerlineGapM":1.2533302082415627e-16},{"a":11,"b":43,"aFraction":0.1957112073391714,"bFraction":0,"centerlineGapM":0},{"a":12,"b":44,"aFraction":0.1504547754687533,"bFraction":0.5246558399014312,"centerlineGapM":1.2794688166302258e-16},{"a":12,"b":48,"aFraction":0.7123648931180064,"bFraction":0,"centerlineGapM":1.5700924586837752e-16},{"a":12,"b":76,"aFraction":0.5,"bFraction":0,"centerlineGapM":0},{"a":12,"b":78,"aFraction":0.75,"bFraction":1,"centerlineGapM":0},{"a":12,"b":81,"aFraction":0.6088888888888888,"bFraction":0.924879576213813,"centerlineGapM":4.518280359883027e-16},{"a":13,"b":42,"aFraction":0.10124828207624507,"bFraction":0,"centerlineGapM":0},{"a":13,"b":52,"aFraction":0.5085779734722866,"bFraction":0.6570440683778513,"centerlineGapM":4.1540741810552243e-16},{"a":14,"b":40,"aFraction":0.5557185285351502,"bFraction":1,"centerlineGapM":0},{"a":14,"b":48,"aFraction":0.38366952753985356,"bFraction":0.8713237883360858,"centerlineGapM":5.438959822042073e-16},{"a":15,"b":39,"aFraction":0.5194017478010102,"bFraction":0.8144536176917875,"centerlineGapM":2.2887833992611187e-16},{"a":15,"b":46,"aFraction":0.8348052493764245,"bFraction":1,"centerlineGapM":4.577566798522237e-16},{"a":16,"b":39,"aFraction":0.6318064925269462,"bFraction":0,"centerlineGapM":1.5700924586837752e-16},{"a":16,"b":51,"aFraction":0.6548798674216044,"bFraction":1,"centerlineGapM":0},{"a":16,"b":66,"aFraction":0.2297600164142103,"bFraction":0.7964617265211686,"centerlineGapM":2.482534153247273e-16},{"a":16,"b":73,"aFraction":0.8579710144927539,"bFraction":1,"centerlineGapM":3.1401849173675503e-16},{"a":16,"b":75,"aFraction":0.7368115942028985,"bFraction":1,"centerlineGapM":0},{"a":16,"b":80,"aFraction":0.8266666666666668,"bFraction":0.48465435699652176,"centerlineGapM":3.1401849173675503e-16},{"a":17,"b":40,"aFraction":0.33081742744684217,"bFraction":0.4403410976822227,"centerlineGapM":9.819209125020507e-17},{"a":18,"b":38,"aFraction":0.33430054228865647,"bFraction":0,"centerlineGapM":0},{"a":19,"b":44,"aFraction":0.24555058465362967,"bFraction":1,"centerlineGapM":1.5700924586837752e-16},{"a":20,"b":54,"aFraction":0.22498468535835214,"bFraction":1,"centerlineGapM":1.1102230246251565e-16},{"a":21,"b":55,"aFraction":0.16862024434255135,"bFraction":1,"centerlineGapM":3.8459253727671276e-16},{"a":21,"b":63,"aFraction":0.880000000000003,"bFraction":0.7270125609663926,"centerlineGapM":3.722378672958189e-15},{"a":22,"b":50,"aFraction":0.13680406303673076,"bFraction":0,"centerlineGapM":0},{"a":23,"b":42,"aFraction":0.254832468397933,"bFraction":1,"centerlineGapM":0},{"a":23,"b":81,"aFraction":0.4533333333333331,"bFraction":0.5649228700268556,"centerlineGapM":3.64275408404521e-16},{"a":24,"b":47,"aFraction":0.33744486533669626,"bFraction":1,"centerlineGapM":0},{"a":24,"b":49,"aFraction":0.7302976353256242,"bFraction":0.31850212612940076,"centerlineGapM":2.482534153247273e-16},{"a":25,"b":49,"aFraction":0.35271255403779733,"bFraction":0,"centerlineGapM":0},{"a":25,"b":54,"aFraction":0.4780098520313776,"bFraction":0.5361044263189858,"centerlineGapM":1.5700924586837752e-16},{"a":25,"b":55,"aFraction":0.7678829731172493,"bFraction":0.888616903303563,"centerlineGapM":9.42055475210265e-16},{"a":26,"b":48,"aFraction":0.588871699723747,"bFraction":1,"centerlineGapM":2.220446049250313e-16},{"a":27,"b":39,"aFraction":0.5857406204152935,"bFraction":1,"centerlineGapM":0},{"a":27,"b":64,"aFraction":0.1199999999999999,"bFraction":0.717976052321823,"centerlineGapM":1.0007415106216802e-16},{"a":28,"b":43,"aFraction":0.8883964472290149,"bFraction":0.8098950940968132,"centerlineGapM":1.7554167342883506e-16},{"a":29,"b":40,"aFraction":0.6277782142487837,"bFraction":0,"centerlineGapM":1.5700924586837752e-16},{"a":29,"b":51,"aFraction":0.6731314828394024,"bFraction":0,"centerlineGapM":3.188872858294072e-16},{"a":30,"b":51,"aFraction":0.3523902930116325,"bFraction":0.44231080355164787,"centerlineGapM":2.220446049250313e-16},{"a":30,"b":76,"aFraction":0.75,"bFraction":1,"centerlineGapM":0},{"a":30,"b":80,"aFraction":0.6400000000000001,"bFraction":0.9053108788495549,"centerlineGapM":4.585973723508303e-16},{"a":31,"b":55,"aFraction":0.8509733530421766,"bFraction":0,"centerlineGapM":3.1401849173675503e-16},{"a":32,"b":47,"aFraction":0.8666320837685728,"bFraction":0.3770102228876422,"centerlineGapM":4.0436549343196473e-16},{"a":33,"b":47,"aFraction":0.2425465554684869,"bFraction":0,"centerlineGapM":1.2412670766236366e-16},{"a":33,"b":65,"aFraction":0.8800000000000002,"bFraction":0.7007408645115691,"centerlineGapM":1.2412670766236366e-16},{"a":34,"b":50,"aFraction":0.41745871046796856,"bFraction":0.40296090855732036,"centerlineGapM":4.081579843510303e-16},{"a":34,"b":54,"aFraction":0.4952622973506993,"bFraction":0,"centerlineGapM":0},{"a":35,"b":38,"aFraction":0.25850380825176716,"bFraction":0.6243849014531457,"centerlineGapM":2.0770370905276122e-16},{"a":35,"b":45,"aFraction":0.5137996268376658,"bFraction":0.5562010144501902,"centerlineGapM":1.2412670766236366e-16},{"a":35,"b":46,"aFraction":0.7352495560914902,"bFraction":0,"centerlineGapM":0},{"a":35,"b":77,"aFraction":0.75,"bFraction":1,"centerlineGapM":0},{"a":36,"b":41,"aFraction":0.669558554656645,"bFraction":0.6906749657395023,"centerlineGapM":3.775166431889533e-16},{"a":36,"b":79,"aFraction":0.75,"bFraction":0,"centerlineGapM":0},{"a":37,"b":53,"aFraction":0.6566402134944936,"bFraction":1,"centerlineGapM":0},{"a":48,"b":56,"aFraction":0.3252837236573801,"bFraction":1,"centerlineGapM":1.2412670766236366e-16},{"a":50,"b":74,"aFraction":0.6817391304347827,"bFraction":1,"centerlineGapM":1.1102230246251565e-16},{"a":56,"b":57,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":58,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":59,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":60,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":61,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":56,"b":79,"aFraction":0.7500000000000001,"bFraction":1,"centerlineGapM":1.3877787807814457e-17},{"a":57,"b":58,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":57,"b":59,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":57,"b":60,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":57,"b":61,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":57,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":57,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":58,"b":59,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":58,"b":60,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":58,"b":61,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":58,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":58,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":59,"b":60,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":59,"b":61,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":59,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":59,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":60,"b":61,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":60,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":60,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":61,"b":62,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":61,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":62,"b":79,"aFraction":0.9267033598198765,"bFraction":1,"centerlineGapM":1.1188630228279524e-16},{"a":63,"b":72,"aFraction":0.3499999999999999,"bFraction":0,"centerlineGapM":2.220446049250313e-16},{"a":64,"b":73,"aFraction":0.35000000000000003,"bFraction":0,"centerlineGapM":1.1102230246251565e-16},{"a":65,"b":74,"aFraction":0.3499999999999999,"bFraction":0,"centerlineGapM":0},{"a":66,"b":75,"aFraction":0.34999999999999987,"bFraction":0,"centerlineGapM":0},{"a":67,"b":68,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":67,"b":69,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":67,"b":70,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":67,"b":71,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":68,"b":69,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":68,"b":70,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":68,"b":71,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":69,"b":70,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":69,"b":71,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":70,"b":71,"aFraction":0,"bFraction":0,"centerlineGapM":0},{"a":75,"b":82,"aFraction":0.46090909090909093,"bFraction":0.9228134700685562,"centerlineGapM":0},{"a":39,"b":83,"aFraction":0.3436363636363637,"bFraction":0.9323876616634519,"centerlineGapM":0},{"a":34,"b":84,"aFraction":0.168861695336599,"bFraction":0.44550474010983515,"centerlineGapM":0},{"a":53,"b":84,"aFraction":0.6289069591844755,"bFraction":0.9573791224306766,"centerlineGapM":0},{"a":27,"b":85,"aFraction":0.9238214040664149,"bFraction":0.6693973522900523,"centerlineGapM":0},{"a":52,"b":85,"aFraction":0.14145037321127862,"bFraction":0.948033161604004,"centerlineGapM":0},{"a":53,"b":86,"aFraction":0.1090909090909091,"bFraction":0.9198549429637971,"centerlineGapM":0},{"a":72,"b":87,"aFraction":0.7150000000000001,"bFraction":0.9133331806458587,"centerlineGapM":0},{"a":54,"b":88,"aFraction":0.31354337634839896,"bFraction":0,"centerlineGapM":0},{"a":49,"b":88,"aFraction":0.1528633277451243,"bFraction":1,"centerlineGapM":0},{"a":78,"b":89,"aFraction":0.5473481630192512,"bFraction":0,"centerlineGapM":0},{"a":76,"b":89,"aFraction":0.3676407201792631,"bFraction":1,"centerlineGapM":0},{"a":53,"b":90,"aFraction":0.7208180312593093,"bFraction":0,"centerlineGapM":0},{"a":41,"b":90,"aFraction":0.1787160503786656,"bFraction":1,"centerlineGapM":0},{"a":43,"b":91,"aFraction":0.6490223574697821,"bFraction":0,"centerlineGapM":0},{"a":13,"b":91,"aFraction":0.6373348401975598,"bFraction":1,"centerlineGapM":0},{"a":53,"b":92,"aFraction":0.669414538758158,"bFraction":0,"centerlineGapM":0},{"a":6,"b":92,"aFraction":0.2904499216006007,"bFraction":1,"centerlineGapM":0},{"a":29,"b":93,"aFraction":0.8616591255633271,"bFraction":0,"centerlineGapM":0},{"a":17,"b":93,"aFraction":0.509754502359944,"bFraction":1,"centerlineGapM":0},{"a":18,"b":94,"aFraction":0.4964895434192454,"bFraction":0,"centerlineGapM":0},{"a":5,"b":94,"aFraction":0.7600800618754135,"bFraction":1,"centerlineGapM":0},{"a":23,"b":95,"aFraction":0.6675156489727279,"bFraction":0,"centerlineGapM":0},{"a":52,"b":95,"aFraction":0.5263125099225642,"bFraction":1,"centerlineGapM":0},{"a":65,"b":96,"aFraction":0.8441497527569294,"bFraction":0,"centerlineGapM":0},{"a":25,"b":96,"aFraction":0.1641676556429931,"bFraction":1,"centerlineGapM":0},{"a":27,"b":97,"aFraction":0.859454630758283,"bFraction":0,"centerlineGapM":0},{"a":78,"b":97,"aFraction":0.3188677937536624,"bFraction":1,"centerlineGapM":0},{"a":36,"b":98,"aFraction":0.6140708723549283,"bFraction":0,"centerlineGapM":0},{"a":5,"b":98,"aFraction":0.35637956677865557,"bFraction":1,"centerlineGapM":0},{"a":43,"b":99,"aFraction":0.4308471885699901,"bFraction":0,"centerlineGapM":0},{"a":52,"b":99,"aFraction":0.6123035568303401,"bFraction":1,"centerlineGapM":0}],"junctions":[{"center":[0,0,0],"radius":0.035,"tubes":[0,1]},{"center":[0,0.12,0],"radius":0.037308270094516295,"tubes":[0,56,57,58,59,60,61,62]},{"center":[0,0.6,0],"radius":0.037308270094516295,"tubes":[0,67,68,69,70,71]},{"center":[0,0.25,0],"radius":0.037308270094516295,"tubes":[0,77]},{"center":[-5.551115123125783e-17,-0.8085945846705562,4.163336342344337e-17],"radius":0.037308270094516205,"tubes":[1,46]},{"center":[0,-0.8334245201402016,0],"radius":0.037308270094516295,"tubes":[1,52]},{"center":[0,-0.75,0],"radius":0.037308270094516295,"tubes":[1,78]},{"center":[-0.3718981795324162,1.0748508531075944,-0.035188762722182965],"radius":0.03730827009451609,"tubes":[2,49]},{"center":[-0.8833997009946841,-1.0063464114225364,0.09965457526186494],"radius":0.0373082700945162,"tubes":[3,45]},{"center":[-1.0878304996234986,-0.48422537551117556,0.021555593639429382],"radius":0.037308270094516094,"tubes":[4,38]},{"center":[-0.9704247694464025,-0.8037771653173771,0.15069793734042464],"radius":0.03730827009451613,"tubes":[4,50]},{"center":[-1.1621927739551179,-0.28182811755038484,-0.060240400266796],"radius":0.037308270094516045,"tubes":[4,53]},{"center":[-0.8362108703615778,0.49339416438755046,0.40772105853420754],"radius":0.037308270094516184,"tubes":[5,41]},{"center":[-1.1022596978752288,0.12091684687187154,-0.2113251116136644],"radius":0.03730827009451621,"tubes":[6,41]},{"center":[-0.735313215813093,0.06794237899816054,-0.05496992578323556],"radius":0.03730827009451624,"tubes":[6,45]},{"center":[0.7605695134510314,1.0860624566692985,-0.6938915031753042],"radius":0.037308270094515934,"tubes":[7,44]},{"center":[1.3155485332327048,0.48712182338972204,-1.0757323493955826],"radius":0.037308270094516115,"tubes":[8,52]},{"center":[1.3588201473960375,-0.7126564694545562,-0.5348368833367411],"radius":0.03730827009451615,"tubes":[9,43]},{"center":[1.3768953583649624,-0.8651664033153288,-0.4125702196215171],"radius":0.037308270094516156,"tubes":[9,72]},{"center":[0.5245454548340984,-1.0066819984497088,-0.6950604113560177],"radius":0.0373082700945161,"tubes":[10,53]},{"center":[0.37706466454932897,-0.07313413856959236,-0.7780263703157477],"radius":0.037308270094516226,"tubes":[11,42]},{"center":[0.3866645325893157,-0.09911258678368742,-0.7524196799225769],"radius":0.03730827009451622,"tubes":[11,43]},{"center":[0.4131204264432213,1.0332170720650704,-0.7756124019640063],"radius":0.037308270094516136,"tubes":[12,44]},{"center":[0.6253582466901078,0.3006528726522935,-0.19716689869138887],"radius":0.03730827009451623,"tubes":[12,48]},{"center":[0.5451463754376616,0.5775137317541053,-0.4157810749069506],"radius":0.037308270094516184,"tubes":[12,76]},{"center":[0.6395733191696867,0.2515878512603291,-0.15842429972885808],"radius":0.037308270094516136,"tubes":[12,78]},{"center":[0.586274555374277,0.4355549038057049,-0.3036879017182704],"radius":0.03730827009451611,"tubes":[12,81]},{"center":[0.3795838662581812,0.11839931270129374,-1.0092395453260121],"radius":0.03730827009451628,"tubes":[13,42]},{"center":[0.8643733604237315,0.034232621894195334,-0.7068035593325377],"radius":0.03730827009451608,"tubes":[13,52]},{"center":[0.3255026460232784,0.939188310023506,0.43434041683310265],"radius":0.03730827009451614,"tubes":[14,40]},{"center":[0.14048547114160004,0.9722090436480052,0.596069700671625],"radius":0.03730827009451602,"tubes":[14,48]},{"center":[0.18804545563886044,-0.9639765213535011,0.48686813732185175],"radius":0.037308270094516024,"tubes":[15,39]},{"center":[0.6223037842000583,-0.886201739414525,0.1789489876296924],"radius":0.03730827009451623,"tubes":[15,46]},{"center":[-0.21499105112003053,-0.6001160689759821,0.948389850692346],"radius":0.03730827009451606,"tubes":[16,39]},{"center":[-0.1853729426165419,-0.6220321195445839,0.9440666267689024],"radius":0.03730827009451613,"tubes":[16,51]},{"center":[-0.7310775017289131,-0.21823561405151654,1.0237207007219689],"radius":0.037308270094516136,"tubes":[16,66]},{"center":[0.075324751479516,-0.8149365329460705,0.9060137407188058],"radius":0.037308270094516156,"tubes":[16,73]},{"center":[-0.0802013851497424,-0.6998542793070645,0.9287152010270212],"radius":0.03730827009451614,"tubes":[16,75]},{"center":[0.03514096498200414,-0.7852023621493893,0.9118791897936558],"radius":0.03730827009451609,"tubes":[16,80]},{"center":[0.36284321605645853,0.6665112497330674,0.8640459457684837],"radius":0.0373082700945161,"tubes":[17,40]},{"center":[-0.8624279137637927,0,0.7216910264042946],"radius":0.03730827009451609,"tubes":[18,38]},{"center":[0.09832760059424023,0.9853385523777606,-0.8496524660267901],"radius":0.03730827009451608,"tubes":[19,44]},{"center":[-0.34539324532800625,0.8553422858935527,-1.699468853682978],"radius":0.0373082700945161,"tubes":[20,54]},{"center":[0.033582017226000696,-0.14321066945194805,-1.5818479338117468],"radius":0.03730827009451614,"tubes":[21,55]},{"center":[0.737780504231933,-0.7473918070103986,-1.3632888826078098],"radius":0.037308270094515934,"tubes":[21,63]},{"center":[-0.7937638974352172,-1.1477283773193867,-0.9095443434457396],"radius":0.03730827009451615,"tubes":[22,50]},{"center":[0.3752456426350182,-0.21143332436367662,-0.6110759309193411],"radius":0.037308270094516184,"tubes":[23,42]},{"center":[0.5277921064206269,-0.376128576998514,-0.5894768203358552],"radius":0.0373082700945161,"tubes":[23,81]},{"center":[-1.0827750171821777,0.8410035151769528,-0.8175176188017804],"radius":0.037308270094516156,"tubes":[24,47]},{"center":[-0.6395004132960626,0.3423422819867691,-0.7547542026557137],"radius":0.03730827009451616,"tubes":[24,49]},{"center":[-0.7645659251319539,0,-1.091047434513373],"radius":0.03730827009451619,"tubes":[25,49]},{"center":[-0.5880994061534316,-5.551115123125783e-17,-1.1792353867322558],"radius":0.03730827009451606,"tubes":[25,54]},{"center":[-0.1798471817033529,-1.1102230246251565e-16,-1.383256681374771],"radius":0.037308270094515844,"tubes":[25,55]},{"center":[0.06887995235311964,1.071383776577391,0.7132140756164623],"radius":0.03730827009451614,"tubes":[26,48]},{"center":[0.279864024729619,-1.0468701191436542,0.3817256437379024],"radius":0.037308270094516226,"tubes":[27,39]},{"center":[0.409054389814687,-1.1919844044630603,1.1172111258149326],"radius":0.03730827009451619,"tubes":[27,64]},{"center":[1.1740085957199509,-0.5960187673719348,-0.5762004404078436],"radius":0.0373082700945161,"tubes":[28,43]},{"center":[0.39222287486005286,0.4519682208563885,1.2021393871626982],"radius":0.037308270094516156,"tubes":[29,40]},{"center":[0.4242798337273044,0.39534931263418094,1.13106682828422],"radius":0.037308270094516136,"tubes":[29,51]},{"center":[0.15462382433516464,-0.054649486151334845,1.0483546188876596],"radius":0.03730827009451624,"tubes":[30,51]},{"center":[0.014527531097219493,-0.02693164361801679,0.4792988425523943],"radius":0.037308270094516205,"tubes":[30,76]},{"center":[0.05328561970853406,-0.03459987360605906,0.6367299472178305],"radius":0.03730827009451609,"tubes":[30,80]},{"center":[-1.882590232060911,1.1425380096519713,0.2011088911202742],"radius":0.0373082700945161,"tubes":[31,55]},{"center":[-1.3586848997269252,0.16433725888036566,-0.6356598318787439],"radius":0.03730827009451613,"tubes":[32,47]},{"center":[-1.5256552901517075,-0.24515597115206367,-0.5256062687215717],"radius":0.037308270094516115,"tubes":[33,47]},{"center":[-1.0759598075193164,-0.785909167050837,-1.0163863904952524],"radius":0.037308270094516115,"tubes":[33,65]},{"center":[-0.8649513229273731,-1.0091294844316654,-0.4823081506892616],"radius":0.03730827009451618,"tubes":[34,50]},{"center":[-0.8685846155313269,-0.9884827782397534,-0.5780236481970393],"radius":0.037308270094516156,"tubes":[34,54]},{"center":[-1.0031658851230896,-0.3023430133696579,0.28453703321354873],"radius":0.03730827009451622,"tubes":[35,38]},{"center":[-0.817679069097457,-0.529578136046299,0.031032378556903856],"radius":0.037308270094516226,"tubes":[35,45]},{"center":[-0.6567832012610133,-0.7266875212272195,-0.18886385064960953],"radius":0.0373082700945162,"tubes":[35,46]},{"center":[-0.6460661715395352,-0.7398166784129936,-0.20351080495450669],"radius":0.03730827009451621,"tubes":[35,77]},{"center":[-0.9185064330472033,0.37817760538575484,0.21623458074438717],"radius":0.03730827009451609,"tubes":[36,41]},{"center":[-0.8627725721265685,0.28174263826620183,0.13836128028688],"radius":0.03730827009451622,"tubes":[36,79]},{"center":[-1.666379145496946,-0.0651605624603573,0.12951494677538866],"radius":0.037308270094516094,"tubes":[37,53]},{"center":[0.44434491497366463,0.5513590910188677,0.09896521457830279],"radius":0.037308270094516136,"tubes":[48,56]},{"center":[-0.9142005267019732,-0.9132433771371471,-0.1867356928923894],"radius":0.037308270094516156,"tubes":[50,74]},{"center":[0.3332586862302484,0.4435193182641508,0.07422391093372713],"radius":0.037308270094516226,"tubes":[56,79,57,58,59,60,61,62]},{"center":[1.029335043046223,-1.2154643612671165,-1.33046867427337],"radius":0.03730827009451616,"tubes":[63,72]},{"center":[0.865680550825551,-1.4267258978631308,1.2108938163635337],"radius":0.03730827009451609,"tubes":[64,73]},{"center":[-1.188098338002743,-1.2184113673847061,-1.1583431217532159],"radius":0.037308270094516004,"tubes":[65,74]},{"center":[-1.049990655213753,-1.0208203189238243,1.178590833021352],"radius":0.037308270094516045,"tubes":[66,75]},{"center":[-0.6030059643751591,-0.8728841533913723,1.0634208826385103],"radius":0.039,"tubes":[75,82]},{"center":[-0.044940852328060055,-0.7536370062154185,0.7536634232116373],"radius":0.039,"tubes":[39,83]},{"center":[-0.8533422733625607,-1.0750995731801436,-0.17647923025514517],"radius":0.039,"tubes":[34,84]},{"center":[-0.8533422733625609,-0.41455261513464503,-0.17647923025514511],"radius":0.039,"tubes":[53,84]},{"center":[0.18608483100331624,-0.9415317630947211,-0.15216274229745097],"radius":0.039,"tubes":[27,85]},{"center":[0.18608483100331627,-0.6466327470051045,-0.15216274229745072],"radius":0.039,"tubes":[52,85]},{"center":[0.2855354984343481,-0.9039705690690523,-0.6051067359235006],"radius":0.039,"tubes":[53,86]},{"center":[1.2778406684991217,-0.9650013213315882,-0.6741712791972951],"radius":0.039,"tubes":[72,87]},{"center":[-0.7045414268414326,-0.4103636422355934,-0.9296453643148246],"radius":0.039,"tubes":[54,88]},{"center":[-0.7045414268414326,0.16430527823571264,-0.9296453643148246],"radius":0.039,"tubes":[49,88]},{"center":[0.35006928136365323,-0.20178272951025988,-0.08671324943420172],"radius":0.039,"tubes":[78,89]},{"center":[0.35006928136365323,0.3552949986432733,-0.08671324943420167],"radius":0.039,"tubes":[76,89]},{"center":[-1.054712502214114,-0.32801637057142663,-0.1006916250827975],"radius":0.039,"tubes":[53,90]},{"center":[-1.0547125022141142,0.18748452191391382,-0.10069162508279736],"radius":0.039,"tubes":[41,90]},{"center":[1.0176152615386598,-0.4973162839258981,-0.6112035803375697],"radius":0.039,"tubes":[43,91]},{"center":[1.0176152615386596,0.00762754099814042,-0.6112035803375697],"radius":0.039,"tubes":[13,91]},{"center":[-0.9420913259504093,-0.3764138606459785,-0.14307767832113938],"radius":0.039,"tubes":[53,92]},{"center":[-0.9420913259504093,0.09779403554190982,-0.14307767832113927],"radius":0.039,"tubes":[6,92]},{"center":[0.5575364451237953,0.15999187021727446,0.8356274387076006],"radius":0.039,"tubes":[29,93]},{"center":[0.5575364451237952,0.4882884771810565,0.8356274387076008],"radius":0.039,"tubes":[17,93]},{"center":[-0.7163139172843853,0,0.5445291412469436],"radius":0.039,"tubes":[18,94]},{"center":[-0.7163139172843853,0.24191591434429494,0.5445291412469435],"radius":0.039,"tubes":[5,94]},{"center":[0.6923896504506526,-0.5538346569978351,-0.5661713928152858],"radius":0.039,"tubes":[23,95]},{"center":[0.6923896504506527,-0.1384044596079027,-0.5661713928152858],"radius":0.039,"tubes":[52,95]},{"center":[-1.030109256262646,-0.6090701785288528,-0.9583439464333102],"radius":0.039,"tubes":[65,96]},{"center":[-1.030109256262646,0,-0.9583439464333103],"radius":0.039,"tubes":[25,96]},{"center":[0.20393933322734495,-0.9615869996308792,-0.05051640693151005],"radius":0.039,"tubes":[27,97]},{"center":[0.20393933322734498,-0.43062589161814746,-0.05051640693150992],"radius":0.039,"tubes":[78,97]},{"center":[-0.9569510775337874,0.44469745464339006,0.2699507830966519],"radius":0.039,"tubes":[36,98]},{"center":[-0.9569510775337874,0.7466411004458721,0.26995078309665177],"radius":0.039,"tubes":[5,98]},{"center":[0.8055150460813221,-0.3634562436967471,-0.6586747437323734],"radius":0.039,"tubes":[43,99]},{"center":[0.8055150460813221,-0.02484929703752914,-0.6586747437323733],"radius":0.039,"tubes":[52,99]}],"lightUnusedTubesAsDistractors":true};</script><script>(function () {
+  'use strict';
+  const C = PuzzleCore;
+  const surfaces = new WeakMap(), meshes = new WeakMap();
+  const sides = 16;
+  const unit = v => v.map(k => k / Math.hypot(...v));
+  const cross = ([x,y,z],[a,b,c]) => [y*c-z*b,z*a-x*c,x*b-y*a];
+  const palette = C.LIGHT_COLORS.map(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)));
+
+  function tubeMesh(rod,question) {
+    if (meshes.has(rod)) return meshes.get(rod);
+    const [start,end] = rod.edge;
+    const delta = end.map((x,i) => x-start[i]);
+    const axis = Math.hypot(...delta) ? unit(delta) : [0,1,0];
+    const right = unit(cross(axis, Math.abs(axis[1]) < .9 ? [0,1,0] : [1,0,0]));
+    const up = cross(axis,right);
+    const points = [], normals = [];
+    for (let i=0;i<sides;i++) {
+      const a = i*2*Math.PI/sides;
+      const radial = right.map((r,k) => r*Math.cos(a) + up[k]*Math.sin(a));
+      const radius=question.tubeRadius || C.TUBE_RADIUS;
+      for(const [endIndex,p] of [start,end].entries()){
+        const origin=p.map((x,k)=>x+radius*radial[k]);
+        const dir=axis.map(v=>endIndex===0?v:-v);
+        if(rod.role==='support' && endIndex===0 && Number.isFinite(question.groundY) && Math.abs(dir[1])>1e-8){
+          const shift=(question.groundY-origin[1])/dir[1];
+          points.push(origin.map((x,k)=>x+shift*dir[k]));
+          continue;
+        }
+        const miter=rod.miters?.[endIndex];
+        if(miter && question.rods[miter.id] && [0,1].includes(miter.end)){
+          const peer=question.rods[miter.id].edge;
+          const otherDir=unit(peer[1-miter.end].map((x,k)=>x-peer[miter.end][k]));
+          const plane=dir.map((x,k)=>x-otherDir[k]);
+          const denom=C.dot(dir,plane);
+          if(denom>1e-8){
+            const shift=-radius*C.dot(radial,plane)/denom;
+            points.push(origin.map((x,k)=>x+shift*dir[k]));
+            continue;
+          }
+        }
+        const host=question.rods[rod.mounts?.[endIndex]];
+        if(!host){points.push(origin);continue;}
+        // Intersect each rim ray with the host shell to form a saddle cut.
+        const hostAxis=unit(host.edge[1].map((v,k)=>v-host.edge[0][k]));
+        const rejection=v=>v.map((x,k)=>x-C.dot(v,hostAxis)*hostAxis[k]);
+        const normalDir=rejection(dir), off=rejection(origin.map((x,k)=>x-host.edge[0][k]));
+        const aa=C.dot(normalDir,normalDir),bb=C.dot(off,normalDir);
+        const discriminant=bb*bb-aa*(C.dot(off,off)-radius*radius);
+        const inset=aa>1e-9?Math.max(0,(-bb+Math.sqrt(Math.max(0,discriminant)))/aa):0;
+        points.push(origin.map((x,k)=>x+dir[k]*inset));
+      }
+      normals.push(radial);
+    }
+    const mesh = {points,normals,axis};
+    meshes.set(rod,mesh);
+    return mesh;
+  }
+
+  // Each convex tube contributes its front shell once. Save all the shells
+  // along a camera ray, nearest first, for transmission and editor picking.
+  function makeSurface(ctx,width,height) {
+    const size=width*height, capacity=Math.max(1024,Math.ceil(size/6));
+    return {width,height,image:ctx.createImageData(width,height),
+      heads:new Int32Array(size),activePixels:new Int32Array(size),
+      depths:new Float32Array(capacity),next:new Int32Array(capacity),
+      faces:new Uint16Array(capacity),materials:[],activeCount:0,count:0};
+  }
+
+  function growLayers(surface) {
+    for(const key of ['depths','next','faces']){
+      const old=surface[key], larger=new old.constructor(old.length*2);
+      larger.set(old);surface[key]=larger;
+    }
+  }
+
+  function insertLayer(s,pixel,depth,face) {
+    if(s.count+1>=s.depths.length)growLayers(s);
+    const index=++s.count;
+    s.depths[index]=depth;s.faces[index]=face;
+    let current=s.heads[pixel],previous=0;
+    if(!current)s.activePixels[s.activeCount++]=pixel;
+    while(current && (s.depths[current]>depth ||
+           (s.depths[current]===depth && s.materials[s.faces[current]].id<s.materials[face].id))){
+      previous=current;current=s.next[current];
+    }
+    s.next[index]=current;
+    if(previous)s.next[previous]=index;
+    else s.heads[pixel]=index;
+  }
+
+  function triangle(s,a,b,c,face) {
+    const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if(area>=0)return;
+    const vertices=[a,b,c];
+    const top=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])-.5));
+    const end=Math.min(s.height,Math.ceil(Math.max(a[1],b[1],c[1])-.5));
+    for(let row=top;row<end;row++){
+      const y=row+.5;
+      let left=Infinity,right=-Infinity,leftZ=0,rightZ=0,p=c;
+      for(const q of vertices){
+        if((p[1]<=y && y<q[1]) || (q[1]<=y && y<p[1])){
+          const t=(y-p[1])/(q[1]-p[1]);
+          const x=p[0]+t*(q[0]-p[0]),z=p[2]+t*(q[2]-p[2]);
+          if(x<left){left=x;leftZ=z;}
+          if(x>right){right=x;rightZ=z;}
+        }
+        p=q;
+      }
+      if(right<=left)continue;
+      const first=Math.max(0,Math.ceil(left-.5)),stop=Math.min(s.width,Math.ceil(right-.5));
+      const dz=(rightZ-leftZ)/(right-left);
+      let depth=leftZ+(first+.5-left)*dz;
+      for(let col=first;col<stop;col++,depth+=dz)insertLayer(s,row*s.width+col,depth,face);
+    }
+  }
+
+  function geometry(s,question,yaw,elev,scale,dpr,orbitOriginY) {
+    s.heads.fill(0);s.activeCount=0;s.count=0;s.materials=[];
+    const axes=C.cameraAxes(question,yaw,elev,orbitOriginY),distance=question.cameraDistance;
+    const eye=axes.n.map((n,i)=>n*distance+(axes.origin?.[i]||0));
+    // Two broad studio reflections trace the polished acrylic surface.
+    const key=unit(axes.n.map((n,i)=>n*.2+axes.u[i]*.8-axes.r[i]*.7));
+    const fill=unit(axes.n.map((n,i)=>n*.1+axes.r[i]*.9+axes.u[i]*.25));
+    const projected=[];
+    const screen=point=>{
+      const [x,y,z]=C.projectPoint(point,axes,distance);
+      return [s.width/2+x*scale*dpr,s.height/2-y*scale*dpr,1/z];
+    };
+    for(const rod of question.rods){
+      const mesh=tubeMesh(rod,question),points=mesh.points.map(screen);
+      const view=unit(eye.map((x,i)=>x-(rod.edge[0][i]+rod.edge[1][i])/2));
+      function addFace(n,colorLane=0){
+        const facing=Math.max(0,C.dot(n,view));
+        const rim=Math.pow(1-facing,3);
+        const reflected=n.map((v,i)=>2*facing*v-view[i]);
+        const glint=Math.min(1,Math.pow(Math.max(0,C.dot(reflected,key)),10)+
+                               .65*Math.pow(Math.max(0,C.dot(reflected,fill)),14));
+        return s.materials.push({id:rod.id,rim,glint,colorLane})-1;
+      }
+      for(let i=0;i<sides;i++){
+        const next=(i+1)%sides,k=2*i,j=2*next;
+        const normal=unit(mesh.normals[i].map((x,c)=>x+mesh.normals[next][c]));
+        const face=addFace(normal,i);
+        triangle(s,points[k],points[j],points[k+1],face);
+        triangle(s,points[k+1],points[j],points[j+1],face);
+      }
+      const start=addFace(mesh.axis.map(x=>-x)),end=addFace(mesh.axis);
+      for(let i=1;i<sides-1;i++){
+        triangle(s,points[0],points[2*i+2],points[2*i],start);
+        triangle(s,points[1],points[2*i+1],points[2*i+3],end);
+      }
+      const [p,q]=rod.edge.map(screen).map(([x,y,z])=>[x/dpr,y/dpr,z]);
+      projected.push({id:rod.id,p,q});
+    }
+    // Non-luminous physical junction bodies bridge the actual touching tubes.
+    for(const joint of question.junctions||[]){
+      const radius=joint.radius,center=joint.center,phi=(1+Math.sqrt(5))/2;
+      const raw=[[-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],[0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],[phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]];
+      const vertices=raw.map(p=>unit(p).map((v,i)=>center[i]+v*radius));
+      const faces=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+      const face=s.materials.push({id:joint.tubes[0],rim:0,glint:0,joint:true})-1;
+      function surface(a,b,c){
+        const normal=cross(b.map((v,k)=>v-a[k]),c.map((v,k)=>v-a[k]));
+        if(C.dot(normal,a.map((v,k)=>v-center[k]))<0)[b,c]=[c,b];
+        triangle(s,screen(a),screen(b),screen(c),face);
+      }
+      for(const indices of faces)surface(...indices.map(i=>vertices[i]));
+    }
+    return projected;
+  }
+
+  function acrylic({id,rim,glint,joint,colorLane=0},colors,selected,dimContext=false) {
+    if(joint)return [111,151,173,dimContext?.12:.98];
+    const lit=colors.has(id),highlight=id===selected;
+    const assigned=colors.get(id),color=Array.isArray(assigned)?assigned[colorLane%assigned.length]:assigned;
+    const base=highlight?[255,255,255]:lit?palette[color]:[165,204,220];
+    const alpha=lit||highlight?Math.min(.95,.67+.21*rim+.15*glint):
+                               window.TubeRenderer?.inspection?.96:Math.min(.88,.35+.30*rim+.35*glint);
+    const white=.54*glint+(lit?.1:.23)*rim;
+    return [base[0]+(255-base[0])*white,base[1]+(255-base[1])*white,
+            base[2]+(255-base[2])*white,dimContext&&!lit&&!highlight?alpha*.12:alpha];
+  }
+
+  function render(ctx,question,yaw,elev,scale,colors,selected=null,dimContext=false,orbitOriginY) {
+    const canvas=ctx.canvas,width=canvas.width,height=canvas.height;
+    if(!width||!height)return [];
+    let s=surfaces.get(canvas);
+    if(!s || s.width!==width || s.height!==height){
+      s=makeSurface(ctx,width,height);surfaces.set(canvas,s);
+    }
+    const dpr=ctx.getTransform().a;
+    const camera=[question.rods,question.cameraDistance,yaw,elev,scale,dpr,orbitOriginY];
+    if(!s.camera || camera.some((v,i)=>v!==s.camera[i])){
+      s.projected=geometry(s,question,yaw,elev,scale,dpr,orbitOriginY);s.camera=camera;
+      s.image.data.fill(0);
+    }
+    const paints=s.materials.map(face=>acrylic(face,colors,selected,dimContext));
+    const pixels=s.image.data;
+    for(let i=0;i<s.activeCount;i++){
+      const pixel=s.activePixels[i];let red=0,green=0,blue=0,transmission=1;
+      for(let layer=s.heads[pixel];layer;layer=s.next[layer]){
+        const paint=paints[s.faces[layer]],weight=transmission*paint[3];
+        red+=weight*paint[0];green+=weight*paint[1];blue+=weight*paint[2];
+        transmission*=1-paint[3];
+      }
+      const opacity=1-transmission,at=4*pixel;
+      pixels[at]=red/opacity;pixels[at+1]=green/opacity;
+      pixels[at+2]=blue/opacity;pixels[at+3]=255*opacity;
+    }
+    ctx.putImageData(s.image,0,0);
+    if(Number.isFinite(question.groundY)){
+      const axes=C.cameraAxes(question,yaw,elev,orbitOriginY),distance=question.cameraDistance;
+      const screen=p=>{const [x,y,z]=C.projectPoint(p,axes,distance);return [width/(2*dpr)+x*scale,height/(2*dpr)-y*scale,z];};
+      ctx.save();ctx.globalCompositeOperation='destination-over';ctx.strokeStyle='rgba(76,126,157,.25)';ctx.lineWidth=.8;
+      for(let k=-3;k<=3;k++)for(const line of [[[-3,question.groundY,k],[3,question.groundY,k]],[[k,question.groundY,-3],[k,question.groundY,3]]]){
+        const [a,b]=line.map(screen);if(a[2]>.1&&b[2]>.1){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+      }
+      ctx.restore();
+    }
+    return s.projected;
+  }
+
+  function pick(canvas,x,y,dpr) {
+    const s=surfaces.get(canvas);
+    if(!s)return -1;
+    const layer=s.heads[Math.floor(y*dpr)*s.width+Math.floor(x*dpr)];
+    return layer?s.materials[s.faces[layer]].id:-1;
+  }
+  window.TubeRenderer={render,pick};
+})();
+</script><script>(function(root){
+'use strict';
+const C=PuzzleCore,$=id=>document.getElementById(id);
+root.CumulativeBoard={create({getQuestion,getFrame,getMainView,onHint}){
+ const views=[];let visible=true,full=false,lastQuestion=null;
+ const board=$('cumulative-board'),toggle=$('cumulative-toggle');
+ function reset(v,follow=false){v.followMain=follow;v.yaw=1.55;v.elev=getQuestion().views[1].elev;v.zoom=1;v.orbitOriginY=0;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));}
+ function update(){const q=getQuestion(),last=full?q.frames.length-1:getFrame();if(q!==lastQuestion){views.forEach(v=>reset(v,true));lastQuestion=q;}
+  for(const v of views){v.ids=C.cumulative(q,v.color,last);v.buttons.forEach((b,i)=>{const point=q.views[i];b.title='观察点'+String.fromCharCode(65+i)+(Number.isFinite(point.eyeHeightM)?' · 离地'+point.eyeHeightM+'米':'');});v.count.textContent='已累计 '+v.ids.size+' 根灯管';v.dirty=true;}
+  $('cumulative-scope-note').textContent=(full?'讲解辅助：显示完整一轮累计。':'讲解辅助：累计至第'+(last+1)+' / '+q.frames.length+'组，随播放同步更新。')+' 累计图不是单组实际亮灯。';if(visible)onHint();
+ }
+ function resize(v){const r=v.canvas.getBoundingClientRect();if(!r.width||!r.height)return;v.w=r.width;v.h=r.height;const dpr=Math.min(devicePixelRatio||1,1.5);v.canvas.width=Math.round(r.width*dpr);v.canvas.height=Math.round(r.height*dpr);v.ctx.setTransform(dpr,0,0,dpr,0,0);v.dirty=true;}
+ for(let color=0;color<C.LIGHT_COLORS.length;color++){
+  const card=document.createElement('article');card.className='cumulative-card';card.dataset.color=color;
+  const head=document.createElement('div');head.className='mini-head';const title=document.createElement('strong');title.style.color=C.LIGHT_COLORS[color];title.textContent=C.LIGHT_NAMES[color]+'色累计';const count=document.createElement('span');count.className='mini-count';head.append(title,count);
+  const canvas=document.createElement('canvas');canvas.className='cumulative-canvas';canvas.id='cumulative-canvas-'+color;canvas.setAttribute('aria-label',C.LIGHT_NAMES[color]+'色累计灯阵，可独立360°旋转观察');
+  const controls=document.createElement('div');controls.className='mini-controls';const v={color,orbitOriginY:0,followMain:true,canvas,ctx:canvas.getContext('2d',{willReadFrequently:true}),count,yaw:1.55,elev:0,zoom:1,ids:new Set(),w:0,h:0,dirty:true,target:null,buttons:[]};
+  for(let i=0;i<C.VIEW_COUNT;i++){const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+i);b.setAttribute('aria-label',C.LIGHT_NAMES[color]+'色累计切换到方向'+b.textContent);b.dataset.direction=i;b.onclick=()=>{const q=getQuestion();v.followMain=false;v.target={yaw:q.views[i].yaw,elev:q.views[i].elev,originY:q.views[i].targetOffsetY||0};v.buttons.forEach((x,j)=>x.classList.toggle('active',j===i));v.dirty=true;};v.buttons.push(b);controls.append(b);}
+  const back=document.createElement('button');back.type='button';back.textContent='复位';back.className='mini-reset';back.onclick=()=>reset(v);controls.append(back);const tip=document.createElement('div');tip.className='mini-tip';tip.textContent='360°拖动 · 滚轮缩放';card.append(head,canvas,controls,tip);$('cumulative-grid').append(card);views.push(v);
+  let down=null;canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY};v.target=null;v.buttons.forEach(b=>b.classList.remove('active'));});
+  canvas.addEventListener('pointermove',e=>{if(!down)return;v.followMain=false;C.orbitDrag(v,e.clientX-down.x,e.clientY-down.y);down={x:e.clientX,y:e.clientY};v.dirty=true;});
+  canvas.addEventListener('pointerup',()=>down=null);canvas.addEventListener('pointercancel',()=>down=null);canvas.addEventListener('wheel',e=>{e.preventDefault();v.followMain=false;v.zoom=Math.max(.5,Math.min(2.4,v.zoom*Math.exp(-e.deltaY*.001)));v.dirty=true;},{passive:false});new ResizeObserver(()=>resize(v)).observe(canvas);
+ }
+ function hide(){visible=false;board.hidden=true;toggle.classList.remove('active');toggle.setAttribute('aria-expanded','false');}
+ toggle.onclick=()=>{visible=!visible;board.hidden=!visible;toggle.classList.toggle('active',visible);toggle.setAttribute('aria-expanded',String(visible));if(visible){views.forEach(resize);update();board.scrollIntoView({behavior:'smooth',block:'start'});}};
+ function setScope(scope){
+  full=scope==='all';
+  $('cumulative-scope').value=scope;
+  update();
+ }
+ $('cumulative-scope').onchange=e=>setScope(e.target.value);
+ $('cumulative-sync').onclick=()=>{views.forEach(v=>{v.followMain=true;v.target=null;v.dirty=true;v.buttons.forEach(b=>b.classList.remove('active'));});};
+ $('cumulative-reset').onclick=()=>views.forEach(v=>reset(v));
+ function draw(){if(!visible)return;const q=getQuestion(),main=getMainView();for(const v of views){
+  if(v.followMain && (v.yaw!==main.yaw || v.elev!==main.elev || v.zoom!==main.zoom || v.orbitOriginY!==main.orbitOriginY)){
+   v.yaw=main.yaw;v.elev=main.elev;v.zoom=main.zoom;v.orbitOriginY=main.orbitOriginY;v.dirty=true;
+  }
+  if(v.target){C.advanceView(v,.18);v.dirty=true;}
+  if(!v.dirty||!v.w||!v.h)continue;v.dirty=false;const scale=Math.min(v.w/(q.displaySpan?.[0]||8.2),v.h/(q.displaySpan?.[1]||5.4))*v.zoom;
+  const colors=new Map([...v.ids].map(id=>[id,v.color]));
+  TubeRenderer.render(v.ctx,q,v.yaw,v.elev,scale,colors,null,true,v.orbitOriginY);
+ }}
+ function resetCompetition(){full=false;$('cumulative-scope').value='current';views.forEach(v=>reset(v,true));update();}
+ function showAnswerViews(){full=true;$('cumulative-scope').value='all';const q=getQuestion(),result=C.solve(q);for(const v of views){v.followMain=false;v.target=null;if(v.color<C.VIEW_COUNT&&result.hits[v.color].length===2){const i=result.hits[v.color][0].view;v.yaw=q.views[i].yaw;v.elev=q.views[i].elev;v.orbitOriginY=q.views[i].targetOffsetY||0;v.buttons.forEach((b,j)=>b.classList.toggle('active',j===i));}v.dirty=true;}update();}
+ update();return{update,draw,setScope,showAnswerViews,hide,resetCompetition,snapshot:()=>({visible,full,views:views.map(v=>({color:v.color,count:v.ids.size,ids:[...v.ids].sort((a,b)=>a-b),yaw:v.yaw,elev:v.elev,orbitOriginY:v.orbitOriginY,zoom:v.zoom}))})};
+}};
+})(window);
+</script><script>'use strict';
+const C=PuzzleCore,$=id=>document.getElementById(id),clone=v=>JSON.parse(JSON.stringify(v));
+const canvas=$('stage'),ctx=canvas.getContext('2d',{willReadFrequently:true}),s={q:C.fromDemo(DEMO_DATA),frame:0,playing:false,groupElapsed:0,observed:0,laps:0,editor:false,selected:null,allAnswers:false,memory:false,fullMemory:false,color:0,hinted:false,yaw:1.55,elev:DEMO_DATA.views[1].elev,zoom:1,orbitOriginY:0,structure:false,target:null,solution:null,memoryIds:new Set(),projected:[],toast:0,dirty:false};
+let last=performance.now(),W=900,H=550,DPR=1,board;
+function toast(t){clearTimeout(s.toast);$('toast').textContent=t;$('toast').hidden=false;s.toast=setTimeout(()=>$('toast').hidden=true,3200);}
+function audit(){s.solution=C.solve(s.q);$('question-health').textContent=s.solution.valid?'三色数字投影核验通过。':'投影核验未通过，请检查三色数字与青紫绿干扰图案。';$('question-health').className=s.solution.valid?'good':'bad';$('edit-audit').textContent=s.solution.valid?'题面有效：三色各有两数，青紫绿干扰色未形成有效数字。':'待补齐：'+s.solution.hits.map((h,i)=>C.LIGHT_NAMES[i]+h.length+'个数字').join('，')+(s.solution.distractorHits.some(h=>h.length)?'；干扰色出现了完整数字':'');$('edit-audit').className='small '+(s.solution.valid?'good':'bad');if(!$('reveal-panel').hidden)revealRows();}
+function memory(){s.memoryIds=C.cumulative(s.q,s.color,s.fullMemory?s.q.frames.length-1:s.frame);if(board)board.update();}
+function hud(){const n=s.q.frames.length;$('question-title').textContent=s.q.title||'自定义题';$('group-status').textContent=`第${s.frame+1} / ${n}组 · ${s.q.frames[s.frame].length}根灯管亮起 · ${s.playing?'播放中':s.observed?'已暂停':'待观察'}`;$('frame-range').max=n-1;$('frame-range').value=s.frame;$('play-btn').textContent=s.playing?'暂停观察':s.observed?'继续观察':'开始观察';$('lap-status').textContent=s.laps?'已完成'+s.laps+'轮':'';$('selected-rod').textContent=s.selected===null?'尚未选择灯管':`灯管 ${s.selected+1} · 第${s.frame+1}组 · ${s.q.frames[s.frame].some(e=>e.id===s.selected)?C.LIGHT_NAMES[s.q.frames[s.frame].find(e=>e.id===s.selected).color]+'色亮起':'当前熄灭'}`;const mode=s.allAnswers?'三种答案色整轮累计 · 共用灯管以多色条纹标记（非实际同时亮灯）':s.memory?`讲解辅助：${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'完整一轮':'截至第'+(s.frame+1)+'组'}的累计记忆（非单组画面）`:s.editor?'出题模式：轻点灯管，选择本组颜色':'';$('mode-hint').textContent=mode;document.querySelectorAll('[data-main-color]').forEach(b=>{const active=+b.dataset.mainColor<0?!s.memory&&!s.allAnswers:s.memory&&s.fullMemory&&+b.dataset.mainColor===s.color;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('all-answer-colors').classList.toggle('active',s.allAnswers);$('all-answer-colors').setAttribute('aria-pressed',String(s.allAnswers));$('filter-status').textContent=s.allAnswers?'主图：三种答案色整轮累计':s.memory?`${C.LIGHT_NAMES[s.color]}色${s.fullMemory?'整轮':'截至当前组'}累计 · ${s.memoryIds.size}根灯管`:'显示当前组混闪';document.querySelectorAll('[data-frame]').forEach(b=>b.classList.toggle('active',+b.dataset.frame===s.frame));document.querySelectorAll('[data-mcolor]').forEach(b=>b.classList.toggle('active',+b.dataset.mcolor===s.color));}
+function setFrame(i,pause=true){s.allAnswers=false;s.frame=Math.max(0,Math.min(s.q.frames.length-1,i));s.groupElapsed=0;if(pause)s.playing=false;memory();hud();}
+function pause(){s.playing=false;hud();}
+function resetAnswers(){document.querySelectorAll('#answer-form input').forEach(e=>{e.value='';e.style.borderColor='';});document.querySelectorAll('.judgement').forEach(e=>e.textContent='');$('result').className='result';$('result').textContent='观察混闪，上下左右调整角度，寻找完整数字。';}
+function resetCompetition(){
+ const question=clone(s.q);loadQuestion(question);if(board)board.resetCompetition();
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
+ $('reveal-panel').replaceChildren();$('clock').textContent='观察用时 00:00';
+ $('result').textContent='比赛已重置。当前题目已保留，点击“开始观察”重新开始。';
+ last=performance.now();hud();toast('已重置比赛，题目保持不变。');
+}
+function loadQuestion(q){q=C.horizontal(q);s.q=clone(q);s.frame=0;s.playing=false;s.groupElapsed=0;s.observed=0;s.laps=0;s.selected=null;s.hinted=false;s.memory=false;s.allAnswers=false;s.fullMemory=false;s.yaw=1.1;s.elev=.16;s.zoom=1.25;s.orbitOriginY=0;s.target=null;s.dirty=false;$('memory-panel').hidden=true;$('reveal-panel').hidden=true;$('full-memory').checked=false;resetAnswers();audit();frameCells();if(board)board.resetCompetition();memory();hud();saveSession();}
+function saveSession(){document.querySelectorAll('#view-buttons [data-view]').forEach(b=>{const v=s.q.views[+b.dataset.view],height=v.eyeHeightM??s.q.eyeHeightM;b.textContent=['A 左·仰视 0.75米','B 中·平视 1.65米','C 右·俯视 2米'][+b.dataset.view];b.title='观察点'+String.fromCharCode(65+ +b.dataset.view)+(Number.isFinite(height)?' · 离地'+height+'米':'')+' · 俯仰'+(v.elev*180/Math.PI).toFixed(2)+'°';});try{localStorage.setItem('angle-100-upright-v17-question',JSON.stringify(s.q));}catch{}}
+function frameCells(){$('frame-cells').replaceChildren();s.q.frames.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.dataset.frame=i;b.onclick=()=>setFrame(i);$('frame-cells').append(b);});}
+function dirty(){s.dirty=true;s.q.title='自定义题 · 高低视点';s.hinted=true;audit();memory();hud();resetAnswers();saveSession();}
+function colorRod(color){if(s.selected===null){toast('先在灯阵中轻点一根灯管。');return;}pause();const f=s.q.frames[s.frame].filter(e=>e.id!==s.selected);if(color>=0)f.push({id:s.selected,color});s.q.frames[s.frame]=f;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;dirty();}
+function chooseView(i){const v=s.q.views[i];s.target={yaw:v.yaw,elev:v.elev,originY:v.targetOffsetY||0};document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===i));}
+function revealRows(){$('reveal-panel').replaceChildren();const title=document.createElement('p');title.textContent='答案与观察方向';title.style.fontWeight='700';$('reveal-panel').append(title);for(let c=0;c<C.COLORS.length;c++){const row=document.createElement('div');row.className='reveal-row';const text=document.createElement('span');text.style.color=C.COLORS[c];text.textContent=C.LIGHT_NAMES[c]+'：'+(s.solution.hits[c].length===2?s.solution.answers[c].join('、'):'未形成两数');row.append(text);for(const v of [...new Set(s.solution.hits[c].map(h=>h.view))]){const b=document.createElement('button');b.type='button';b.textContent='方向'+String.fromCharCode(65+v);b.onclick=()=>{s.color=c;s.allAnswers=false;s.memory=true;s.fullMemory=true;s.hinted=true;$('full-memory').checked=true;$('memory-panel').hidden=false;chooseView(v);board.showAnswerViews();memory();hud();};row.append(b);}$('reveal-panel').append(row);}}
+function start(){if(s.playing){pause();return;}s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();hud();}
+function download(){const blob=new Blob([JSON.stringify(s.q,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='幻光迷阵-'+(s.q.seed||'自定义')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function initialize(){
+ for(let color=-1;color<C.LIGHT_COLORS.length;color++){const b=document.createElement('button');b.type='button';b.dataset.mainColor=color;b.textContent=color<0?'返回混闪':C.LIGHT_NAMES[color]+'色';if(color>=0)b.style.color=C.LIGHT_COLORS[color];b.onclick=()=>{pause();s.allAnswers=false;s.memory=color>=0;s.fullMemory=color>=0;if(color>=0){s.color=color;s.hinted=true;board.setScope('all');}$('full-memory').checked=s.fullMemory;$('memory-panel').hidden=!s.memory;memory();hud();};$('main-color-filter').append(b);}
+
+ for(let i=0;i<C.COLORS.length;i++){
+  const row=document.createElement('label');row.className='answer-row';const chip=document.createElement('span');chip.className='color-chip';chip.style.background=C.COLORS[i];chip.textContent="ABCD"[i]+" "+C.LIGHT_NAMES[i];const input=document.createElement('input');input.inputMode='numeric';input.autocomplete='off';input.placeholder='两位数字';input.setAttribute('aria-label',C.LIGHT_NAMES[i]+'色两个数字');input.id='answer-'+i;input.maxLength=8;const result=document.createElement('span');result.className='judgement';result.id='judge-'+i;row.append(chip,input,result);$('answer-form').append(row);
+  if(i<C.VIEW_COUNT){const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+i);b.dataset.view=i;b.title='观察点'+b.textContent+'（'+Math.round((s.q.views[i].yaw-C.FRONT_CENTER)*180/Math.PI)+'°）';b.onclick=()=>chooseView(i);$('view-buttons').append(b);}
+  const p=document.createElement('button');p.type='button';p.textContent=C.LIGHT_NAMES[i]+'色';p.style.background=C.COLORS[i];p.onclick=()=>colorRod(i);$('palette').append(p);
+  const m=document.createElement('button');m.type='button';m.textContent=C.LIGHT_NAMES[i];m.style.color=C.COLORS[i];m.dataset.mcolor=i;m.onclick=()=>{s.color=i;memory();hud();};$('memory-colors').append(m);
+ }
+ for(let color=C.VIEW_COUNT;color<C.LIGHT_COLORS.length;color++){
+  const button=document.createElement('button');button.type='button';button.textContent=C.LIGHT_NAMES[color]+'色干扰';button.style.background=C.LIGHT_COLORS[color];button.onclick=()=>colorRod(color);$('palette').append(button);
+  const memoryButton=document.createElement('button');memoryButton.type='button';memoryButton.textContent=C.LIGHT_NAMES[color];memoryButton.style.color=C.LIGHT_COLORS[color];memoryButton.dataset.mcolor=color;memoryButton.onclick=()=>{s.color=color;memory();hud();};$('memory-colors').append(memoryButton);
+ }
+ const off=document.createElement('button');off.type='button';off.className='off';off.textContent='本组熄灭';off.onclick=()=>colorRod(-1);$('palette').append(off);
+ $('play-btn').onclick=start;$('restart-btn').onclick=()=>{s.frame=0;s.groupElapsed=0;s.observed=0;s.laps=0;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;s.playing=true;last=performance.now();memory();hud();};
+ $('speed').onchange=()=>{s.groupElapsed=0;hud();};$('frame-range').oninput=e=>setFrame(+e.target.value);$('prev-btn').onclick=()=>setFrame(s.frame-1);$('next-btn').onclick=()=>setFrame(s.frame+1);
+ $('structure-check').onclick=()=>{s.structure=!s.structure;TubeRenderer.inspection=s.structure;$('structure-check').classList.toggle('active',s.structure);board.update();};
+ $('front-view').onclick=()=>{s.target={yaw:C.FRONT_CENTER,elev:0,originY:0};s.zoom=1;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};
+ $('reset-view').onclick=()=>{s.target={yaw:1.1,elev:.16,originY:0};s.zoom=1.25;document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));};$('zoom-in').onclick=()=>s.zoom=Math.min(2,s.zoom*1.12);$('zoom-out').onclick=()=>s.zoom=Math.max(.5,s.zoom/1.12);
+ $('all-answer-colors').onclick=()=>{if(!s.solution.valid){toast('当前题面未形成三组有效数字，请先检查题目。');return;}pause();s.hinted=true;s.allAnswers=true;s.memory=false;$('memory-panel').hidden=true;board.hide();hud();};
+ $('random-btn').onclick=()=>{try{loadQuestion(C.connectedRandom(DEMO_DATA));toast('已生成并核验新的随机题。');}catch(e){toast(e.message);}};$('demo-btn').onclick=()=>{loadQuestion(C.fromDemo(DEMO_DATA));toast('已恢复100根灯管的连体示例题。');};
+ $('editor-btn').onclick=()=>{pause();s.editor=!s.editor;s.memory=false;s.allAnswers=false;$('memory-panel').hidden=true;$('editor').hidden=!s.editor;$('editor-btn').classList.toggle('active',s.editor);frameCells();hud();};
+ $('add-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,[]);frameCells();setFrame(s.frame+1);dirty();};
+ $('copy-frame').onclick=()=>{if(s.q.frames.length>=200)return toast('最多200组。');s.q.frames.splice(s.frame+1,0,clone(s.q.frames[s.frame]));frameCells();setFrame(s.frame+1);dirty();};
+ $('delete-frame').onclick=()=>{if(s.q.frames.length===1)return toast('至少保留一组。');s.q.frames.splice(s.frame,1);frameCells();setFrame(Math.min(s.frame,s.q.frames.length-1));dirty();};
+ $('memory-btn').onclick=()=>{pause();s.allAnswers=false;s.memory=!s.memory;if(s.memory)s.hinted=true;$('memory-panel').hidden=!s.memory;memory();hud();};$('full-memory').onchange=e=>{s.fullMemory=e.target.checked;memory();hud();};
+ $('reveal-btn').onclick=()=>{pause();s.hinted=true;$('reveal-panel').hidden=!$('reveal-panel').hidden;if(!$('reveal-panel').hidden){revealRows();board.showAnswerViews();}};
+ $('submit-btn').onclick=()=>{if(!s.solution.valid){$('result').textContent='当前题面尚未形成三色各两个数字，请先在出题模式补齐。';return;}let good=0,missing=0;for(let i=0;i<C.COLORS.length;i++){const result=C.grade($('answer-'+i).value,s.solution.answers[i]);$('judge-'+i).textContent=result===null?'·':result?'✓':'×';$('judge-'+i).style.color=result?'#4de397':'#ff8694';$('answer-'+i).style.borderColor=result===null?'#52677e':result?'#4de397':'#ff8694';if(result)good++;if(result===null)missing++;}if(good===C.COLORS.length){pause();$('result').className='result good';$('result').textContent=(s.hinted?'辅助练习完成':'全部答对')+'！三种颜色均正确。播放观察用时'+(s.observed/1000).toFixed(1)+'秒。';}else{$('result').className='result';$('result').textContent='已答对'+good+'/'+C.COLORS.length+'组。'+(missing?'还有'+missing+'种颜色需要填写两位数字。':'可继续观察后修改答案。');}};
+ $('answer-form').onsubmit=e=>{e.preventDefault();$('submit-btn').click();};$('rules-btn').onclick=()=>$('rules-dialog').showModal();$('close-rules').onclick=()=>$('rules-dialog').close();
+ $('reset-competition').onclick=resetCompetition;
+ $('export-btn').onclick=download;$('save-btn').onclick=()=>{try{localStorage.setItem('angle-100-upright-v17-saved',JSON.stringify(s.q));toast('已保存到当前浏览器。下次打开会恢复。');}catch{toast('浏览器无法存储，请使用导出题目。');}};$('import-btn').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>3e6)throw Error('题目文件请小于3MB。');const q=JSON.parse(await f.text());C.validate(q);loadQuestion(q);toast('题目已导入并重新核验。');}catch(err){toast('导入失败：'+err.message);}finally{e.target.value='';}};
+ board=CumulativeBoard.create({getQuestion:()=>s.q,getFrame:()=>s.frame,getMainView:()=>({yaw:s.yaw,elev:s.elev,zoom:s.zoom,orbitOriginY:s.orbitOriginY}),onHint:()=>s.hinted=true});
+ let saved;try{saved=JSON.parse(localStorage.getItem('angle-100-upright-v17-saved'));if(saved)C.validate(saved);}catch{saved=null;}try{loadQuestion(saved||C.fromDemo(DEMO_DATA));}catch{loadQuestion(C.fromDemo(DEMO_DATA));toast('旧保存题无法保持原答案转换，已载入高低视点示例题。');}
+}
+function resize(){rendered=[];const box=canvas.getBoundingClientRect();W=box.width;H=box.height;DPR=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+function mainColors(){
+ if(s.allAnswers){const colors=new Map();for(let color=0;color<C.COLORS.length;color++)for(const id of C.cumulative(s.q,color)){if(!colors.has(id))colors.set(id,[]);colors.get(id).push(color);}return colors;}
+ return s.memory?new Map([...s.memoryIds].map(id=>[id,s.color])):new Map(s.q.frames[s.frame].map(e=>[e.id,e.color]));
+}
+let rendered = [];
+function draw() {
+ if(!W || !H) return;
+ const frame = s.q.frames[s.frame];
+ const state = [s.q,frame,s.allAnswers,s.memory,s.memory && s.memoryIds,s.color,s.editor,s.selected,s.yaw,s.elev,s.orbitOriginY,s.zoom,s.structure,W,H,DPR];
+ if(state.every((value,i)=>value===rendered[i])) return;
+ rendered = state;
+ const colors = mainColors();
+ const scale = Math.min(W/(s.q.displaySpan?.[0]||8.2),H/(s.q.displaySpan?.[1]||5.4))*s.zoom;
+ s.projected = TubeRenderer.render(ctx,s.q,s.yaw,s.elev,scale,colors,s.editor&&!s.memory?s.selected:null,s.allAnswers,s.orbitOriginY);
+}
+let down=null;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};s.target=null;});
+canvas.addEventListener('pointermove',e=>{if(!down)return;let dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down.moved=true;if(down.moved){C.orbitDrag(s,dx,dy);document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));}down.lastX=e.clientX;down.lastY=e.clientY;});
+canvas.addEventListener('pointerup',e=>{if(down&&!down.moved&&s.editor){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const visible=TubeRenderer.pick(canvas,x,y,DPR);let hit=visible<0?null:visible,best=13;if(visible<0)for(const a of s.projected){const dx=a.q[0]-a.p[0],dy=a.q[1]-a.p[1],t=Math.max(0,Math.min(1,((x-a.p[0])*dx+(y-a.p[1])*dy)/(dx*dx+dy*dy||1))),dist=Math.hypot(x-a.p[0]-t*dx,y-a.p[1]-t*dy);if(dist<best){best=dist;hit=a.id;}}s.selected=hit;pause();hud();}down=null;});canvas.addEventListener('pointercancel',()=>down=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();s.zoom=Math.max(.5,Math.min(2,s.zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&s.playing){pause();toast('页面切到后台，已暂停观察。');}});
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)||$('rules-dialog').open)return;if(e.code==='Space'){e.preventDefault();start();}if(e.key==='ArrowRight')setFrame(s.frame+1);if(e.key==='ArrowLeft')setFrame(s.frame-1);});
+function tick(now){const dt=Math.min(500,Math.max(0,now-last));last=now;if(s.playing){s.observed+=dt;s.groupElapsed+=dt;const speed=+$('speed').value;while(s.groupElapsed>=speed&&s.playing){s.groupElapsed-=speed;if(s.frame<s.q.frames.length-1)s.frame++;else{s.laps++;if($('loop').checked)s.frame=0;else{s.playing=false;$('result').textContent='一轮观察结束。可左右滑动观察作答，或从头重播。';}}memory();hud();}}if(s.target)C.advanceView(s,.16);$('clock').textContent='观察用时 '+String(Math.floor(s.observed/60000)).padStart(2,'0')+':'+String(Math.floor(s.observed/1000)%60).padStart(2,'0');draw();if(board)board.draw();requestAnimationFrame(tick);}
+initialize();new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(tick);
+window.angleGame={get question(){return clone(s.q)},get mainColors(){return [...mainColors()];},get state(){return{allAnswers:s.allAnswers,frame:s.frame,playing:s.playing,editor:s.editor,selected:s.selected,memory:s.memory,color:s.color,yaw:s.yaw,elev:s.elev,orbitOriginY:s.orbitOriginY,observed:s.observed,fullMemory:s.fullMemory,memoryIds:[...s.memoryIds]}},get cumulative(){return board.snapshot()},get solution(){return clone(s.solution)},get projected(){return clone(s.projected)},loadQuestion,setFrame,chooseView,colorRod,grade:C.grade};
+</script></body></html>
