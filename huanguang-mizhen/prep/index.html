@@ -323,7 +323,6 @@ const ctx = canvas.getContext('2d', {willReadFrequently:true});
 const radians = Math.PI / 180;
 const zoneEntryOffset = 19 * radians;
 const maxSectorPitch = 45 * radians;
-const dragThreshold = 5;
 const dragSensitivity = .006;
 const minZoom = .6;
 const maxZoom = 2;
@@ -388,7 +387,7 @@ function distanceBetweenTouches(){
 canvas.addEventListener('pointerdown',event=>{
   if(event.button!==0||pointers.size===2)return;
   if(pointers.size&&(event.pointerType!=='touch'||pointers.values().next().value.type!=='touch'))return;
-  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,axis:null,type:event.pointerType});
+  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,type:event.pointerType});
   canvas.setPointerCapture(event.pointerId);
   if(pointers.size===2)pinchDistance=distanceBetweenTouches();
 });
@@ -404,23 +403,14 @@ canvas.addEventListener('pointermove',event=>{
   }
   const dx=event.clientX-pointer.x;
   const dy=event.clientY-pointer.y;
-  if(pointer.axis===null){
-    const horizontal=Math.abs(dx);
-    const vertical=Math.abs(dy);
-    if(Math.max(horizontal,vertical)<dragThreshold)return;
-    if(horizontal>=2*vertical)pointer.axis='horizontal';
-    else if(vertical>=2*horizontal)pointer.axis='vertical';
-    else pointer.axis='diagonal';
-  }
-  if(pointer.axis!=='vertical')camera.yaw=wrap(camera.yaw-dx*dragSensitivity);
-  if(pointer.axis!=='horizontal')camera.elev=wrap(camera.elev+dy*dragSensitivity);
+  camera.yaw=wrap(camera.yaw-dx*dragSensitivity);
+  camera.elev=wrap(camera.elev+dy*dragSensitivity);
   pointer.x=event.clientX;pointer.y=event.clientY;
   dirty=true;
 });
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
   canvas.addEventListener(name,event=>{
-    if(!pointers.delete(event.pointerId))return;
-    if(pointers.size===1)pointers.values().next().value.axis=null;
+    pointers.delete(event.pointerId);
   });
 }
 
