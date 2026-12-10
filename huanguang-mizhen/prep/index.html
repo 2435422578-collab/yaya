@@ -16,10 +16,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:0 2
 .arena,.answers{background:#0b1929;border:1px solid var(--rim);border-radius:12px;overflow:hidden}
 .watchbar,.views{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 15px}.watchbar{justify-content:space-between;border-bottom:1px solid var(--rim)}
 .views{border-top:1px solid var(--rim)}.mode-label,.frame-count{font-size:14px;color:var(--soft)}
-.size{height:clamp(400px,67vh,820px);background:radial-gradient(ellipse at 50% 47%,#14283e,#091526 79%)}
+.size{position:relative;height:clamp(400px,67vh,820px);background:radial-gradient(ellipse at 50% 47%,#14283e,#091526 79%)}
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
 button{min-height:42px;border:1px solid #2f4b64;border-radius:7px;background:#13263b;color:#e9f8ff;padding:7px 12px}
 button:hover:not(:disabled){border-color:#6ca5b5}button[aria-pressed="true"]{background:#113941;border-color:#64d7d9;color:#d2ffff}
+.zoom-controls{position:absolute;bottom:12px;right:12px;display:flex;gap:4px;touch-action:manipulation}
+.zoom-controls button{min-width:42px;padding:5px 8px;font-variant-numeric:tabular-nums}
+#zoom-reset{min-width:64px}
 .primary{background:#5de0df;border-color:#5de0df;color:#07242c;font-weight:750}
 .answers{align-self:start;padding:20px}.answers h2{font-size:20px;margin-bottom:5px}.answers>p:first-of-type{font-size:14px;color:var(--soft);margin-bottom:16px}
 .answer-rows{display:grid;gap:13px}.answer-line{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;align-items:end;gap:7px}
@@ -37,7 +40,14 @@ select{padding-left:31px}input{letter-spacing:.12em;text-align:center;font-varia
 <main>
   <section class="arena" aria-label="混闪灯阵">
     <div class="watchbar"><span class="frame-count" id="frame-count">每组 1 秒</span><button type="button" class="primary" id="start">开始观察</button></div>
-    <div class="size"><canvas id="stage" aria-label="拖动旋转灯阵"></canvas></div>
+    <div class="size">
+      <canvas id="stage" aria-label="拖动旋转灯阵，使用滚轮或双指缩放"></canvas>
+      <div class="zoom-controls" role="group" aria-label="灯阵缩放">
+        <button type="button" id="zoom-out" aria-label="缩小" title="缩小">−</button>
+        <button type="button" id="zoom-reset" aria-label="当前 100%，恢复默认大小" title="恢复默认大小">100%</button>
+        <button type="button" id="zoom-in" aria-label="放大" title="放大">+</button>
+      </div>
+    </div>
     <div class="views" aria-label="观察区域">
       <button type="button" data-zone="0" aria-pressed="false">A 区</button>
       <button type="button" data-zone="1" aria-pressed="false">B 区</button>
@@ -315,18 +325,26 @@ const zoneEntryOffset = 19 * radians;
 const maxSectorPitch = 45 * radians;
 const dragThreshold = 5;
 const dragSensitivity = .006;
+const minZoom = .6;
+const maxZoom = 2;
+const zoomStep = 1.2;
 const groupMs = 1000;
 const names = ['黄色','蓝色','红色','青色','紫色','绿色'];
 const camera = {yaw:1.1,elev:.14,originY:SCENE.views[1].targetOffsetY};
 const scenes = SCENE.frames.map(frame => new Map(frame));
 const dark = new Map();
 const modeButtons = Array.from(document.querySelectorAll('[data-zone]'));
+const zoomOut = $('zoom-out');
+const zoomReset = $('zoom-reset');
+const zoomIn = $('zoom-in');
+const pointers = new Map();
 let group = -1;
 let nextChange = 0;
 let width = 0;
 let height = 0;
 let dirty = true;
-let pointer = null;
+let zoom = 1;
+let pinchDistance = 0;
 
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 const wrap = angle => Math.atan2(Math.sin(angle),Math.cos(angle));
@@ -341,13 +359,49 @@ function chooseZone(zone){
 }
 for(const button of modeButtons)button.addEventListener('click',()=>chooseZone(Number(button.dataset.zone)));
 
+function setZoom(value){
+  const next=clamp(value,minZoom,maxZoom);
+  if(next===zoom)return;
+  zoom=next;
+  const percent=`${Math.round(zoom*100)}%`;
+  zoomReset.textContent=percent;
+  zoomReset.setAttribute('aria-label',`当前 ${percent}，恢复默认大小`);
+  zoomOut.disabled=zoom===minZoom;
+  zoomIn.disabled=zoom===maxZoom;
+  dirty=true;
+}
+zoomOut.addEventListener('click',()=>setZoom(zoom/zoomStep));
+zoomReset.addEventListener('click',()=>setZoom(1));
+zoomIn.addEventListener('click',()=>setZoom(zoom*zoomStep));
+canvas.addEventListener('wheel',event=>{
+  const units=event.deltaMode;
+  if(event.deltaY===0)return;
+  event.preventDefault();
+  const pixels=event.deltaY*(units===1?16:units===2?height:1);
+  setZoom(zoom*Math.exp(-clamp(pixels,-240,240)*.002));
+},{passive:false});
+
+function distanceBetweenTouches(){
+  const [first,second]=pointers.values();
+  return Math.max(1,Math.hypot(first.x-second.x,first.y-second.y));
+}
 canvas.addEventListener('pointerdown',event=>{
-  if(pointer||event.button!==0)return;
-  pointer={id:event.pointerId,x:event.clientX,y:event.clientY,axis:null};
+  if(event.button!==0||pointers.size===2)return;
+  if(pointers.size&&(event.pointerType!=='touch'||pointers.values().next().value.type!=='touch'))return;
+  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,axis:null,type:event.pointerType});
   canvas.setPointerCapture(event.pointerId);
+  if(pointers.size===2)pinchDistance=distanceBetweenTouches();
 });
 canvas.addEventListener('pointermove',event=>{
-  if(pointer?.id!==event.pointerId)return;
+  const pointer=pointers.get(event.pointerId);
+  if(!pointer)return;
+  if(pointers.size===2){
+    pointer.x=event.clientX;pointer.y=event.clientY;
+    const distance=distanceBetweenTouches();
+    setZoom(zoom*distance/pinchDistance);
+    pinchDistance=distance;
+    return;
+  }
   const dx=event.clientX-pointer.x;
   const dy=event.clientY-pointer.y;
   if(pointer.axis===null){
@@ -364,7 +418,10 @@ canvas.addEventListener('pointermove',event=>{
   dirty=true;
 });
 for(const name of ['pointerup','pointercancel','lostpointercapture']){
-  canvas.addEventListener(name,event=>{if(pointer?.id===event.pointerId)pointer=null;});
+  canvas.addEventListener(name,event=>{
+    if(!pointers.delete(event.pointerId))return;
+    if(pointers.size===1)pointers.values().next().value.axis=null;
+  });
 }
 
 function resize(){
@@ -393,7 +450,7 @@ document.addEventListener('visibilitychange',()=>{
 function tick(now){
   if(group>=0&&!document.hidden&&now>=nextChange)showFrame((group+1)%scenes.length,now);
   if(dirty&&width&&height){
-    const scale=Math.min(width/SCENE.displaySpan[0],height/SCENE.displaySpan[1])*1.23;
+    const scale=Math.min(width/SCENE.displaySpan[0],height/SCENE.displaySpan[1])*1.23*zoom;
     TubeRenderer.render(ctx,SCENE,camera.yaw,camera.elev,scale,scenes[group]??dark,null,false,camera.originY);
     dirty=false;
   }
