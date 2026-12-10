@@ -311,11 +311,13 @@ const $ = id => document.getElementById(id);
 const canvas = $('stage');
 const ctx = canvas.getContext('2d', {willReadFrequently:true});
 const radians = Math.PI / 180;
-const halfSector = 30 * radians;
+const zoneEntryOffset = 19 * radians;
 const maxSectorPitch = 45 * radians;
+const dragThreshold = 5;
+const dragSensitivity = .006;
 const groupMs = 1000;
 const names = ['黄色','蓝色','红色','青色','紫色','绿色'];
-const camera = {yaw:1.1,elev:.14};
+const camera = {yaw:1.1,elev:.14,originY:SCENE.views[1].targetOffsetY};
 const scenes = SCENE.frames.map(frame => new Map(frame));
 const dark = new Map();
 const modeButtons = Array.from(document.querySelectorAll('[data-zone]'));
@@ -329,10 +331,10 @@ let pointer = null;
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 const wrap = angle => Math.atan2(Math.sin(angle),Math.cos(angle));
 function chooseZone(zone){
-  const center=SCENE.views[zone].yaw;
-  const offset=wrap(camera.yaw-center);
-  camera.yaw=center+(Math.abs(offset)<=halfSector?offset:19*radians);
+  const view=SCENE.views[zone];
+  camera.yaw=wrap(view.yaw+zoneEntryOffset);
   camera.elev=clamp(wrap(camera.elev),-maxSectorPitch,maxSectorPitch);
+  camera.originY=view.targetOffsetY;
   for(const button of modeButtons)button.setAttribute('aria-pressed',String(Number(button.dataset.zone)===zone));
   $('zone-note').textContent=`从 ${'ABC'[zone]} 区出发 · 可 360° 自由拖动`;
   dirty=true;
@@ -341,15 +343,23 @@ for(const button of modeButtons)button.addEventListener('click',()=>chooseZone(N
 
 canvas.addEventListener('pointerdown',event=>{
   if(pointer||event.button!==0)return;
-  pointer={id:event.pointerId,x:event.clientX,y:event.clientY};
+  pointer={id:event.pointerId,x:event.clientX,y:event.clientY,axis:null};
   canvas.setPointerCapture(event.pointerId);
 });
 canvas.addEventListener('pointermove',event=>{
   if(pointer?.id!==event.pointerId)return;
-  const dx=(event.clientX-pointer.x)*.006;
-  const dy=(event.clientY-pointer.y)*.006;
-  camera.yaw=wrap(camera.yaw-dx);
-  camera.elev=wrap(camera.elev+dy);
+  const dx=event.clientX-pointer.x;
+  const dy=event.clientY-pointer.y;
+  if(pointer.axis===null){
+    const horizontal=Math.abs(dx);
+    const vertical=Math.abs(dy);
+    if(Math.max(horizontal,vertical)<dragThreshold)return;
+    if(horizontal>=2*vertical)pointer.axis='horizontal';
+    else if(vertical>=2*horizontal)pointer.axis='vertical';
+    else pointer.axis='diagonal';
+  }
+  if(pointer.axis!=='vertical')camera.yaw=wrap(camera.yaw-dx*dragSensitivity);
+  if(pointer.axis!=='horizontal')camera.elev=wrap(camera.elev+dy*dragSensitivity);
   pointer.x=event.clientX;pointer.y=event.clientY;
   dirty=true;
 });
@@ -384,7 +394,7 @@ function tick(now){
   if(group>=0&&!document.hidden&&now>=nextChange)showFrame((group+1)%scenes.length,now);
   if(dirty&&width&&height){
     const scale=Math.min(width/SCENE.displaySpan[0],height/SCENE.displaySpan[1])*1.23;
-    TubeRenderer.render(ctx,SCENE,camera.yaw,camera.elev,scale,scenes[group]??dark);
+    TubeRenderer.render(ctx,SCENE,camera.yaw,camera.elev,scale,scenes[group]??dark,null,false,camera.originY);
     dirty=false;
   }
   requestAnimationFrame(tick);
