@@ -12,7 +12,7 @@
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 header,main{max-width:1600px;margin:auto}header{display:flex;align-items:baseline;gap:16px;padding:18px 24px}
 h1,h2,p{margin:0}h1{font-size:clamp(23px,2.7vw,34px);letter-spacing:.08em}header p{color:var(--soft)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:0 24px 24px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 24px 24px}
 .arena,.answers{background:#0b1929;border:1px solid var(--rim);border-radius:12px;overflow:hidden}
 .watchbar,.views{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 15px}.watchbar{justify-content:space-between;border-bottom:1px solid var(--rim)}
 .views{border-top:1px solid var(--rim)}.mode-label,.frame-count{font-size:14px;color:var(--soft)}
@@ -24,14 +24,19 @@ button:hover:not(:disabled){border-color:#6ca5b5}button[aria-pressed="true"]{bac
 .zoom-controls button{min-width:42px;padding:5px 8px;font-variant-numeric:tabular-nums}
 #zoom-reset{min-width:64px}
 .primary{background:#5de0df;border-color:#5de0df;color:#07242c;font-weight:750}
-.answers{align-self:start;padding:20px}.answers h2{font-size:20px;margin-bottom:5px}.answers>p:first-of-type{font-size:14px;color:var(--soft);margin-bottom:16px}
-.answer-rows{display:grid;gap:13px}.answer-line{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;align-items:end;gap:7px}
-.answer-line label{display:grid;gap:5px;min-width:0;color:var(--soft);font-size:14px}
-.color-wrap{position:relative}.color-wrap i{width:12px;height:12px;position:absolute;top:50%;left:12px;transform:translateY(-50%);border-radius:50%;background:var(--swatch,#536a82);pointer-events:none}
-select,input{min-height:43px;color:var(--ink);background:var(--field);border:1px solid var(--rim);border-radius:7px;width:100%;padding:7px 10px;min-width:0}
-select{padding-left:31px}input{letter-spacing:.12em;text-align:center;font-variant-numeric:tabular-nums}
-.row-submit{height:43px;padding:6px 4px;white-space:nowrap}.answer-line.complete .row-submit{background:#263d50;border-color:#3c576b;color:#ddeaff;opacity:1}
-.row-result{grid-column:1/-1;color:#ffd597;font-size:14px}.result{margin-top:15px;color:var(--soft);font-size:14px}.result.good{color:#71ecaf}
+.answers{padding:18px}.answer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.answers h2{font-size:20px}.result{color:#4ee7ee;font-variant-numeric:tabular-nums}
+.answer-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}.answer-rows{display:grid;gap:12px}
+.answer-line{position:relative;display:grid;grid-template-columns:92px minmax(220px,1fr) 140px 120px;align-items:center;gap:16px;padding:18px 16px;background:linear-gradient(120deg,#102b42,#091a2b);border:1px solid #244661;border-radius:8px}
+.row-name{font-size:20px;font-weight:700;border-right:1px solid #244661;align-self:stretch;display:flex;align-items:center}.row-name:before{content:"";position:absolute;left:0;height:38px;width:3px;background:#29e7ea}
+.color-choices{margin:0;padding:0;border:0;min-width:0}.color-choices legend,.digit-label{font-size:14px;color:var(--soft);margin-bottom:7px}.color-options{display:flex;justify-content:space-between;gap:7px;max-width:340px}
+.color-option{display:grid;justify-items:center;gap:4px;cursor:pointer;font-size:13px;color:#b9cbdb;position:relative}.color-option input{position:absolute;opacity:0;width:1px;height:1px}.swatch{display:block;width:27px;height:27px;border-radius:50%;background:var(--color);border:2px solid #061522}.color-option input:checked+.swatch{outline:2px solid #f6dc8b;outline-offset:3px}.color-option input:focus-visible+.swatch{outline:2px solid white;outline-offset:3px}
+.digits{display:flex;gap:7px}.digit{width:57px;height:55px;border:1px solid #315572;border-radius:5px;background:#041321;color:#edfbff;text-align:center;font-size:27px;font-weight:700;min-width:0}.digit:focus{border-color:#23e4ec;outline:1px solid #23e4ec}
+.row-submit{height:53px;font-size:19px;white-space:nowrap}.answer-line.complete .row-submit{background:#263d50;border-color:#3c576b;color:#aebecb;opacity:1}.answer-line.complete .digit{color:#9dafbe}.answer-line.complete .color-option{cursor:default}
+.keypad{border:1px solid #159dc4;background:linear-gradient(135deg,#0b2c44,#041c2d);padding:15px;display:flex;flex-direction:column}.keypad h3{font-size:20px;text-align:center;margin:0 0 14px}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}.keys button{border-radius:0;background:#08466b;border-color:#199cce;font-weight:700;font-size:23px;min-height:52px;padding:6px}.keys .key-action{font-size:18px}
+dialog{width:min(540px,calc(100vw - 32px));padding:3px;border:0;background:#21c9ff;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);color:#effaff}dialog::backdrop{background:rgba(0,6,20,.76)}.modal-body{padding:34px 30px;background:linear-gradient(120deg,#101a39,#062336);clip-path:inherit;text-align:center}.modal-body h2{font-size:32px;margin:0}.modal-actions{display:flex;gap:22px;margin-top:27px}.modal-actions button{flex:1;border-radius:0;border-color:#54c9ee;background:#094b71;font-size:23px;font-weight:700;min-height:55px}dialog.error{background:linear-gradient(120deg,#ff468d,#18d8ff)}dialog.error h2{color:#ff4da0}
+@media(max-width:1100px){.answer-layout{grid-template-columns:minmax(0,1fr) 210px}.answer-line{grid-template-columns:76px minmax(175px,1fr) 108px 85px;gap:12px;padding:16px 12px}.digit{width:47px}.swatch{width:24px;height:24px}.row-name{font-size:18px}}
+@media(max-width:850px){.answer-layout{grid-template-columns:minmax(0,1fr)}.keypad{max-width:430px;width:100%;justify-self:center}.keys button{min-height:56px}.answer-line{grid-template-columns:64px minmax(0,1fr) 98px 78px;gap:10px}.digit{width:43px}.color-options{gap:4px}.swatch{width:23px;height:23px}}
+@media(max-width:520px){.answers{padding:10px}.answer-line{grid-template-columns:58px minmax(0,1fr) 80px;gap:12px;padding:14px 10px}.row-name{font-size:16px}.digit{width:35px;height:45px}.digits{gap:5px}.row-submit{grid-column:2/4;height:42px}.swatch{width:21px;height:21px}.color-option{font-size:12px}.modal-body{padding:30px 18px}.modal-body h2{font-size:27px}}
 @media(max-width:780px){header{padding:13px 12px}main{display:block;padding:0 12px 12px}.answers{margin-top:12px}.size{height:clamp(340px,58svh,610px)}}
 </style>
 </head>
@@ -39,7 +44,7 @@ select{padding-left:31px}input{letter-spacing:.12em;text-align:center;font-varia
 <header><h1>幻光迷阵</h1><p>备战练习</p></header>
 <main>
   <section class="arena" aria-label="混闪灯阵">
-    <div class="watchbar"><span class="frame-count" id="frame-count">每组 1 秒</span><button type="button" class="primary" id="start">开始观察</button></div>
+    <div class="watchbar"><button type="button" class="primary" id="start">开始观察</button></div>
     <div class="size">
       <canvas id="stage" aria-label="拖动旋转灯阵，使用滚轮或双指缩放"></canvas>
       <div class="zoom-controls" role="group" aria-label="灯阵缩放">
@@ -52,15 +57,15 @@ select{padding-left:31px}input{letter-spacing:.12em;text-align:center;font-varia
       <button type="button" data-zone="0" aria-pressed="false">A 区</button>
       <button type="button" data-zone="1" aria-pressed="false">B 区</button>
       <button type="button" data-zone="2" aria-pressed="false">C 区</button>
-      <span class="mode-label" id="zone-note">拖动灯阵，360° 自由观察</span>
     </div>
   </section>
   <section class="answers">
-    <h2>提交答案</h2><p>选三种颜色，每种填两位数字。组内顺序不限。</p>
-    <div class="answer-rows" id="answer-rows"></div>
-    <p id="result" class="result" role="status" aria-live="polite">已完成 0 / 3 组</p>
+    <div class="answer-head"><h2>选手作答端</h2><p id="result" class="result" role="status" aria-live="polite">已完成 0 / 3 组</p></div>
+    <div class="answer-layout"><div class="answer-rows" id="answer-rows"></div><section class="keypad" aria-label="输入键盘"><h3>输入键盘</h3><div class="keys" id="keys"></div></section></div>
   </section>
 </main>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="modal-body"><h2 id="confirm-title">是否确认提交？</h2><div class="modal-actions"><button type="button" id="cancel-submit">取消</button><button type="button" id="confirm-submit">确认</button></div></div></dialog>
+<dialog id="feedback-dialog" aria-labelledby="feedback-title"><div class="modal-body"><h2 id="feedback-title"></h2></div></dialog>
 <script>const PuzzleCore = (() => {
   const LIGHT_COLORS=["#FFD83D","#459DFF","#FF5975","#43DDE1","#AD75FF","#20D83B"], TUBE_RADIUS=0.027, FRONT_CENTER=1.55;
   const basis=(yaw,elev)=>({r:[Math.cos(yaw),0,-Math.sin(yaw)],u:[-Math.sin(elev)*Math.sin(yaw),Math.cos(elev),-Math.sin(elev)*Math.cos(yaw)],n:[Math.sin(yaw)*Math.cos(elev),Math.sin(elev),Math.cos(yaw)*Math.cos(elev)]}), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -353,7 +358,6 @@ function chooseZone(zone){
   camera.elev=clamp(wrap(camera.elev),-maxSectorPitch,maxSectorPitch);
   camera.originY=view.targetOffsetY;
   for(const button of modeButtons)button.setAttribute('aria-pressed',String(Number(button.dataset.zone)===zone));
-  $('zone-note').textContent=`从 ${'ABC'[zone]} 区出发 · 可 360° 自由拖动`;
   dirty=true;
 }
 for(const button of modeButtons)button.addEventListener('click',()=>chooseZone(Number(button.dataset.zone)));
@@ -426,7 +430,6 @@ function resize(){
 function showFrame(index,now){
   group=index;
   nextChange=now+groupMs;
-  $('frame-count').textContent=`第 ${group+1} / ${scenes.length} 组 · 每组 1 秒`;
   dirty=true;
 }
 $('start').onclick=()=>{
@@ -454,55 +457,104 @@ async function digest(color,digits){
   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',value));
   return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
+
 const completedColors=new Set();
-const colorOptions=names.map((name,color)=>`<option value="${color}">${name}</option>`).join('');
-for(let i=0;i<3;i++){
+const confirmDialog=$('confirm-dialog');
+const feedbackDialog=$('feedback-dialog');
+let activeDigit=null;
+let pendingAnswer=null;
+let feedbackTimer;
+
+function showFeedback(text,error=false){
+  clearTimeout(feedbackTimer);
+  $('feedback-title').textContent=text;
+  feedbackDialog.classList.toggle('error',error);
+  feedbackDialog.showModal();
+  feedbackTimer=setTimeout(()=>feedbackDialog.close(),1600);
+}
+feedbackDialog.addEventListener('click',()=>feedbackDialog.close());
+feedbackDialog.addEventListener('close',()=>clearTimeout(feedbackTimer));
+confirmDialog.addEventListener('close',()=>{pendingAnswer=null;});
+$('cancel-submit').onclick=()=>confirmDialog.close();
+
+for(let index=0;index<3;index++){
   const row=document.createElement('form');
   row.className='answer-line';
-  row.setAttribute('aria-label',`第 ${i+1} 组作答`);
-  row.innerHTML=`<label>第 ${i+1} 组颜色<span class="color-wrap"><i aria-hidden="true"></i><select name="color" required><option value="">选择颜色</option>${colorOptions}</select></span></label>
-    <label>两位数字<input name="digits" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" autocomplete="off" required></label>
-    <button type="submit" class="primary row-submit">提交</button>
-    <span class="row-result" role="status" hidden></span>`;
-  const select=row.querySelector('select');
-  const digits=row.querySelector('input');
-  const submit=row.querySelector('button');
-  const feedback=row.querySelector('.row-result');
-  const message=text=>{
-    feedback.textContent=text;
-    feedback.hidden=!text;
-  };
-  select.onchange=()=>{
-    const color=PuzzleCore.LIGHT_COLORS[select.value];
-    row.querySelector('.color-wrap').style.setProperty('--swatch',color||'#536a82');
-    message('');
-  };
-  digits.oninput=()=>message('');
-  row.onsubmit=async event=>{
+  row.setAttribute('aria-label',`第${index+1}组作答`);
+  row.innerHTML=`<div class="row-name">第${['一','二','三'][index]}组</div>
+    <fieldset class="color-choices"><legend>选择颜色</legend><div class="color-options">${names.map((name,color)=>`<label class="color-option"><input type="radio" name="color" value="${color}" required aria-label="${name}"><span class="swatch" style="--color:${PuzzleCore.LIGHT_COLORS[color]}"></span><span>${name[0]}</span></label>`).join('')}</div></fieldset>
+    <div><div class="digit-label">输入键盘</div><div class="digits">${[0,1].map(i=>`<input class="digit" name="digit${i}" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" required aria-label="第${index+1}组第${i+1}个数字">`).join('')}</div></div>
+    <button type="submit" class="primary row-submit">提交</button>`;
+  const digits=Array.from(row.querySelectorAll('.digit'));
+  for(const [i,input] of digits.entries()){
+    input.addEventListener('focus',()=>{activeDigit=input;input.select();});
+    input.addEventListener('input',()=>{
+      input.value=input.value.replace(/[^0-9]/g,'').slice(-1);
+      if(input.value&&i===0)digits[1].focus();
+    });
+  }
+  row.onsubmit=event=>{
     event.preventDefault();
-    if(submit.disabled)return;
-    const color=select.value;
-    if(completedColors.has(color)){message('这个颜色已经答对。');return;}
-    select.disabled=digits.disabled=submit.disabled=true;
-    let locked=false;
-    try{
-      const key=await digest(color,digits.value);
-      if(completedColors.has(color)){message('这个颜色已经答对。');return;}
-      if(!CHECKS.has(key)){message('本组答案有误。');return;}
-      locked=true;
-      completedColors.add(color);
-      row.classList.add('complete');
-      submit.textContent='已完成';
-      message('');
-      const allDone=completedColors.size===3;
-      $('result').textContent=allDone?'三组答案全部正确。':`已完成 ${completedColors.size} / 3 组`;
-      $('result').classList.toggle('good',allDone);
-    }catch{
-      message('无法核对答案，请从备战链接打开此页。');
-    }finally{select.disabled=digits.disabled=submit.disabled=locked;}
+    if(row.classList.contains('complete')||!row.reportValidity())return;
+    const color=row.querySelector('[name=color]:checked').value;
+    if(completedColors.has(color)){showFeedback('该颜色已完成，请选择其他颜色',true);return;}
+    pendingAnswer={row,color,digits:digits.map(input=>input.value).join('')};
+    confirmDialog.showModal();
+    $('cancel-submit').focus();
   };
   $('answer-rows').append(row);
 }
+
+for(const value of ['1','2','3','4','5','6','7','8','9','清空','0','退格']){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=value;
+  if(value.length>1)button.className='key-action';
+  button.addEventListener('pointerdown',event=>event.preventDefault());
+  button.onclick=()=>{
+    if(!activeDigit||activeDigit.disabled)activeDigit=document.querySelector('.digit:not(:disabled)');
+    if(!activeDigit)return;
+    const digits=Array.from(activeDigit.closest('.digits').querySelectorAll('input'));
+    if(value==='清空'){
+      for(const input of digits)input.value='';
+      digits[0].focus();
+    }else if(value==='退格'){
+      if(activeDigit.value)activeDigit.value='';
+      else if(activeDigit===digits[1]){digits[0].value='';digits[0].focus();}
+    }else{
+      activeDigit.value=value;
+      if(activeDigit===digits[0])digits[1].focus();
+      else activeDigit.focus();
+    }
+  };
+  $('keys').append(button);
+}
+
+$('confirm-submit').onclick=async()=>{
+  if(!pendingAnswer)return;
+  const answer=pendingAnswer;
+  pendingAnswer=null;
+  confirmDialog.close();
+  const {row,color,digits}=answer;
+  const controls=Array.from(row.querySelectorAll('input,button'));
+  for(const control of controls)control.disabled=true;
+  let locked=false;
+  try{
+    const key=await digest(color,digits);
+    if(completedColors.has(color)){showFeedback('该颜色已完成，请选择其他颜色',true);return;}
+    if(!CHECKS.has(key)){showFeedback('作答错误',true);return;}
+    completedColors.add(color);
+    locked=true;
+    row.classList.add('complete');
+    row.querySelector('.row-submit').textContent='已完成';
+    $('result').textContent=`已完成 ${completedColors.size} / 3 组`;
+    showFeedback('作答正确');
+  }catch{
+    showFeedback('答案核对失败，请重新提交',true);
+  }finally{
+    for(const control of controls)control.disabled=locked;
+    if(locked)activeDigit=document.querySelector('.digit:not(:disabled)');
+  }
+};
 </script>
 </body>
 </html>
