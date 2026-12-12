@@ -65,7 +65,7 @@ dialog{width:min(540px,calc(100vw - 32px));padding:3px;border:0;background:#21c9
   </section>
 </main>
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="modal-body"><h2 id="confirm-title">是否确认提交？</h2><div class="modal-actions"><button type="button" id="cancel-submit">取消</button><button type="button" id="confirm-submit">确认</button></div></div></dialog>
-<dialog id="feedback-dialog" aria-labelledby="feedback-title"><div class="modal-body"><h2 id="feedback-title"></h2></div></dialog>
+<dialog id="feedback-dialog" aria-labelledby="feedback-title"><div class="modal-body"><h2 id="feedback-title"></h2><div class="modal-actions"><button type="button" id="dismiss-feedback">确认</button></div></div></dialog>
 <script>const PuzzleCore = (() => {
   const LIGHT_COLORS=["#FFD83D","#459DFF","#FF5975","#43DDE1","#AD75FF","#20D83B"], TUBE_RADIUS=0.027, FRONT_CENTER=1.55;
   const basis=(yaw,elev)=>({r:[Math.cos(yaw),0,-Math.sin(yaw)],u:[-Math.sin(elev)*Math.sin(yaw),Math.cos(elev),-Math.sin(elev)*Math.cos(yaw)],n:[Math.sin(yaw)*Math.cos(elev),Math.sin(elev),Math.cos(yaw)*Math.cos(elev)]}), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -463,17 +463,13 @@ const confirmDialog=$('confirm-dialog');
 const feedbackDialog=$('feedback-dialog');
 let activeDigit=null;
 let pendingAnswer=null;
-let feedbackTimer;
 
 function showFeedback(text,error=false){
-  clearTimeout(feedbackTimer);
   $('feedback-title').textContent=text;
   feedbackDialog.classList.toggle('error',error);
   feedbackDialog.showModal();
-  feedbackTimer=setTimeout(()=>feedbackDialog.close(),1600);
 }
-feedbackDialog.addEventListener('click',()=>feedbackDialog.close());
-feedbackDialog.addEventListener('close',()=>clearTimeout(feedbackTimer));
+$('dismiss-feedback').onclick=()=>feedbackDialog.close();
 confirmDialog.addEventListener('close',()=>{pendingAnswer=null;});
 $('cancel-submit').onclick=()=>confirmDialog.close();
 
